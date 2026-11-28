@@ -3,7 +3,7 @@
 
     <!-- =====================================================
          Q9SPORT POS 20
-         ROYAL SOFT GLASS - COLORFUL NAVBAR
+         ROYAL SOFT GLASS - COMPLETE ORDER ACTIONS
          ===================================================== -->
 
     <t t-name="pos_delivery_driver.DeliveryButtonStyles">
@@ -87,7 +87,7 @@
             }
 
             /* =================================================
-               03 - ONLINE ORDERS BUTTON
+               03 - ONLINE ORDERS
                ================================================= */
 
             .delivery-orders-royal-btn {
@@ -125,8 +125,6 @@
                 display: inline-block !important;
                 font-size: 18px !important;
                 line-height: 1 !important;
-                opacity: 1 !important;
-                visibility: visible !important;
                 flex-shrink: 0 !important;
             }
 
@@ -144,40 +142,26 @@
 
             /* =================================================
                04 - NEW ORDER PLUS BUTTON
-               FIXED SIZE: 44 x 40
                ================================================= */
 
             .pos button.list-plus-btn {
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-
                 width: 44px !important;
                 min-width: 44px !important;
                 max-width: 44px !important;
-
                 height: 40px !important;
                 min-height: 40px !important;
                 max-height: 40px !important;
-
                 padding: 0 !important;
                 margin: 0 3px !important;
-
                 box-sizing: border-box !important;
-
                 border: 1px solid #c5e2cd !important;
                 border-radius: 10px !important;
-
-                background: linear-gradient(
-                    135deg,
-                    #eff8f1,
-                    #dcefe2
-                ) !important;
-
+                background: linear-gradient(135deg, #eff8f1, #dcefe2) !important;
                 color: #29945e !important;
-
                 box-shadow: 0 2px 7px rgba(40,130,80,.09) !important;
-
                 transition: all .2s ease !important;
             }
 
@@ -191,12 +175,7 @@
             }
 
             .pos button.list-plus-btn:hover {
-                background: linear-gradient(
-                    135deg,
-                    #dff2e4,
-                    #cce9d5
-                ) !important;
-
+                background: linear-gradient(135deg, #dff2e4, #cce9d5) !important;
                 border-color: #85c59a !important;
                 color: #237b4c !important;
                 box-shadow: 0 3px 9px rgba(40,130,80,.14) !important;
@@ -211,8 +190,6 @@
                05 - ORDER LINE CONTROLS
                ================================================= */
 
-            /* QUANTITY PLUS / MINUS */
-
             .pos .orderline button,
             .pos .orderline .control-button,
             .pos .orderline .btn {
@@ -220,20 +197,15 @@
                 min-width: 25px !important;
                 height: 25px !important;
                 min-height: 25px !important;
-
                 padding: 0 !important;
                 margin: 2px !important;
-
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-
                 background: rgba(224,233,241,.85) !important;
                 color: #36536d !important;
-
                 border: 1px solid #d4e0e9 !important;
                 border-radius: 7px !important;
-
                 font-size: 11px !important;
                 line-height: 1 !important;
                 box-shadow: none !important;
@@ -245,8 +217,6 @@
                 color: #183b59 !important;
             }
 
-            /* ORDER LINE CARD */
-
             .pos .orderline {
                 padding: 8px 9px !important;
                 margin: 4px 6px !important;
@@ -256,8 +226,6 @@
                 box-shadow: none !important;
             }
 
-            /* PRODUCT NAME */
-
             .pos .orderline .product-name,
             .pos .orderline .product-name span {
                 font-size: 11px !important;
@@ -265,8 +233,6 @@
                 font-weight: 600 !important;
                 color: #29445d !important;
             }
-
-            /* PRODUCT DETAILS */
 
             .pos .orderline .info-list {
                 font-size: 9px !important;
@@ -276,9 +242,52 @@
             }
 
             /* =================================================
-               06 - CURRENT ORDER BUTTON
-               DYNAMIC ORDER NUMBER
-               FIXED HEIGHT: 40
+               06 - ORDER LINE DELETE BUTTON
+               ================================================= */
+
+            .q9-orderline-wrapper {
+                position: relative !important;
+                display: flex !important;
+                align-items: center !important;
+                gap: 3px !important;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            .q9-orderline-wrapper > Orderline {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+            }
+
+            .q9-orderline-delete {
+                display: inline-flex !important;
+                flex: 0 0 29px !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 29px !important;
+                min-width: 29px !important;
+                height: 29px !important;
+                min-height: 29px !important;
+                padding: 0 !important;
+                margin: 0 3px !important;
+                border: 1px solid #f0d5d2 !important;
+                border-radius: 8px !important;
+                background: linear-gradient(135deg, #fff4f1, #ffe7e2) !important;
+                color: #c75a50 !important;
+                font-size: 15px !important;
+                cursor: pointer !important;
+                box-shadow: 0 2px 5px rgba(190,75,65,.07) !important;
+                transition: all .2s ease !important;
+            }
+
+            .q9-orderline-delete:hover {
+                background: #ffded8 !important;
+                border-color: #e6aaa2 !important;
+                transform: scale(1.06) !important;
+            }
+
+            /* =================================================
+               07 - CURRENT ORDER BUTTON
                ================================================= */
 
             .pos .floating-order-container {
@@ -290,45 +299,26 @@
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-
                 gap: 7px !important;
-
                 height: 40px !important;
                 min-height: 40px !important;
                 max-height: 40px !important;
-
                 min-width: 90px !important;
                 width: auto !important;
-
                 padding: 0 12px !important;
                 margin: 0 3px !important;
-
                 box-sizing: border-box !important;
-
                 border: 1px solid #a9d9ce !important;
                 border-radius: 10px !important;
-
-                background: linear-gradient(
-                    135deg,
-                    #e8f6f1,
-                    #d5ece4
-                ) !important;
-
+                background: linear-gradient(135deg, #e8f6f1, #d5ece4) !important;
                 color: #246d65 !important;
-
                 font-size: 14px !important;
                 font-weight: 800 !important;
-
                 box-shadow: 0 2px 7px rgba(35,100,75,.08) !important;
-
                 transition: all .2s ease !important;
-
                 white-space: nowrap !important;
                 overflow: visible !important;
-                text-overflow: clip !important;
             }
-
-            /* SHOPPING BAG ICON */
 
             .pos .floating-order-container > button::before {
                 content: "🛒" !important;
@@ -338,61 +328,123 @@
                 flex-shrink: 0 !important;
             }
 
-            /* CURRENT ORDER HOVER */
-
             .pos .floating-order-container > button:hover {
-                background: linear-gradient(
-                    135deg,
-                    #d9f0e7,
-                    #cce9df
-                ) !important;
-
+                background: linear-gradient(135deg, #d9f0e7, #cce9df) !important;
                 border-color: #86c7b4 !important;
                 color: #1d6358 !important;
                 box-shadow: 0 3px 9px rgba(35,100,75,.12) !important;
                 transform: translateY(-1px);
             }
 
-            .pos .floating-order-container > button:active {
-                transform: scale(.97) !important;
-            }
-
             /* =================================================
-               07 - COMMON BUTTON HOVER
+               08 - CUSTOMER NAME
                ================================================= */
 
-            .pos .pos-leftheader button,
-            .pos .pos-rightheader button {
-                transition:
-                    background .2s ease,
-                    border-color .2s ease,
-                    box-shadow .2s ease !important;
+            .q9-current-customer {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                max-width: 170px !important;
+                min-width: 0 !important;
+                padding: 8px 10px !important;
+                margin: 0 3px !important;
+                border: 1px solid #c8e5db !important;
+                border-radius: 9px !important;
+                background: linear-gradient(135deg, #eff9f5, #e2f2ec) !important;
+                color: #286e61 !important;
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+            }
+
+            .q9-current-customer .q9-customer-name {
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
             }
 
             /* =================================================
-               08 - DELIVERY FOLLOW BUTTON
+               09 - CANCEL CURRENT ORDER BUTTON
+               ================================================= */
+
+            .q9-cancel-current-order {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px !important;
+                height: 38px !important;
+                min-height: 38px !important;
+                padding: 0 11px !important;
+                margin: 0 4px !important;
+                border: 1px solid #edc2bd !important;
+                border-radius: 9px !important;
+                background: linear-gradient(135deg, #fff1ef, #ffe2de) !important;
+                color: #b94e45 !important;
+                font-size: 11px !important;
+                font-weight: 800 !important;
+                white-space: nowrap !important;
+                cursor: pointer !important;
+                box-shadow: 0 2px 5px rgba(180,70,60,.07) !important;
+                transition: all .2s ease !important;
+            }
+
+            .q9-cancel-current-order:hover {
+                background: linear-gradient(135deg, #ffe3df, #ffd4ce) !important;
+                border-color: #df9c94 !important;
+                color: #9e3832 !important;
+                transform: translateY(-1px);
+            }
+
+            .q9-cancel-current-order:active {
+                transform: scale(.96) !important;
+            }
+
+            /* =================================================
+               10 - CLEAR PRODUCT SEARCH BUTTON
+               ================================================= */
+
+            .q9-search-clear {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 30px !important;
+                min-width: 30px !important;
+                height: 30px !important;
+                min-height: 30px !important;
+                padding: 0 !important;
+                margin: 0 4px !important;
+                border: 1px solid #e6c9c5 !important;
+                border-radius: 50% !important;
+                background: #fff1ef !important;
+                color: #c65b51 !important;
+                font-size: 17px !important;
+                font-weight: 800 !important;
+                cursor: pointer !important;
+            }
+
+            .q9-search-clear:hover {
+                background: #ffe0dc !important;
+                border-color: #d99c95 !important;
+            }
+
+            /* =================================================
+               11 - DELIVERY FOLLOW BUTTON
                ================================================= */
 
             .delivery-follow-btn {
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-
                 width: 34px !important;
                 min-width: 34px !important;
-
                 height: 34px !important;
                 min-height: 34px !important;
-
                 padding: 0 !important;
                 margin: 0 auto !important;
-
                 border: 1px solid #d1dce9 !important;
                 border-radius: 9px !important;
-
                 background: #edf3fa !important;
                 color: #31577f !important;
-
                 cursor: pointer !important;
             }
 
@@ -414,7 +466,19 @@
             }
 
             /* =================================================
-               09 - RESPONSIVE
+               12 - COMMON BUTTON HOVER
+               ================================================= */
+
+            .pos .pos-leftheader button,
+            .pos .pos-rightheader button {
+                transition:
+                    background .2s ease,
+                    border-color .2s ease,
+                    box-shadow .2s ease !important;
+            }
+
+            /* =================================================
+               13 - RESPONSIVE
                ================================================= */
 
             @media (max-width: 800px) {
@@ -452,8 +516,6 @@
                     font-size: 11px !important;
                 }
 
-                /* PLUS BUTTON MOBILE */
-
                 .pos button.list-plus-btn {
                     width: 44px !important;
                     min-width: 44px !important;
@@ -468,8 +530,6 @@
                     font-size: 21px !important;
                 }
 
-                /* CURRENT ORDER MOBILE */
-
                 .pos .floating-order-container > button {
                     height: 40px !important;
                     min-height: 40px !important;
@@ -481,6 +541,29 @@
 
                 .pos .floating-order-container > button::before {
                     font-size: 17px !important;
+                }
+
+                .q9-current-customer {
+                    max-width: 110px !important;
+                    padding: 7px !important;
+                    font-size: 10px !important;
+                }
+
+                .q9-cancel-current-order {
+                    width: 35px !important;
+                    min-width: 35px !important;
+                    padding: 0 !important;
+                    font-size: 0 !important;
+                }
+
+                .q9-cancel-current-order .q9-cancel-text {
+                    display: none !important;
+                }
+
+                .q9-search-clear {
+                    width: 27px !important;
+                    min-width: 27px !important;
+                    height: 27px !important;
                 }
             }
 
@@ -534,10 +617,97 @@
 
         </xpath>
 
+        <!-- CLEAR PRODUCT SEARCH -->
+
+        <xpath expr="//Input" position="after">
+
+            <button
+                t-if="this.pos.searchProductWord"
+                type="button"
+                class="q9-search-clear"
+                title="Clear product search"
+                aria-label="Clear product search"
+                t-on-click="() => this.onClearProductSearch()">
+
+                ×
+
+            </button>
+
+        </xpath>
+
+        <!-- CURRENT CUSTOMER NAME -->
+
+        <xpath expr="//CashierName" position="after">
+
+            <div
+                t-if="this.pos.getOrder()?.getPartner()"
+                class="q9-current-customer"
+                title="Current Customer">
+
+                <span>👤</span>
+
+                <span class="q9-customer-name"
+                      t-out="this.pos.getOrder().getPartner().name"/>
+
+            </div>
+
+            <!-- CANCEL CURRENT ORDER -->
+
+            <button
+                t-if="this.pos.getOrder() and !this.pos.getOrder().finalized"
+                type="button"
+                class="q9-cancel-current-order"
+                title="Cancel Current Order"
+                aria-label="Cancel Current Order"
+                t-on-click="() => this.onCancelCurrentOrder()">
+
+                <span>🗑️</span>
+
+                <span class="q9-cancel-text">
+                    Cancel Order
+                </span>
+
+            </button>
+
+        </xpath>
+
     </t>
 
     <!-- =====================================================
-         TICKET SCREEN
+         CURRENT ORDER - DELETE EACH PRODUCT LINE
+         ===================================================== -->
+
+    <t t-inherit="point_of_sale.OrderSummary"
+       t-inherit-mode="extension">
+
+        <xpath expr="//Orderline" position="replace">
+
+            <div class="q9-orderline-wrapper">
+
+                <Orderline
+                    line="line"
+                    onClick="(ev, duration) => this.clickLine(ev, line)"
+                    onLongPress="(ev, duration) => this.onOrderlineLongPress(ev, line)"/>
+
+                <button
+                    type="button"
+                    class="q9-orderline-delete"
+                    title="Remove product"
+                    aria-label="Remove product"
+                    t-on-click.stop="() => this.onRemoveOrderLine(line)">
+
+                    🗑️
+
+                </button>
+
+            </div>
+
+        </xpath>
+
+    </t>
+
+    <!-- =====================================================
+         TICKET SCREEN - DELIVERY FOLLOW BUTTON
          ===================================================== -->
 
     <t t-inherit="point_of_sale.TicketScreen"
