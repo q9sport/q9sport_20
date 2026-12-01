@@ -1,0 +1,679 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * sqx_modern_chatter
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-22 00:24+0000\n"
+"PO-Revision-Date: 2026-09-22 00:24+0000\n"
+"Last-Translator: SHARQIX Apps\n"
+"Language-Team: SHARQIX Apps\n"
+"MIME-Version: 1.0\n"
+"Language: ar\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.9.1\n"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+#, python-format
+msgid "%(count)s authors"
+msgstr "%(count)s مؤلفين"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+#, python-format
+msgid "%(count)s fields"
+msgstr "%(count)s حقول"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+#, python-format
+msgid "%(count)s replies"
+msgstr "%(count)s ردود"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "1 author"
+msgstr "مؤلف واحد"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "1 field"
+msgstr "حقل واحد"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+msgid "1 reply"
+msgstr "رد واحد"
+
+#. module: sqx_modern_chatter
+msgid "<span class=\"ms-1\">per record</span>"
+msgstr "<span class=\"ms-1\">لكل سجل</span>"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#, python-format
+msgid "A record can have up to %(limit)s pinned messages. Unpin one first."
+msgstr "يمكن أن يحتوي السجل على %(limit)s رسائل مثبتة كحد أقصى. ألغِ تثبيت إحداها أولاً."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "A to-do activity is created for you on this record, with a link to the message."
+msgstr "يُنشأ لك نشاط مهمة على هذا السجل، مع رابط إلى الرسالة."
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Activities are not available on this kind of record."
+msgstr "الأنشطة غير متاحة لهذا النوع من السجلات."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "All"
+msgstr "الكل"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Another date"
+msgstr "تاريخ آخر"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Any time"
+msgstr "أي وقت"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Attachments"
+msgstr "المرفقات"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Author"
+msgstr "الكاتب"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.js
+msgid "Automatic"
+msgstr "تلقائي"
+
+#. module: sqx_modern_chatter
+msgid "Automatic puts the chatter on the side of wide screens and below the form otherwise."
+msgstr "الوضع التلقائي يضع الدردشة بجانب النموذج في الشاشات العريضة، وأسفله في غيرها."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.js
+msgid "Below the form"
+msgstr "أسفل النموذج"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Bookmarked"
+msgstr "مُعلَّم"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Bookmarked messages"
+msgstr "الرسائل المعلَّمة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Changes"
+msgstr "التغييرات"
+
+#. module: sqx_modern_chatter
+msgid "Chatter"
+msgstr "الدردشة"
+
+#. module: sqx_modern_chatter
+msgid "Chatter collapsed"
+msgstr "الدردشة مطوية"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Chatter options"
+msgstr "خيارات الدردشة"
+
+#. module: sqx_modern_chatter
+msgid "Chatter position"
+msgstr "موضع الدردشة"
+
+#. module: sqx_modern_chatter
+msgid "Chatter width"
+msgstr "عرض الدردشة"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Choose a date for the reminder."
+msgstr "اختر تاريخاً للتذكير."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Clear the search"
+msgstr "مسح البحث"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Collapse per record"
+msgstr "الطي لكل سجل"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,field_description:sqx_modern_chatter.field_res_users__sqx_chatter_collapse_per_record
+msgid "Collapse the chatter per record"
+msgstr "طي الدردشة لكل سجل"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,field_description:sqx_modern_chatter.field_sqx_chatter_visit__collapsed
+msgid "Collapsed"
+msgstr "مطوي"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,help:sqx_modern_chatter.field_res_users__sqx_chatter_collapse_per_record
+msgid ""
+"Collapsing the chatter of a record keeps the chatter of the other records "
+"open."
+msgstr "طي الدردشة في سجل يُبقي الدردشة مفتوحة في السجلات الأخرى."
+
+#. module: sqx_modern_chatter
+msgid "Config Settings"
+msgstr "تهيئة الإعدادات"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Content"
+msgstr "المحتوى"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_actions.js
+msgid "Create an activity"
+msgstr "إنشاء نشاط"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Custom range"
+msgstr "نطاق مخصص"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: sqx_modern_chatter
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: sqx_modern_chatter
+msgid "Document ID"
+msgstr "معرّف المستند"
+
+#. module: sqx_modern_chatter
+msgid "Document Model"
+msgstr "نموذج المستند"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Download all"
+msgstr "تنزيل الكل"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Drag to resize, double-click to reset"
+msgstr "اسحب لتغيير الحجم، وانقر نقراً مزدوجاً لإعادة التعيين"
+
+#. module: sqx_modern_chatter
+msgid "Email Thread"
+msgstr "المحادثة البريدية"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Exit full screen"
+msgstr "الخروج من ملء الشاشة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Export to CSV"
+msgstr "تصدير إلى CSV"
+
+#. module: sqx_modern_chatter
+msgid "Field changes and automatic notifications are hidden from the chatter."
+msgstr "تُخفى تغييرات الحقول والإشعارات التلقائية من الدردشة."
+
+#. module: sqx_modern_chatter
+msgid "Flat chatter"
+msgstr "دردشة مسطحة"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Follow up on a message"
+msgstr "متابعة رسالة"
+
+#. module: sqx_modern_chatter
+msgid "Forms of these models show no chatter, for every user."
+msgstr "لا تعرض نماذج هذه الموديلات الدردشة لأي مستخدم."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "From"
+msgstr "من"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Full screen"
+msgstr "ملء الشاشة"
+
+#. module: sqx_modern_chatter
+msgid "HTTP Routing"
+msgstr "مسار HTTP"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Hide system logs"
+msgstr "إخفاء سجلات النظام"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Hide the chatter"
+msgstr "إخفاء الدردشة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+msgid "Hide the replies"
+msgstr "إخفاء الردود"
+
+#. module: sqx_modern_chatter
+msgid "ID"
+msgstr "المُعرف"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "In 3 days"
+msgstr "بعد 3 أيام"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "In a month"
+msgstr "بعد شهر"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Last 30 days"
+msgstr "آخر 30 يوم"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+#. module: sqx_modern_chatter
+msgid "Last Seen Message"
+msgstr "آخر رسالة تمت رؤيتها"
+
+#. module: sqx_modern_chatter
+msgid "Last chatter visit of a user on a record"
+msgstr "آخر زيارة لمستخدم إلى دردشة سجل"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Log"
+msgstr "سجل"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Logs"
+msgstr "السجلات"
+
+#. module: sqx_modern_chatter
+msgid "Maximum number of messages pinned at the top of the chatter of a record."
+msgstr "الحد الأقصى لعدد الرسائل المثبتة أعلى دردشة السجل."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Mentions me"
+msgstr "يذكرني"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Message type"
+msgstr "نوع الرسالة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Messages that mention me"
+msgstr "الرسائل التي تذكرني"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Messages with files"
+msgstr "الرسائل التي تحتوي على ملفات"
+
+#. module: sqx_modern_chatter
+msgid "Models without chatter"
+msgstr "موديلات بدون دردشة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.xml
+msgid "New"
+msgstr "جديد"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "New since my last visit"
+msgstr "جديد منذ زيارتي الأخيرة"
+
+#. module: sqx_modern_chatter
+msgid "Newest message of the record when the user last opened it."
+msgstr "أحدث رسالة في السجل عندما فتحه المستخدم آخر مرة."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "Next week"
+msgstr "الأسبوع القادم"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "No author"
+msgstr "لا يوجد مؤلف"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Notes"
+msgstr "الملاحظات"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Oldest messages first"
+msgstr "الرسائل الأقدم أولاً"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.js
+msgid "On the side"
+msgstr "على الجانب"
+
+#. module: sqx_modern_chatter
+msgid "One visit per user and record."
+msgstr "زيارة واحدة لكل مستخدم وسجل."
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Open the message"
+msgstr "فتح الرسالة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.xml
+msgid "Pinned"
+msgstr "مثبتة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Pinned messages"
+msgstr "الرسائل المثبتة"
+
+#. module: sqx_modern_chatter
+msgid "Pinned messages per record"
+msgstr "الرسائل المثبتة لكل سجل"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Position"
+msgstr "الموضع"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_actions.js
+msgid "Remind me"
+msgstr "ذكّرني"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Remind me about this message"
+msgstr "ذكّرني بهذه الرسالة"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#, python-format
+msgid "Reminder about a message from %(author)s:"
+msgstr "تذكير برسالة من %(author)s:"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/models/message_model_patch.js
+#, python-format
+msgid "Reminder set for %(date)s."
+msgstr "تم ضبط التذكير في %(date)s."
+
+#. module: sqx_modern_chatter
+msgid "Replies are shown in date order instead of below the message they answer."
+msgstr "تُعرض الردود حسب التاريخ بدلاً من ظهورها أسفل الرسالة التي ترد عليها."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Replies below their message"
+msgstr "الردود أسفل رسالتها"
+
+#. module: sqx_modern_chatter
+msgid "Reply To"
+msgstr "ردّ على"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Reset the width"
+msgstr "إعادة تعيين العرض"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_actions.js
+msgid "Schedule Activity"
+msgstr "جدولة نشاط"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Search in the chatter"
+msgstr "البحث في الدردشة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid ""
+"Searches the text, subject, author, email, file names and field changes of "
+"every message"
+msgstr ""
+"يبحث في النص والموضوع والكاتب والبريد الإلكتروني وأسماء الملفات وتغييرات "
+"الحقول في كل رسالة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Set"
+msgstr "تعيين"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Show the chatter"
+msgstr "إظهار الدردشة"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+msgid "Show the replies"
+msgstr "إظهار الردود"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Subject"
+msgstr "الموضوع"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,help:sqx_modern_chatter.field_sqx_chatter_visit__collapsed
+msgid "The chatter of the record is collapsed, when collapsed per record."
+msgstr "الدردشة في هذا السجل مطوية، عند الطي لكل سجل."
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "This action is not available on this message."
+msgstr "هذا الإجراء غير متاح لهذه الرسالة."
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "This action is only available on messages of a record."
+msgstr "هذا الإجراء متاح فقط لرسائل سجل."
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/sqx_chatter_visit.py
+msgid "This record has no chatter."
+msgstr "لا يحتوي هذا السجل على دردشة."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "To"
+msgstr "إلى"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Today"
+msgstr "اليوم"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "Tomorrow"
+msgstr "غدًا"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Type"
+msgstr "النوع"
+
+#. module: sqx_modern_chatter
+msgid "User"
+msgstr "المستخدم"
+
+#. module: sqx_modern_chatter
+msgid "Visit Date"
+msgstr "تاريخ الزيارة"
+
+#. module: sqx_modern_chatter
+msgid "Width in pixels of the chatter on the side, 0 for the default."
+msgstr "عرض الدردشة الجانبية بالبكسل، 0 للقيمة الافتراضية."
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "With files"
+msgstr "مع ملفات"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Yesterday"
+msgstr "أمس"

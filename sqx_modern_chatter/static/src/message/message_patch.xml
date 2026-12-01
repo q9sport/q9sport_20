@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="mail.Message" t-inherit-mode="extension">
+        <xpath expr="//div[@name='header']/small[hasclass('o-mail-Message-date')]" position="after">
+            <span t-if="this.sqxIsPinned" class="o-sqx-Message-pinIcon ms-1 o-xsmaller" title="Pinned">
+                <i class="oi" data-icon="push_pin" role="img" aria-label="Pinned"/>
+            </span>
+            <span t-if="this.sqxIsNew" class="o-sqx-Message-new badge rounded-pill ms-1">New</span>
+            <button t-if="this.sqxReplyCount" type="button" class="btn btn-link p-0 ms-2 o-xsmaller o-sqx-Message-repliesToggle"
+                    t-att-title="this.sqxRepliesToggleTitle"
+                    t-on-click.stop="() => this.sqxToggleReplies()">
+                <i class="oi oi-fw" t-att-data-icon="this.message.sqxRepliesCollapsed ? 'arrow_right' : 'arrow_drop_down'" role="img"/>
+                <t t-out="this.sqxRepliesLabel"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

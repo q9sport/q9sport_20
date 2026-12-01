@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- A reply stays with its message, under the date of that message. -->
+    <t t-inherit="mail.Thread" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='msg.dateDay !== currentDay and this.props.showDates']" position="attributes">
+            <attribute name="t-if">msg.dateDay !== currentDay and this.props.showDates and !this.sqxIsReply(msg)</attribute>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sqx.modern.chatter</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mail.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="discuss" position="after">
+                <block title="Chatter" id="sqx_modern_chatter">
+                    <setting string="Pinned messages" help="Maximum number of messages pinned at the top of the chatter of a record.">
+                        <div class="content-group">
+                            <field name="sqx_chatter_pin_limit" class="o_light_label oe_inline"/>
+                            <span class="ms-1">per record</span>
+                        </div>
+                    </setting>
+                    <setting string="Models without chatter" help="Forms of these models show no chatter, for every user.">
+                        <field name="sqx_chatter_hidden_model_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+
+</odoo>

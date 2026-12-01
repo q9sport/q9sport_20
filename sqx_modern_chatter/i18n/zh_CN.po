@@ -1,0 +1,677 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * sqx_modern_chatter
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-22 00:24+0000\n"
+"PO-Revision-Date: 2026-09-22 00:24+0000\n"
+"Last-Translator: SHARQIX Apps\n"
+"Language-Team: SHARQIX Apps\n"
+"MIME-Version: 1.0\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.9.1\n"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+#, python-format
+msgid "%(count)s authors"
+msgstr "%(count)s 位作者"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+#, python-format
+msgid "%(count)s fields"
+msgstr "%(count)s 个字段"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+#, python-format
+msgid "%(count)s replies"
+msgstr "%(count)s 条回复"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "1 author"
+msgstr "1 位作者"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "1 field"
+msgstr "1 个字段"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+msgid "1 reply"
+msgstr "1 条回复"
+
+#. module: sqx_modern_chatter
+msgid "<span class=\"ms-1\">per record</span>"
+msgstr "<span class=\"ms-1\">每条记录</span>"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#, python-format
+msgid "A record can have up to %(limit)s pinned messages. Unpin one first."
+msgstr "每条记录最多可置顶 %(limit)s 条消息。请先取消置顶一条。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "A to-do activity is created for you on this record, with a link to the message."
+msgstr "将在此记录上为您创建一个待办活动，并附上该消息的链接。"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Activities are not available on this kind of record."
+msgstr "此类记录不支持活动。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "All"
+msgstr "全部"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Another date"
+msgstr "其他日期"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Any time"
+msgstr "任意时间"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Attachments"
+msgstr "附件"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Author"
+msgstr "作者"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.js
+msgid "Automatic"
+msgstr "自动"
+
+#. module: sqx_modern_chatter
+msgid "Automatic puts the chatter on the side of wide screens and below the form otherwise."
+msgstr "自动模式在宽屏上将沟通栏放在侧边，其他情况下放在表单下方。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.js
+msgid "Below the form"
+msgstr "表单下方"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Bookmarked"
+msgstr "已加书签"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Bookmarked messages"
+msgstr "已加书签的消息"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Cancel"
+msgstr "取消"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Changes"
+msgstr "变更"
+
+#. module: sqx_modern_chatter
+msgid "Chatter"
+msgstr "沟通栏"
+
+#. module: sqx_modern_chatter
+msgid "Chatter collapsed"
+msgstr "沟通栏已折叠"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Chatter options"
+msgstr "沟通栏选项"
+
+#. module: sqx_modern_chatter
+msgid "Chatter position"
+msgstr "沟通栏位置"
+
+#. module: sqx_modern_chatter
+msgid "Chatter width"
+msgstr "沟通栏宽度"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Choose a date for the reminder."
+msgstr "请为提醒选择日期。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Clear filters"
+msgstr "清除筛选"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Clear the search"
+msgstr "清除搜索"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Collapse per record"
+msgstr "按记录折叠"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,field_description:sqx_modern_chatter.field_res_users__sqx_chatter_collapse_per_record
+msgid "Collapse the chatter per record"
+msgstr "按记录折叠沟通栏"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,field_description:sqx_modern_chatter.field_sqx_chatter_visit__collapsed
+msgid "Collapsed"
+msgstr "已折叠"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,help:sqx_modern_chatter.field_res_users__sqx_chatter_collapse_per_record
+msgid ""
+"Collapsing the chatter of a record keeps the chatter of the other records "
+"open."
+msgstr "折叠某条记录的沟通栏时，其他记录的沟通栏保持展开。"
+
+#. module: sqx_modern_chatter
+msgid "Config Settings"
+msgstr "配置设定"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Content"
+msgstr "内容"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_actions.js
+msgid "Create an activity"
+msgstr "创建活动"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Custom range"
+msgstr "自定义范围"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Date"
+msgstr "日期"
+
+#. module: sqx_modern_chatter
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sqx_modern_chatter
+msgid "Document ID"
+msgstr "单据 ID"
+
+#. module: sqx_modern_chatter
+msgid "Document Model"
+msgstr "单据模型"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Download all"
+msgstr "全部下载"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Drag to resize, double-click to reset"
+msgstr "拖动以调整大小，双击以重置"
+
+#. module: sqx_modern_chatter
+msgid "Email Thread"
+msgstr "邮件会话"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Exit full screen"
+msgstr "退出全屏"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Export to CSV"
+msgstr "导出为 CSV"
+
+#. module: sqx_modern_chatter
+msgid "Field changes and automatic notifications are hidden from the chatter."
+msgstr "沟通栏中将隐藏字段变更和自动通知。"
+
+#. module: sqx_modern_chatter
+msgid "Flat chatter"
+msgstr "平铺沟通栏"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Follow up on a message"
+msgstr "跟进消息"
+
+#. module: sqx_modern_chatter
+msgid "Forms of these models show no chatter, for every user."
+msgstr "这些模型的表单对所有用户都不显示沟通栏。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "From"
+msgstr "从"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Full screen"
+msgstr "全屏"
+
+#. module: sqx_modern_chatter
+msgid "HTTP Routing"
+msgstr "HTTP 路由"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Hide system logs"
+msgstr "隐藏系统日志"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Hide the chatter"
+msgstr "隐藏沟通栏"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+msgid "Hide the replies"
+msgstr "隐藏回复"
+
+#. module: sqx_modern_chatter
+msgid "ID"
+msgstr "ID"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "In 3 days"
+msgstr "3 天后"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "In a month"
+msgstr "一个月后"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Last 30 days"
+msgstr "最近30天"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Last 7 days"
+msgstr "最近7天"
+
+#. module: sqx_modern_chatter
+msgid "Last Seen Message"
+msgstr "最后查看的消息"
+
+#. module: sqx_modern_chatter
+msgid "Last chatter visit of a user on a record"
+msgstr "用户最近一次查看记录沟通栏"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Log"
+msgstr "日志"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Logs"
+msgstr "日志"
+
+#. module: sqx_modern_chatter
+msgid "Maximum number of messages pinned at the top of the chatter of a record."
+msgstr "每条记录沟通栏顶部可置顶的最大消息数。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Mentions me"
+msgstr "提及我"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Message"
+msgstr "信息"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Message type"
+msgstr "消息类型"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Messages"
+msgstr "消息"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Messages that mention me"
+msgstr "提及我的消息"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Messages with files"
+msgstr "带文件的消息"
+
+#. module: sqx_modern_chatter
+msgid "Models without chatter"
+msgstr "无沟通栏的模型"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.xml
+msgid "New"
+msgstr "新"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "New since my last visit"
+msgstr "自上次访问以来的新消息"
+
+#. module: sqx_modern_chatter
+msgid "Newest message of the record when the user last opened it."
+msgstr "用户上次打开记录时的最新消息。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "Next week"
+msgstr "下周"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "No author"
+msgstr "无作者"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Note"
+msgstr "备注"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Notes"
+msgstr "备注"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Oldest messages first"
+msgstr "最早的消息在前"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.js
+msgid "On the side"
+msgstr "侧边"
+
+#. module: sqx_modern_chatter
+msgid "One visit per user and record."
+msgstr "每个用户每条记录仅一次访问记录。"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Open the message"
+msgstr "打开消息"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.xml
+msgid "Pinned"
+msgstr "已置顶"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Pinned messages"
+msgstr "置顶消息"
+
+#. module: sqx_modern_chatter
+msgid "Pinned messages per record"
+msgstr "每条记录的置顶消息数"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Position"
+msgstr "位置"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_actions.js
+msgid "Remind me"
+msgstr "提醒我"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Remind me about this message"
+msgstr "提醒我这条消息"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+#, python-format
+msgid "Reminder about a message from %(author)s:"
+msgstr "关于 %(author)s 所发消息的提醒："
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/models/message_model_patch.js
+#, python-format
+msgid "Reminder set for %(date)s."
+msgstr "已设置提醒：%(date)s。"
+
+#. module: sqx_modern_chatter
+msgid "Replies are shown in date order instead of below the message they answer."
+msgstr "回复按日期显示，而不是显示在所回复的消息下方。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Replies below their message"
+msgstr "回复显示在原消息下方"
+
+#. module: sqx_modern_chatter
+msgid "Reply To"
+msgstr "回复对象"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Reset the width"
+msgstr "重置宽度"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_actions.js
+msgid "Schedule Activity"
+msgstr "安排活动"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "Search in the chatter"
+msgstr "在沟通栏中搜索"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid ""
+"Searches the text, subject, author, email, file names and field changes of "
+"every message"
+msgstr "搜索每条消息的正文、主题、作者、邮箱、文件名和字段变更"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.xml
+msgid "Set"
+msgstr "设置"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/chatter/chatter_patch.xml
+msgid "Show the chatter"
+msgstr "显示沟通栏"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/message/message_patch.js
+msgid "Show the replies"
+msgstr "显示回复"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Subject"
+msgstr "主旨"
+
+#. module: sqx_modern_chatter
+#: model:ir.model.fields,help:sqx_modern_chatter.field_sqx_chatter_visit__collapsed
+msgid "The chatter of the record is collapsed, when collapsed per record."
+msgstr "按记录折叠时，该记录的沟通栏已折叠。"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "This action is not available on this message."
+msgstr "此消息不支持该操作。"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "This action is only available on messages of a record."
+msgstr "此操作仅适用于记录的消息。"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/sqx_chatter_visit.py
+msgid "This record has no chatter."
+msgstr "此记录没有沟通栏。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "To"
+msgstr "到"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Today"
+msgstr "今天"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/remind_dialog.js
+msgid "Tomorrow"
+msgstr "明天"
+
+#. module: sqx_modern_chatter
+#. odoo-python
+#: code:addons/sqx_modern_chatter/models/mail_message.py
+msgid "Type"
+msgstr "类型"
+
+#. module: sqx_modern_chatter
+msgid "User"
+msgstr "用户"
+
+#. module: sqx_modern_chatter
+msgid "Visit Date"
+msgstr "访问日期"
+
+#. module: sqx_modern_chatter
+msgid "Width in pixels of the chatter on the side, 0 for the default."
+msgstr "侧边沟通栏的宽度（像素），0 表示默认值。"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.xml
+msgid "With files"
+msgstr "带文件"
+
+#. module: sqx_modern_chatter
+#. odoo-javascript
+#: code:addons/sqx_modern_chatter/static/src/components/filter_bar.js
+msgid "Yesterday"
+msgstr "昨天"

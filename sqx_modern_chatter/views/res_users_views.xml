@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_users_view_form_preferences" model="ir.ui.view">
+        <field name="name">res.users.view.form.preferences.inherit.sqx.modern.chatter</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="sqx_chatter_position" widget="radio" readonly="0" invisible="share"/>
+                <field name="sqx_chatter_collapse_per_record" readonly="0" invisible="share"/>
+                <field name="sqx_chatter_hide_logs" readonly="0" invisible="share"/>
+                <field name="sqx_chatter_oldest_first" readonly="0" invisible="share"/>
+                <field name="sqx_chatter_flat" readonly="0" invisible="share"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

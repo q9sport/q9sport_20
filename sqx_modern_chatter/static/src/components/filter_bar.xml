@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sqx_modern_chatter.ChatterFilterBar">
+        <div class="o-sqx-ChatterFilterBar d-flex flex-column gap-2 pb-2">
+            <div t-if="this.props.expanded" class="o-sqx-ChatterFilterBar-search input-group input-group-sm" role="search">
+                <span class="input-group-text"><i class="oi" data-icon="search" role="img"/></span>
+                <input t-ref="this.searchRef" type="text" class="form-control" accesskey="Q"
+                       placeholder="Search in the chatter"
+                       title="Searches the text, subject, author, email, file names and field changes of every message"
+                       aria-label="Search in the chatter"
+                       t-att-value="this.state.searchTerm" t-on-input="this.onSearchInput" t-on-keydown="this.onSearchKeydown"/>
+                <button t-if="this.state.searchTerm" type="button" class="btn btn-secondary o-sqx-ChatterFilterBar-searchClear"
+                        title="Clear the search" aria-label="Clear the search" t-on-click="this.clearSearch">
+                    <i class="oi" data-icon="close" role="img"/>
+                </button>
+            </div>
+            <div class="btn-group btn-group-sm w-100" role="group" aria-label="Message type">
+                <button t-foreach="this.types" t-as="type" t-key="type.id" type="button"
+                        class="btn o-sqx-ChatterFilterBar-type" t-att-name="type.id"
+                        t-att-class="this.currentType === type.id ? 'btn-primary' : 'btn-secondary'"
+                        t-on-click="() => this.setType(type.id)">
+                    <t t-out="type.label"/>
+                    <span t-if="this.state.data" class="o-sqx-ChatterFilterBar-count ms-1" t-out="this.state.data.counts[type.id]"/>
+                </button>
+            </div>
+            <div t-if="this.props.expanded" class="d-flex flex-wrap align-items-center gap-1">
+                <Dropdown menuClass="'o-sqx-ChatterFilterBar-menu'">
+                    <button class="btn btn-sm o-sqx-ChatterFilterBar-author"
+                            t-att-class="this.filters.author_ids?.length ? 'btn-primary' : 'btn-secondary'">
+                        <i class="oi me-1" data-icon="person" role="img"/><t t-out="this.authorLabel"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <t t-if="this.state.data and this.state.data.authors.length">
+                            <DropdownItem t-foreach="this.state.data.authors" t-as="author" t-key="author.id"
+                                          closingMode="'none'" onSelected="() => this.toggleAuthor(author.id)">
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="checkbox" class="form-check-input m-0" tabindex="-1" t-att-checked="this.isAuthorSelected(author.id)"/>
+                                    <span class="flex-grow-1 text-truncate" t-out="author.name"/>
+                                    <span class="text-muted small" t-out="author.count"/>
+                                </div>
+                            </DropdownItem>
+                        </t>
+                        <div t-else="" class="dropdown-item-text text-muted small">No author</div>
+                    </t>
+                </Dropdown>
+                <Dropdown menuClass="'o-sqx-ChatterFilterBar-menu'">
+                    <button class="btn btn-sm o-sqx-ChatterFilterBar-date"
+                            t-att-class="this.state.datePreset !== 'any' ? 'btn-primary' : 'btn-secondary'">
+                        <i class="oi me-1" data-icon="calendar_today" role="img"/><t t-out="this.dateLabel"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <DropdownItem t-foreach="this.datePresets" t-as="preset" t-key="preset.id"
+                                      closingMode="preset.id === 'custom' ? 'none' : 'all'"
+                                      onSelected="() => this.setDatePreset(preset.id)">
+                            <input type="radio" class="form-check-input ms-0 me-2" tabindex="-1" t-att-checked="this.state.datePreset === preset.id"/>
+                            <t t-out="preset.label"/>
+                        </DropdownItem>
+                        <div t-if="this.state.datePreset === 'custom'" class="px-3 pb-2 d-flex flex-column gap-1">
+                            <label class="small text-muted" for="sqx_filter_from">From</label>
+                            <input id="sqx_filter_from" type="date" class="form-control form-control-sm"
+                                   t-att-value="this.state.customFrom" t-on-input="(ev) => this.onDateInput('customFrom', ev)"
+                                   t-on-change="this.applyCustomRange"/>
+                            <label class="small text-muted" for="sqx_filter_to">To</label>
+                            <input id="sqx_filter_to" type="date" class="form-control form-control-sm"
+                                   t-att-value="this.state.customTo" t-on-input="(ev) => this.onDateInput('customTo', ev)"
+                                   t-on-change="this.applyCustomRange"/>
+                        </div>
+                    </t>
+                </Dropdown>
+                <Dropdown t-if="this.state.data?.tracked_fields?.length" menuClass="'o-sqx-ChatterFilterBar-menu'">
+                    <button class="btn btn-sm o-sqx-ChatterFilterBar-changes"
+                            t-att-class="this.filters.tracked_field_ids?.length ? 'btn-primary' : 'btn-secondary'">
+                        <i class="oi me-1" data-icon="swap_horiz" role="img"/><t t-out="this.trackedFieldLabel"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <DropdownItem t-foreach="this.state.data.tracked_fields" t-as="field" t-key="field.id"
+                                      closingMode="'none'" onSelected="() => this.toggleTrackedField(field.id)">
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="checkbox" class="form-check-input m-0" tabindex="-1" t-att-checked="this.isTrackedFieldSelected(field.id)"/>
+                                <span class="flex-grow-1 text-truncate" t-out="field.name"/>
+                                <span class="text-muted small" t-out="field.count"/>
+                            </div>
+                        </DropdownItem>
+                    </t>
+                </Dropdown>
+                <button type="button" class="btn btn-sm o-sqx-ChatterFilterBar-toggle" name="mentions_me"
+                        t-att-class="this.filters.mentions_me ? 'btn-primary' : 'btn-secondary'"
+                        title="Messages that mention me" t-on-click="() => this.toggle('mentions_me')">
+                    <i class="oi" data-icon="alternate_email" role="img" aria-label="Mentions me"/>
+                </button>
+                <button type="button" class="btn btn-sm o-sqx-ChatterFilterBar-toggle" name="pinned"
+                        t-att-class="this.filters.pinned ? 'btn-primary' : 'btn-secondary'"
+                        title="Pinned messages" t-on-click="() => this.toggle('pinned')">
+                    <i class="oi" data-icon="push_pin" role="img" aria-label="Pinned"/>
+                </button>
+                <button type="button" class="btn btn-sm o-sqx-ChatterFilterBar-toggle" name="starred"
+                        t-att-class="this.filters.starred ? 'btn-primary' : 'btn-secondary'"
+                        title="Bookmarked messages" t-on-click="() => this.toggle('starred')">
+                    <i class="oi" data-icon="bookmark" role="img" aria-label="Bookmarked"/>
+                </button>
+                <button type="button" class="btn btn-sm o-sqx-ChatterFilterBar-toggle" name="attachments"
+                        t-att-class="this.filters.attachments ? 'btn-primary' : 'btn-secondary'"
+                        title="Messages with files" t-on-click="() => this.toggle('attachments')">
+                    <i class="oi" data-icon="attach_file" role="img" aria-label="With files"/>
+                </button>
+                <button t-if="this.hasLastVisit" type="button" class="btn btn-sm o-sqx-ChatterFilterBar-toggle" name="new"
+                        t-att-class="this.filters.new_after_id ? 'btn-primary' : 'btn-secondary'"
+                        title="New since my last visit" t-on-click="this.toggleNew">
+                    New
+                </button>
+                <button t-if="this.hasSomethingToReset" type="button" class="btn btn-sm btn-link ms-auto o-sqx-ChatterFilterBar-reset" t-on-click="this.reset">
+                    Clear filters
+                </button>
+            </div>
+        </div>
+    </t>
+
+</templates>

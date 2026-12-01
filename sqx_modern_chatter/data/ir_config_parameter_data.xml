@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="config_parameter_pin_limit" model="ir.config_parameter">
+        <field name="key">sqx_modern_chatter.pin_limit</field>
+        <field name="value">5</field>
+    </record>
+
+</odoo>

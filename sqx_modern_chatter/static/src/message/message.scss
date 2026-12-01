@@ -1,0 +1,21 @@
+.o-sqx-Message-pinned,
+.o-sqx-Message-pinIcon {
+    color: $o-action;
+}
+
+.o-sqx-Message-new {
+    background-color: $o-action;
+    color: $white;
+    font-size: 0.7em;
+    font-weight: 600;
+}
+
+// Replies below the message they answer.
+.o-sqx-Message-reply {
+    margin-inline-start: 2.5rem;
+    border-inline-start: 2px solid $border-color;
+}
+
+.o-sqx-Message-directReply .o-mail-MessageInReply {
+    display: none;
+}

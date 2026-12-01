@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sqx_modern_chatter.RemindDialog">
+        <Dialog title.translate="Remind me about this message" size="'sm'">
+            <div class="o-sqx-RemindDialog">
+                <p class="text-muted small">A to-do activity is created for you on this record, with a link to the message.</p>
+                <div class="list-group mb-3">
+                    <button t-foreach="this.choices" t-as="choice" t-key="choice.id" type="button"
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                            t-att-name="choice.id" t-att-disabled="this.state.busy" t-on-click="() => this.remind(choice.date)">
+                        <span t-out="choice.label"/>
+                        <span class="text-muted small" t-out="this.formatDate(choice.date)"/>
+                    </button>
+                </div>
+                <label class="form-label small fw-bold" for="sqx_remind_date">Another date</label>
+                <div class="input-group">
+                    <input id="sqx_remind_date" type="date" class="form-control" t-att-min="this.minDate" t-att-value="this.state.date" t-on-input="this.onDateInput"/>
+                    <button type="button" class="btn btn-primary" name="custom"
+                            t-att-disabled="!this.customDate or this.state.busy" t-on-click="() => this.remind(this.customDate)">Set</button>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="this.props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>
