@@ -1,0 +1,311 @@
+<!-- POS Receipt Designer by Awins -->
+<link rel="stylesheet" type="text/css" href="https://apps.odoo.com/web/assets/1/4b2cae2/web.assets_frontend.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!--
+  Tokens (inline, no <style> allowed on the store):
+  ink #14212b &#183; slate #51606e &#183; rule #dde3e9 &#183; panel #f2f4f7 &#183; paper #ffffff &#183; accent #b45309 &#183; accent tint #fdebc8
+  display: 'Bricolage Grotesque' &#183; body: 'Source Sans 3' &#183; mono: 'IBM Plex Mono' (each with a system fallback)
+-->
+
+<div class="container x_wd" style="max-width: 1120px; padding-top: 2.5rem; padding-bottom: 3rem; color: #14212b; font-family: 'Source Sans 3', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.6;">
+
+    <!-- 1. MASTHEAD: breadcrumb, name, one sentence, statusbar, framed screen + facts sheet -->
+    <div style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: #51606e; margin-bottom: 1.25rem;">
+        Apps <span style="color: #b3bdc7;">/</span> Awins <span style="color: #b3bdc7;">/</span> <span style="color: #14212b;">pos_receipt_layout_designer</span>
+    </div>
+
+    <div class="row g-4 align-items-end" style="margin-bottom: 1.75rem;">
+        <div class="col-lg-8" style="min-width: 0;">
+            <h1 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 800; font-size: 3rem; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 0.9rem 0; color: #14212b;">
+                POS Receipt Designer</h1>
+            <p style="font-size: 1.2rem; line-height: 1.55; color: #2c3a46; margin: 0; max-width: 40rem;">
+                Pick a Standard, Compact or Boxed receipt for each point of sale, choose what it prints, add a QR code and check the result on a sample receipt before you save.</p>
+        </div>
+        <div class="col-lg-4">
+            <!-- statusbar: the three stages explained under "Getting started" -->
+            <div style="font-size: 0.82rem; font-weight: 600; line-height: 2.2;">
+                <span style="display: inline-block; background-color: #f2f4f7; color: #51606e; padding: 0.35rem 0.9rem; border-radius: 999px;">Install</span><span style="color: #8a97a4; margin: 0 0.35rem;">&#8250;</span><!-- BAR:CONFIGURE --><span style="display: inline-block; background-color: #f2f4f7; color: #51606e; padding: 0.35rem 0.9rem; border-radius: 999px;">Configure</span><span style="color: #8a97a4; margin: 0 0.35rem;">&#8250;</span><!-- /BAR:CONFIGURE --><span style="display: inline-block; background-color: #b45309; color: #ffffff; padding: 0.35rem 0.9rem; border-radius: 999px;">Use</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" style="margin-bottom: 4rem;">
+        <div class="col-12" style="min-width: 0;">
+            <div style="border: 1px solid #dde3e9; border-radius: 8px; background-color: #ffffff;">
+                <div style="background-color: #f2f4f7; border-bottom: 1px solid #dde3e9; border-radius: 8px 8px 0 0; padding: 0.45rem 0.9rem; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.74rem; color: #51606e;">
+                    /odoo/settings#point_of_sale &#183; Receipt Design</div>
+                <img src="images/masthead.png" alt="POS Receipt Designer in the Odoo backend" class="img-fluid d-block w-100"
+                    onerror="this.src='https://placehold.co/1280x720/f2f4f7/8a97a4?text=Screenshot';" />
+            </div>
+        </div>
+        <div class="col-12">
+            <!-- facts sheet: full width under the screenshot -->
+            <div style="background-color: #f2f4f7; border-radius: 8px; padding: 1.25rem 1.35rem; font-size: 0.92rem;">
+                <img src="icon.png" alt="" style="width: 48px; height: 48px; border-radius: 10px; margin-bottom: 1rem;" onerror="this.style.display='none';" />
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #51606e; padding: 0.3rem 0.75rem 0.3rem 0; vertical-align: top; width: 7.2rem;">Odoo</td><td style="font-weight: 600; padding: 0.3rem 0; vertical-align: top;">17.0, 18.0, 19.0, 20.0</td></tr>
+                    <tr><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #51606e; padding: 0.3rem 0.75rem 0.3rem 0; vertical-align: top; width: 7.2rem;">Editions</td><td style="font-weight: 600; padding: 0.3rem 0; vertical-align: top;">Community, Enterprise</td></tr>
+                    <tr><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #51606e; padding: 0.3rem 0.75rem 0.3rem 0; vertical-align: top; width: 7.2rem;">Works with</td><td style="font-weight: 600; padding: 0.3rem 0; vertical-align: top;">Point of Sale</td></tr>
+                    <tr><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #51606e; padding: 0.3rem 0.75rem 0.3rem 0; vertical-align: top; width: 7.2rem;">Licence</td><td style="font-weight: 600; padding: 0.3rem 0; vertical-align: top;">LGPL-3, free</td></tr>
+                    <tr><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #51606e; padding: 0.3rem 0.75rem 0.3rem 0; vertical-align: top; width: 7.2rem;">Tests</td><td style="font-weight: 600; padding: 0.3rem 0; vertical-align: top;">13 automated, run on every version</td></tr>
+                    <tr><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #51606e; padding: 0.3rem 0.75rem 0.3rem 0; vertical-align: top; width: 7.2rem;">Module</td><td style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; padding: 0.3rem 0; vertical-align: top;">pos_<wbr>receipt_<wbr>layout_<wbr>designer</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. THE SITUATION -->
+    <div class="row g-4" style="margin-bottom: 4rem;">
+        <div class="col-lg-3">
+            <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 600; font-size: 1.05rem; color: #b45309; margin: 0.35rem 0 0 0;">The situation</h2>
+        </div>
+        <div class="col-lg-8" style="min-width: 0;">
+            <p style="font-size: 1.12rem; margin: 0 0 1rem 0; max-width: 40rem;">Every point of sale in Odoo prints the same receipt. The bakery with a 58 mm printer wants a short ticket, the furniture shop wants product codes on it so returns are easy to match, and both would like a QR code that sends the customer to a review page. The only receipt options are a header, a footer and the gift-ticket switch, and you only see the result after you open a session and pay an order.</p>
+            <p style="font-size: 1.12rem; margin: 0; max-width: 40rem;">The module adds a Receipt Design block to the Point of Sale settings. Each point of sale gets its own layout and options, and a preview next to them shows a sample order with your choices as you click. Standard keeps the receipt of Odoo exactly as it is, so nothing changes until you pick Compact or Boxed.</p>
+        </div>
+    </div>
+
+    <!-- 3. WHAT IT ADDS: one row per real addition; tag = the real field / menu / report name -->
+    <div class="row g-4" style="margin-bottom: 4rem;">
+        <div class="col-lg-3">
+            <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 600; font-size: 1.05rem; color: #b45309; margin: 0.35rem 0 0 0;">What it adds</h2>
+        </div>
+        <div class="col-lg-9" style="min-width: 0;">
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Receipt Layout</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Three layouts per point of sale</div>
+                    <div style="color: #2c3a46;">Standard is the receipt of Odoo, untouched. Compact uses tighter spacing, smaller item lines and dashed rules. Boxed frames the items and totals with ITEMS, TOTALS and PAYMENT headings.</div>
+                    <div style="color: #51606e; font-size: 0.9rem; margin-top: 0.35rem;"><span style="font-weight: 600;">Without it:</span> One receipt layout for every shop.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Preview</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Live preview in the settings</div>
+                    <div style="color: #2c3a46;">A sample order with three lines, a discount, tax, a cash payment and your header and footer is redrawn every time you change an option. It needs no open session.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">QR Code</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">QR code at the bottom</div>
+                    <div style="color: #2c3a46;">Order Reference puts the ticket reference in the code. Custom URL takes your link and replaces {order} with the reference, e.g. https://shop.example.com/review?ref={order}. An optional QR Code Caption is printed under it.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Print Product Codes</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Internal reference on each line</div>
+                    <div style="color: #2c3a46;">Prints the product's internal reference, e.g. [FURN_0001], under the line, for stock checks and returns.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Print Logo</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Logo on or off, three sizes</div>
+                    <div style="color: #2c3a46;">Hide the logo, or print it Small, Medium or Large.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Font Size</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Small, Normal or Large type</div>
+                    <div style="color: #2c3a46;">Scales the receipt text for narrow paper rolls or for customers who need bigger print.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Print Discounts</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Hide discount lines</div>
+                    <div style="color: #2c3a46;">Leaves out the per-line discount text and the total discount line; the prices stay the discounted ones.</div>
+                </div>
+            </div>
+            
+            <div class="row g-2" style="padding: 1.1rem 0; border-top: 1px solid #dde3e9;">
+                <div class="col-md-4">
+                    <span style="display: inline-block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; background-color: #fdebc8; color: #14212b; padding: 0.2rem 0.55rem; border-radius: 4px;">Print Customer Details</span>
+                </div>
+                <div class="col-md-8" style="min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.2rem;">Customer and cashier blocks</div>
+                    <div style="color: #2c3a46;">Show or hide the customer of the order and, with Print Cashier, the 'Served by' line.</div>
+                    <div style="color: #51606e; font-size: 0.9rem; margin-top: 0.35rem;"><span style="font-weight: 600;">Without it:</span> Odoo 17 and 18 print no customer at all; with the module the customer name, address and tax ID can be added.</div>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid #dde3e9;"></div>
+        </div>
+    </div>
+
+    <!-- 4. GETTING STARTED: the three statusbar stages, in order -->
+    <div style="margin-bottom: 4rem;">
+        <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 2rem 0;">Getting started</h2>
+
+        <div class="row g-4" style="margin-bottom: 2.5rem;">
+            <div class="col-lg-3">
+                <span style="display: inline-block; background-color: #f2f4f7; color: #51606e; font-size: 0.82rem; font-weight: 600; padding: 0.35rem 0.9rem; border-radius: 999px;">Install</span>
+            </div>
+            <div class="col-lg-8" style="min-width: 0;">
+                <p style="margin: 0 0 0.5rem 0;">Open Apps, clear the Apps filter, search for POS Receipt Designer and click Activate. It needs Point of Sale and no other module or Python package. Reload open PoS sessions so the register picks up the new files.</p>
+                <code style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; color: #14212b; background-color: #f2f4f7; padding: 0.15rem 0.45rem; border-radius: 4px;">Apps &#8250; pos_receipt_layout_designer &#8250; Activate</code>
+            </div>
+        </div>
+
+        <!-- STAGE:CONFIGURE -->
+        <div class="row g-4" style="margin-bottom: 2.5rem;">
+            <div class="col-12">
+                <span style="display: inline-block; background-color: #f2f4f7; color: #51606e; font-size: 0.82rem; font-weight: 600; padding: 0.35rem 0.9rem; border-radius: 999px;">Configure</span>
+            </div>
+            <div class="col-12" style="min-width: 0;">
+                <p style="margin: 0 0 0.5rem 0; max-width: 40rem;">Choose the point of sale at the top of the settings, scroll to Receipt Design and pick a layout. The options appear for Compact and Boxed; the preview on the right follows each click. Header and footer texts stay under Bills & Receipts. Save, and the point of sale prints the new receipt from its next order.</p>
+                <code style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; color: #14212b; background-color: #f2f4f7; padding: 0.15rem 0.45rem; border-radius: 4px;">Point of Sale &#8250; Configuration &#8250; Settings &#8250; Receipt Design</code>
+                <img src="images/configure.png" alt="Settings for POS Receipt Designer" class="img-fluid d-block w-100"
+                    style="margin-top: 1.25rem; border: 1px solid #dde3e9; border-radius: 8px;"
+                    onerror="this.src='https://placehold.co/1280x720/f2f4f7/8a97a4?text=Settings';" />
+            </div>
+        </div>
+
+        <!-- /STAGE:CONFIGURE -->
+        <div class="row g-4">
+            <div class="col-12">
+                <span style="display: inline-block; background-color: #b45309; color: #ffffff; font-size: 0.82rem; font-weight: 600; padding: 0.35rem 0.9rem; border-radius: 999px;">Use</span>
+            </div>
+            <div class="col-12" style="min-width: 0;">
+                <p style="margin: 0 0 1.25rem 0; max-width: 40rem;">Cashiers do nothing differently. Printed receipts and reprints from the Orders screen use the layout of their point of sale, so two shops in the same company can print two different receipts. On Odoo 17 to 19 the receipt screen shows the same layout; on Odoo 20 receipts downloaded or sent from the back office follow it too.</p>
+                <div class="row g-3">
+                    <div class="col-12" style="margin-bottom: 1.5rem;">
+                        <img src="images/use_1.png" alt="Receipts printed by the PoS: the Boxed layout with product codes and a review QR code, and the Compact layout with an order reference QR code." class="img-fluid d-block w-100" style="border: 1px solid #dde3e9; border-radius: 8px;"
+                            onerror="this.src='https://placehold.co/1280x720/f2f4f7/8a97a4?text=Screen';" />
+                        <div style="font-size: 0.85rem; color: #51606e; margin-top: 0.5rem;">Receipts printed by the PoS: the Boxed layout with product codes and a review QR code, and the Compact layout with an order reference QR code.</div>
+                    </div>
+                    <div class="col-12" style="margin-bottom: 1.5rem;">
+                        <img src="images/use_2.png" alt="The Boxed receipt as the register renders it after payment (Odoo 20)." class="img-fluid d-block w-100" style="border: 1px solid #dde3e9; border-radius: 8px;"
+                            onerror="this.src='https://placehold.co/1280x720/f2f4f7/8a97a4?text=Screen';" />
+                        <div style="font-size: 0.85rem; color: #51606e; margin-top: 0.5rem;">The Boxed receipt as the register renders it after payment (Odoo 20).</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. FINE PRINT: questions this module really raises -->
+    <div style="background-color: #f2f4f7; border-radius: 12px; padding: 2.25rem 1.75rem; margin-bottom: 4rem;">
+        <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 1.75rem 0;">Fine print</h2>
+        <div class="row g-4">
+            
+            <div class="col-md-6">
+                <div style="font-weight: 600; margin-bottom: 0.3rem;">Does the Standard layout change anything?</div>
+                <div style="color: #2c3a46; font-size: 0.97rem;">No. With Standard the module adds no class and no element to the receipt; the options are kept but not used. Our tests check this on every series.</div>
+            </div>
+            
+            <div class="col-md-6">
+                <div style="font-weight: 600; margin-bottom: 0.3rem;">How is the QR code made?</div>
+                <div style="color: #2c3a46; font-size: 0.97rem;">On Odoo 19 and 20 the register draws it with the QR library that ships with the PoS, so it works offline. On Odoo 17 and 18 the register loads it from the Odoo server, made with the qrcode Python library Odoo already requires.</div>
+            </div>
+            
+            <div class="col-md-6">
+                <div style="font-weight: 600; margin-bottom: 0.3rem;">Is the preview exactly the printed receipt?</div>
+                <div style="color: #2c3a46; font-size: 0.97rem;">On Odoo 20 the preview renders the real receipt template of Odoo with a sample order. On Odoo 17 to 19 it is a sample in the same markup and styles as the receipt, so spacing can differ slightly from your printer.</div>
+            </div>
+            
+            <div class="col-md-6">
+                <div style="font-weight: 600; margin-bottom: 0.3rem;">Where can I run it?</div>
+                <div style="color: #2c3a46; font-size: 0.97rem;">On Odoo.sh and on your own server, Community or Enterprise, versions 17.0 to 20.0. Odoo Online doesn't accept third-party modules.</div>
+            </div>
+            <div class="col-md-6">
+                <div style="font-weight: 600; margin-bottom: 0.3rem;">What doesn't it do?</div>
+                <div style="color: #2c3a46; font-size: 0.97rem;">It does not let you move blocks around or edit the receipt template, and it adds no new layout beyond Standard, Compact and Boxed. Kitchen, preparation and cash-move tickets are not changed. The options do nothing with the Standard layout. Fiscal or legal blocks that localisation modules add to the receipt are kept as they are. On Odoo 17 and 18 the QR code needs a connection to the server.</div>
+            </div>
+            <div class="col-md-6">
+                <div style="font-weight: 600; margin-bottom: 0.3rem;">Can you adapt it for us?</div>
+                <div style="color: #2c3a46; font-size: 0.97rem;">Yes. Email <span style="font-weight: 600;">odoo.expert.111@gmail.com</span> with your Odoo version and what you'd like changed.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. LOG (release notes as a chatter thread, newest first) -->
+    <div class="row g-4" style="margin-bottom: 4rem;">
+        <div class="col-lg-3">
+            <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 600; font-size: 1.05rem; color: #b45309; margin: 0.35rem 0 0 0;">Log</h2>
+        </div>
+        <div class="col-lg-8" style="min-width: 0;">
+            <div style="border-left: 3px solid #b45309; padding-left: 1rem;">
+                <div style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; color: #51606e;">20.0.1.0.0 &#183; Oct 2026</div>
+                <div style="color: #2c3a46;">First release, published for Odoo 17.0 to 20.0.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. CONTACT -->
+    <div class="row g-4 align-items-center" style="border: 2px solid #14212b; border-radius: 12px; padding: 1.75rem 1.25rem; margin: 0 0 4rem 0;">
+        <div class="col-md-8" style="min-width: 0;">
+            <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em; margin: 0 0 0.5rem 0;">Need another layout for your printer?</h2>
+            <p style="color: #2c3a46; margin: 0 0 1rem 0;">Send us a photo of the receipt you want and the paper width, and we will tell you if a layout can do it.</p>
+            <a href="mailto:odoo.expert.111@gmail.com?subject=POS%20Receipt%20Designer%20on%20Odoo%2020.0&body=Hi%20Awins%2C%0A%0AI%20run%20POS%20Receipt%20Designer%20on%20Odoo%2020.0%20%28Community%20%2F%20Enterprise%2C%20on-premise%20%2F%20Odoo.sh%29.%0A%0AWhat%20I%20need%20help%20with%3A%0A%0A%0AThanks%2C%0A"
+                style="display: inline-block; background-color: #14212b; color: #ffffff; text-decoration: none; font-weight: 600; padding: 0.55rem 1.1rem; border-radius: 6px; font-size: 0.95rem;">Email odoo.expert.111@gmail.com</a>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <img src="images/email_qr.png" alt="QR code: email Awins about this module" style="width: 168px; height: 168px;" onerror="this.style.display='none';" />
+        </div>
+    </div>
+
+    <!-- RECOMMENDATIONS:START (filled by awins-app/scripts/recommend.py; removed when < 3 other Awins apps) -->
+    <div style="margin-bottom: 4rem;">
+        <h2 style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 1.5rem 0;">Also by Awins</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <a href="https://apps.odoo.com/apps/modules/20.0/web_chatter_layout_switch" target="_blank" style="display: block; text-decoration: none; color: #14212b;">
+                    <img src="images/rec_web_chatter_layout_switch.png" alt="Chatter Layout" class="img-fluid d-block w-100" style="border-radius: 8px; margin-bottom: 0.6rem;"
+                        onerror="this.style.display='none';" />
+                    <span style="font-weight: 600;">Chatter Layout</span>
+                    <span style="display: block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: #51606e;">web_chatter_layout_switch</span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="https://apps.odoo.com/apps/modules/20.0/search_multi_value_paste" target="_blank" style="display: block; text-decoration: none; color: #14212b;">
+                    <img src="images/rec_search_multi_value_paste.png" alt="Multi-Value Search" class="img-fluid d-block w-100" style="border-radius: 8px; margin-bottom: 0.6rem;"
+                        onerror="this.style.display='none';" />
+                    <span style="font-weight: 600;">Multi-Value Search</span>
+                    <span style="display: block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: #51606e;">search_multi_value_paste</span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="https://apps.odoo.com/apps/modules/20.0/journal_entry_numbering" target="_blank" style="display: block; text-decoration: none; color: #14212b;">
+                    <img src="images/rec_journal_entry_numbering.png" alt="Journal Sequence" class="img-fluid d-block w-100" style="border-radius: 8px; margin-bottom: 0.6rem;"
+                        onerror="this.style.display='none';" />
+                    <span style="font-weight: 600;">Journal Sequence</span>
+                    <span style="display: block; font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: #51606e;">journal_entry_numbering</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- RECOMMENDATIONS:END -->
+
+    <!-- 8. COLOPHON -->
+    <div class="d-flex flex-wrap justify-content-between" style="border-top: 1px solid #dde3e9; padding-top: 1.25rem; font-size: 0.82rem; color: #51606e;">
+        <span><span style="font-family: 'Bricolage Grotesque', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 800; color: #14212b;">Awins</span> builds small Odoo modules that do one job.</span>
+        <span style="font-family: 'IBM Plex Mono', SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75rem;">pos_receipt_layout_designer &#183; 20.0.1.0.0</span>
+    </div>
+</div>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="action_report_cashier_daily" model="ir.actions.report">
+    <field name="name">Cashier Daily Report</field>
+    <field name="model">cashier.daily.report.wizard</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">cashier_daily_report.report_cashier_daily</field>
+    <field name="print_report_name">'Cashier Report - %s' % (object.cashier_id.name)</field>
+  </record>
+  <template id="report_cashier_daily">
+    <t t-call="web.html_container">
+      <t t-foreach="docs" t-as="wizard">
+        <t t-set="d" t-value="wizard._get_report_data()"/>
+        <t t-call="web.external_layout">
+          <div class="page">
+            <style>
+              .cashier-report h2 { background:#253447; color:white; padding:10px; font-size:18px; }
+              .cashier-report h3 { margin-top:18px; font-size:15px; }
+              .cashier-report table { width:100%; border-collapse:collapse; font-size:11px; }
+              .cashier-report th { background:#253447; color:white; padding:6px; border:1px solid #bbb; }
+              .cashier-report td { padding:5px; border:1px solid #ccc; }
+              .cashier-report .total { font-weight:bold; background:#eef1f4; }
+            </style>
+            <div class="cashier-report">
+              <h2><span t-esc="d['pos']"/> — Cashier Daily Report</h2>
+              <table><tbody>
+                <tr><td><b>Cashier</b></td><td t-esc="d['cashier']"/><td><b>Date Range</b></td><td><span t-esc="d['date_from']"/> to <span t-esc="d['date_to']"/></td></tr>
+                <tr><td><b>Time Range</b></td><td><span t-esc="d['time_from']"/> to <span t-esc="d['time_to']"/></td><td><b>Orders</b></td><td t-esc="d['order_count']"/></tr>
+              </tbody></table>
+              <h3>Daily Sales Report / Payment Methods</h3>
+              <table><thead><tr><th>Method</th><th>Transactions</th><th>Total Amount</th></tr></thead><tbody>
+                <tr t-foreach="d['payments']" t-as="p"><td t-esc="p['name']"/><td t-esc="p['count']"/><td><span t-esc="p['amount']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+                <tr class="total"><td>TOTAL</td><td t-esc="d['order_count']"/><td><span t-esc="d['total_sales']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+              </tbody></table>
+              <h3>Credit / Payment Accounts</h3>
+              <table><thead><tr><th>Account / Method</th><th>Count</th><th>Total</th></tr></thead><tbody>
+                <tr t-foreach="d['credit_accounts']" t-as="p"><td t-esc="p['name']"/><td t-esc="p['count']"/><td><span t-esc="p['amount']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+              </tbody></table>
+              <h3>Daily Items Report</h3>
+              <table><thead><tr><th>Item Code</th><th>Item Name</th><th>Qty Sold</th><th>Total Price</th></tr></thead><tbody>
+                <tr t-foreach="d['items']" t-as="item"><td t-esc="item['code']"/><td t-esc="item['name']"/><td t-esc="item['qty']"/><td><span t-esc="item['amount']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+              </tbody></table>
+              <h3>Daily Return Report</h3>
+              <table><thead><tr><th>Item Code</th><th>Item Name</th><th>Qty Returned</th><th>Total Refund</th></tr></thead><tbody>
+                <tr t-foreach="d['returns']" t-as="item"><td t-esc="item['code']"/><td t-esc="item['name']"/><td t-esc="item['qty']"/><td><span t-esc="item['amount']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+                <tr class="total"><td colspan="2">TOTAL RETURNS</td><td t-esc="d['refund_qty']"/><td><span t-esc="d['refund_total']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+              </tbody></table>
+              <h3>Hourly Performance Report</h3>
+              <table><thead><tr><th>Hour</th><th>Transactions</th><th>Qty</th><th>Total Sales</th></tr></thead><tbody>
+                <tr t-foreach="d['hourly']" t-as="h"><td><span t-esc="'%02d:00' % h['hour']"/></td><td t-esc="h['transactions']"/><td t-esc="h['qty']"/><td><span t-esc="h['amount']" t-options="{'widget':'monetary','display_currency':d['currency']}"/></td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </t>
+      </t>
+    </t>
+  </template>
+</odoo>

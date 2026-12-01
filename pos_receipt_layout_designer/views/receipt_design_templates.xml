@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- These receipt templates are rendered by the backend (QWeb) and by the PoS (converted to JS),
+         so expressions stay in the subset both understand. extra_data['receipt_design'] is False for
+         the Standard layout: then nothing below changes the receipt. -->
+
+    <template id="pos_order_receipt_style" inherit_id="point_of_sale.pos_order_receipt_style">
+        <xpath expr="//style" position="after">
+            <style>
+                /** POS Receipt Designer: only active under .prd-receipt (Compact and Boxed layouts) */
+                #pos-receipt .prd-font-small { font-size: 19px !important; }
+                #pos-receipt .prd-font-small .text-small { font-size: 16px !important; line-height: 23px !important; }
+                #pos-receipt .prd-font-small .text-normal { font-size: 19px !important; line-height: 27px !important; }
+                #pos-receipt .prd-font-small .text-large { font-size: 25px !important; line-height: 34px !important; }
+                #pos-receipt .prd-font-large { font-size: 25px !important; }
+                #pos-receipt .prd-font-large .text-small { font-size: 21px !important; line-height: 30px !important; }
+                #pos-receipt .prd-font-large .text-normal { font-size: 25px !important; line-height: 35px !important; }
+                #pos-receipt .prd-font-large .text-large { font-size: 34px !important; line-height: 45px !important; }
+
+                #pos-receipt .prd-receipt [name='logo'] img { width: auto !important; max-width: 70% !important; height: auto !important; }
+                #pos-receipt .prd-logo-small [name='logo'] img { max-height: 70px !important; }
+                #pos-receipt .prd-logo-medium [name='logo'] img { max-height: 125px !important; }
+                #pos-receipt .prd-logo-large [name='logo'] img { max-height: 200px !important; }
+
+                #pos-receipt .prd-hide-logo [name='logo'],
+                #pos-receipt .prd-hide-cashier [name='cashier_name'],
+                #pos-receipt .prd-hide-customer [name='partner_info'],
+                #pos-receipt .prd-hide-discount .no-discount-price,
+                #pos-receipt .prd-hide-discount .prd-total-discount { display: none !important; }
+
+                #pos-receipt .prd-product-code { font-family: 'Courier New', monospace !important; }
+                #pos-receipt .prd-qr { text-align: center !important; }
+                #pos-receipt .prd-qr .prd-qr-image { width: 190px !important; height: 190px !important; }
+
+                /** Compact: item rows in normal type, tighter spacing */
+                #pos-receipt .prd-layout-compact { line-height: 1.25 !important; }
+                #pos-receipt .prd-layout-compact .lines .text-large,
+                #pos-receipt .prd-layout-compact [name='prices'] .text-large,
+                #pos-receipt .prd-layout-compact [name='total_item_count'] { font-size: inherit !important; line-height: 1.3 !important; }
+                #pos-receipt .prd-layout-compact .lines .text-normal { font-size: 0.85em !important; line-height: 1.3 !important; }
+                #pos-receipt .prd-layout-compact .mt-3,
+                #pos-receipt .prd-layout-compact .mb-3 { margin-top: 6px !important; margin-bottom: 6px !important; }
+                #pos-receipt .prd-layout-compact .mt-2 { margin-top: 3px !important; }
+                #pos-receipt .prd-layout-compact .prd-lines { border-top: 2px dashed #000; padding-top: 4px; }
+                #pos-receipt .prd-layout-compact [name='prices'] { border-top: 2px dashed #000; padding-top: 4px; }
+                #pos-receipt .prd-layout-compact .prd-qr .prd-qr-image { width: 150px !important; height: 150px !important; }
+                #pos-receipt .prd-layout-compact [name='footer_powered_by'] { margin-top: 6px !important; }
+
+                /** Boxed: framed sections with a heading band */
+                #pos-receipt .prd-layout-boxed .prd-header-end { border-top: 5px double #000; margin-top: 12px; }
+                #pos-receipt .prd-layout-boxed .prd-lines,
+                #pos-receipt .prd-layout-boxed [name='prices'] { border: 2px solid #000; padding: 0 10px 8px 10px; }
+                #pos-receipt .prd-layout-boxed .prd-section-title,
+                #pos-receipt .prd-layout-boxed .prd-section-row td {
+                    font-size: 17px !important; line-height: 26px !important; font-weight: bold !important;
+                    letter-spacing: 2px; text-transform: uppercase;
+                }
+                #pos-receipt .prd-layout-boxed .prd-section-title { margin: 0 -10px 6px -10px; padding: 2px 10px; border-bottom: 2px solid #000; }
+                #pos-receipt .prd-layout-boxed .prd-section-row td { padding-top: 10px !important; border-bottom: 1px solid #000; }
+                #pos-receipt .prd-layout-boxed .prd-lines table + table { border-top: 1px dotted #000; padding-top: 4px; }
+                #pos-receipt .prd-layout-boxed [name='prices'] table { border-collapse: collapse; }
+                #pos-receipt .prd-layout-boxed [name='prices'] tr.text-bold td { border-top: 1px solid #000; }
+                #pos-receipt .prd-layout-boxed .prd-qr { border: 2px dashed #000; padding: 10px; margin-top: 12px; }
+            </style>
+        </xpath>
+    </template>
+
+    <template id="pos_order_receipt" inherit_id="point_of_sale.pos_order_receipt">
+        <xpath expr="//html[@id='pos-receipt']/div" position="attributes">
+            <attribute name="t-att-class">extra_data.get('receipt_design') and extra_data['receipt_design']['classes']</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='point_of_sale.pos_order_receipt_header']" position="after">
+            <div t-if="extra_data.get('receipt_design')" class="prd-header-end"/>
+        </xpath>
+        <xpath expr="//table[@t-foreach='lines']/.." position="attributes">
+            <attribute name="class" add="prd-lines" separator=" "/>
+        </xpath>
+        <xpath expr="//table[@t-foreach='lines']" position="before">
+            <div t-if="extra_data.get('receipt_design') and extra_data['receipt_design']['layout'] == 'boxed'" class="prd-section-title">Items</div>
+        </xpath>
+        <xpath expr="//div[@name='prices']/table" position="before">
+            <div t-if="extra_data.get('receipt_design') and extra_data['receipt_design']['layout'] == 'boxed'" class="prd-section-title">Totals</div>
+        </xpath>
+        <xpath expr="//t[@name='payments']" position="before">
+            <tr t-if="extra_data.get('receipt_design') and extra_data['receipt_design']['layout'] == 'boxed' and len(payments)" class="prd-section-row">
+                <td colspan="2">Payment</td>
+            </tr>
+        </xpath>
+        <xpath expr="//td[@name='discount']/.." position="attributes">
+            <attribute name="class" add="prd-total-discount" separator=" "/>
+        </xpath>
+        <xpath expr="//div[@name='before-footer']" position="before">
+            <div t-if="extra_data.get('receipt_design') and extra_data['receipt_design']['qr_src']" class="prd-qr w-100 mt-3">
+                <img class="prd-qr-image" t-att-src="extra_data['receipt_design']['qr_src']"/>
+                <div t-if="extra_data['receipt_design']['qr_caption']" class="prd-qr-caption text-normal mt-1" t-out="extra_data['receipt_design']['qr_caption']"/>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="pos_orderline_receipt_information" inherit_id="point_of_sale.pos_orderline_receipt_information">
+        <xpath expr="//div[@name='product-name']" position="after">
+            <div t-if="extra_data.get('receipt_design') and extra_data['receipt_design']['product_code'] and line['product_data'].get('default_code')"
+                 class="text-small prd-product-code">[<t t-out="line['product_data']['default_code']"/>]</div>
+        </xpath>
+    </template>
+</odoo>

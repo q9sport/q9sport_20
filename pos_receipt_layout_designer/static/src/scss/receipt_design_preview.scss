@@ -1,0 +1,26 @@
+// Backend only: the paper around the sample receipt of the settings preview. The receipt itself is
+// the PoS receipt template (512 px wide, with its own scoped styles), shown at 62 %.
+.prd-preview {
+    max-width: 100%;
+    .prd-preview-note {
+        font-size: 12px;
+        color: #51606e;
+        margin-bottom: 0.5rem;
+        max-width: 340px;
+    }
+    .prd-paper {
+        display: inline-block;
+        background-color: #fff;
+        padding: 10px 8px;
+        border: 1px solid #dde3e9;
+        box-shadow: 0 2px 8px rgba(20, 33, 43, 0.12);
+        #pos-receipt {
+            zoom: 0.62;
+            display: block;
+            table { border-collapse: collapse; }
+            td { padding: 0; }
+            // the backend's Bootstrap would switch these to a monospace font; the PoS doesn't
+            .font-monospace { font-family: Arial, sans-serif !important; }
+        }
+    }
+}

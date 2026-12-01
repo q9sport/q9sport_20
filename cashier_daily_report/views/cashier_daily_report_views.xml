@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- =====================================================
+         Q9SPORT - ROYAL SOFT GLASS CASHIER REPORT
+         ODOO 20
+         Elegant light colors - Minimal backgrounds
+         ===================================================== -->
+
+    <!-- CASHIER REPORT WIZARD FORM -->
+    <record id="view_cashier_daily_report_wizard_form"
+            model="ir.ui.view">
+
+        <field name="name">cashier.daily.report.wizard.form</field>
+        <field name="model">cashier.daily.report.wizard</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Cashier Daily Report"
+                  class="q9_cashier_report_form">
+
+                <sheet>
+
+                    <!-- HEADER -->
+                    <div style="
+                        padding: 12px 4px 18px 4px;
+                        margin-bottom: 15px;
+                        border-bottom: 1px solid #dce5df;
+                    ">
+
+                        <div style="
+                            color: #344f57;
+                            font-size: 24px;
+                            font-weight: 700;
+                            letter-spacing: 0.2px;
+                        ">
+                            📊 Cashier Daily Report
+                        </div>
+
+                        <div style="
+                            color: #82918b;
+                            font-size: 13px;
+                            margin-top: 6px;
+                        ">
+                            💰 Daily Sales
+                            <span style="color: #bdc9c0;"> • </span>
+                            💳 Payments
+                            <span style="color: #bdc9c0;"> • </span>
+                            👤 Cashier Performance
+                        </div>
+
+                        <div style="
+                            width: 65px;
+                            height: 3px;
+                            background: #b6cdbd;
+                            border-radius: 5px;
+                            margin-top: 12px;
+                        "/>
+
+                    </div>
+
+                    <!-- CASHIER AND POS -->
+                    <group string="👤 Cashier &amp; Point of Sale"
+                           col="2">
+
+                        <group>
+
+                            <field name="cashier_id"
+                                   required="1"
+                                   options="{'no_create': True}"
+                                   placeholder="Select cashier"/>
+
+                            <field name="pos_config_id"
+                                   options="{'no_create': True}"
+                                   placeholder="All POS Branches"/>
+
+                        </group>
+
+                        <group>
+
+                            <field name="payment_method_id"
+                                   options="{'no_create': True}"
+                                   placeholder="All Payment Methods"/>
+
+                            <field name="invoice_status"
+                                   widget="radio"
+                                   options="{'horizontal': True}"/>
+
+                        </group>
+
+                    </group>
+
+                    <separator string="📅 Report Date &amp; Time Range"/>
+
+                    <!-- DATE AND TIME -->
+                    <group col="2">
+
+                        <group string="🟢 START PERIOD">
+
+                            <field name="date_from"
+                                   required="1"/>
+
+                            <field name="from_time"
+                                   widget="float_time"
+                                   required="1"/>
+
+                        </group>
+
+                        <group string="🟠 END PERIOD">
+
+                            <field name="date_to"
+                                   required="1"/>
+
+                            <field name="to_time"
+                                   widget="float_time"
+                                   required="1"/>
+
+                        </group>
+
+                    </group>
+
+                    <!-- INFORMATION PANEL -->
+                    <div style="
+                        margin-top: 18px;
+                        padding: 12px 5px;
+                        border-top: 1px solid #e1e8e2;
+                    ">
+
+                        <div style="
+                            color: #526b5d;
+                            font-size: 14px;
+                            font-weight: 700;
+                            margin-bottom: 10px;
+                        ">
+                            ✨ Report Information
+                        </div>
+
+                        <div style="
+                            color: #78877f;
+                            font-size: 12px;
+                            line-height: 2;
+                        ">
+
+                            👤 Only orders belonging to the selected
+                            cashier are included.
+
+                            <br/>
+
+                            🕒 The selected date and time range
+                            is applied.
+
+                            <br/>
+
+                            🏪 Leave POS empty to include all POS branches.
+
+                            <br/>
+
+                            💳 Leave Payment Method empty to include
+                            all payment methods.
+
+                            <br/>
+
+                            🧾 Invoice status filters the related
+                            invoice payment state.
+
+                        </div>
+
+                    </div>
+
+                </sheet>
+
+                <!-- FOOTER ACTIONS -->
+                <footer>
+
+                    <button name="action_print_pdf"
+                            type="object"
+                            string="📄 Print PDF"
+                            class="btn-primary"
+                            icon="fa-file-pdf-o"/>
+
+                    <button name="action_export_excel"
+                            type="object"
+                            string="📊 Export Excel"
+                            class="btn-secondary"
+                            icon="fa-file-excel-o"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"
+                            icon="fa-times"/>
+
+                </footer>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- =====================================================
+         WINDOW ACTION
+         IMPORTANT: res_model MUST BE ON ONE LINE
+         ===================================================== -->
+
+    <record id="action_cashier_daily_report"
+            model="ir.actions.act_window">
+
+        <field name="name">Cashier Daily Report</field>
+
+        <field name="res_model">cashier.daily.report.wizard</field>
+
+        <field name="view_mode">form</field>
+
+        <field name="view_id"
+               ref="view_cashier_daily_report_wizard_form"/>
+
+        <field name="target">new</field>
+
+    </record>
+
+
+    <!-- =====================================================
+         MENU ITEM
+         ===================================================== -->
+
+    <menuitem id="menu_cashier_daily_report"
+              name="📊 Cashier Daily Report"
+              parent="point_of_sale.menu_point_rep"
+              action="action_cashier_daily_report"
+              sequence="90"
+              groups="point_of_sale.group_pos_user"/>
+
+</odoo>

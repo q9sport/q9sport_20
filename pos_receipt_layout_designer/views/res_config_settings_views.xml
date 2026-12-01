@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_receipt_design" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pos_receipt_layout_designer</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_bills_and_receipts_section']" position="after">
+                <block title="Receipt Design" id="pos_receipt_design_section">
+                    <setting id="pos_receipt_design_layout" string="Receipt Layout"
+                             help="Layout of the customer receipt of this point of sale. Standard keeps the receipt of Odoo.">
+                        <field name="pos_receipt_design_layout" widget="radio" options="{'horizontal': true}"/>
+                        <div class="content-group mt16" invisible="pos_receipt_design_layout == 'standard'">
+                            <div class="row mt8">
+                                <label for="pos_receipt_design_font_size" class="col-lg-4 o_light_label"/>
+                                <field name="pos_receipt_design_font_size" class="col-lg-6"/>
+                            </div>
+                            <div class="d-flex align-items-center mt8">
+                                <field name="pos_receipt_design_show_logo"/>
+                                <label for="pos_receipt_design_show_logo" class="ms-2 mb-0"/>
+                                <field name="pos_receipt_design_logo_size" class="ms-3 w-auto" invisible="not pos_receipt_design_show_logo"/>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <field name="pos_receipt_design_show_cashier"/>
+                                <label for="pos_receipt_design_show_cashier" class="ms-2 mb-0"/>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <field name="pos_receipt_design_show_customer"/>
+                                <label for="pos_receipt_design_show_customer" class="ms-2 mb-0"/>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <field name="pos_receipt_design_product_code"/>
+                                <label for="pos_receipt_design_product_code" class="ms-2 mb-0"/>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <field name="pos_receipt_design_show_discount"/>
+                                <label for="pos_receipt_design_show_discount" class="ms-2 mb-0"/>
+                            </div>
+                            <div class="row mt16">
+                                <label for="pos_receipt_design_qr_mode" class="col-lg-4 o_light_label"/>
+                                <field name="pos_receipt_design_qr_mode" class="col-lg-6"/>
+                            </div>
+                            <div class="row" invisible="pos_receipt_design_qr_mode != 'url'">
+                                <label for="pos_receipt_design_qr_url" class="col-lg-4 o_light_label"/>
+                                <field name="pos_receipt_design_qr_url" class="col-lg-8"
+                                       placeholder="https://shop.example.com/review?ref={order}"
+                                       required="pos_receipt_design_qr_mode == 'url'"/>
+                            </div>
+                            <div class="row" invisible="pos_receipt_design_qr_mode == 'none'">
+                                <label for="pos_receipt_design_qr_caption" class="col-lg-4 o_light_label"/>
+                                <field name="pos_receipt_design_qr_caption" class="col-lg-8" placeholder="e.g. Scan to rate your visit"/>
+                            </div>
+                            <div class="text-muted small mt8">
+                                Header and footer texts are set under Bills &amp; Receipts.
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="pos_receipt_design_preview" string="Preview"
+                             help="Sample order, updated while you change the options. Save to apply them in the PoS.">
+                        <field name="pos_receipt_design_preview" class="d-block mt8" readonly="1"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
