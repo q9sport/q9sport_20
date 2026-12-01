@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- The configured image replaces the core logo; without one the core
+         SaverScreen is left exactly as it is. -->
+    <t t-name="aminitech_pos_screensaver.SaverScreen" t-inherit="point_of_sale.SaverScreen" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('pos-logo')]" position="attributes">
+            <attribute name="t-if">!this.screensaverImageUrl</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-logo')]" position="before">
+            <img t-if="this.screensaverImageUrl" class="aminitech-screensaver-img" t-att-src="this.screensaverImageUrl" alt="Screensaver"/>
+        </xpath>
+    </t>
+
+</templates>
