@@ -63,12 +63,17 @@ class Q9DiscountPopup extends Component {
             return this.selectedLine ? [this.selectedLine] : [];
         }
 
-        return this.props.order?.get_orderlines() || [];
+        return (this.props.order?.get_orderlines() || []).filter(
+            (line) => !line.is_reward_line
+        );
     }
 
     get subtotal() {
         return this.selectedLines.reduce((sum, line) => {
-            return sum + Math.max(0, Number(line.get_price_with_tax() || 0));
+            return sum + Math.max(
+                0,
+                Number(line.get_price_with_tax() || 0)
+            );
         }, 0);
     }
 
@@ -82,13 +87,8 @@ class Q9DiscountPopup extends Component {
         return Math.min(value, this.subtotal);
     }
 
-    get currency() {
-        return this.props.order?.currency?.symbol || "QAR";
-    }
-
     onValueChange(event) {
-        let value = event.target.value;
-
+        let value = String(event.target.value || "");
         value = value.replace(/[^0-9.]/g, "");
 
         const parts = value.split(".");
@@ -154,16 +154,18 @@ class Q9DiscountPopup extends Component {
             return;
         }
 
-        const extraRate = this.state.type === "percent"
+        const discountRate = this.state.type === "percent"
             ? value
             : (value / subtotal) * 100;
 
         for (const line of lines) {
             const oldDiscount = Number(line.get_discount() || 0);
 
-            // Apply the new discount on top of the existing discount.
             const combinedDiscount =
-                100 - ((100 - oldDiscount) * (100 - extraRate) / 100);
+                100 - (
+                    (100 - oldDiscount) *
+                    (100 - discountRate) / 100
+                );
 
             line.set_discount(
                 Math.max(0, Math.min(100, combinedDiscount))
@@ -171,9 +173,7 @@ class Q9DiscountPopup extends Component {
         }
 
         this.env.services.notification.add(
-            this.state.scope === "line"
-                ? "Product discount applied successfully."
-                : "Order discount applied successfully.",
+            "Discount applied successfully.",
             { type: "success" }
         );
 
@@ -194,25 +194,37 @@ let q9LongPressTriggered = false;
 let q9ActiveProductScreen = null;
 
 function isDiscountButton(element) {
-    const button = element?.closest?.("button");
+    const button = element?.closest?.(
+        'button, [role="button"], .numpad button'
+    );
 
     if (!button) {
         return false;
     }
 
+    const mode = (
+        button.getAttribute("data-mode") ||
+        button.dataset?.mode ||
+        button.getAttribute("data-value") ||
+        ""
+    ).toLowerCase();
+
     const label = (
         button.innerText ||
         button.textContent ||
         button.getAttribute("aria-label") ||
+        button.getAttribute("title") ||
         ""
     ).trim().toLowerCase();
 
     return (
-        label === "%" ||
-        label === "٪" ||
-        label === "disc" ||
-        label === "discount" ||
-        label === "خصم"
+        mode === "discount" ||
+        mode === "disc" ||
+        label.includes("%") ||
+        label.includes("٪") ||
+        label.includes("disc") ||
+        label.includes("discount") ||
+        label.includes("خصم")
     );
 }
 
@@ -241,7 +253,11 @@ function openQ9DiscountPopup(screen) {
 }
 
 function onQ9PointerDown(event) {
-    if (!q9ActiveProductScreen || event.button !== 0) {
+    if (!q9ActiveProductScreen) {
+        return;
+    }
+
+    if (event.pointerType === "mouse" && event.button !== 0) {
         return;
     }
 
@@ -255,8 +271,14 @@ function onQ9PointerDown(event) {
     const screen = q9ActiveProductScreen;
 
     q9LongPressTimer = setTimeout(() => {
-        q9LongPressTriggered = true;
+        if (
+            !q9ActiveProductScreen ||
+            q9ActiveProductScreen !== screen
+        ) {
+            return;
+        }
 
+        q9LongPressTriggered = true;
         openQ9DiscountPopup(screen);
     }, LONG_PRESS_DELAY);
 }
@@ -283,6 +305,11 @@ function onQ9DiscountClick(event) {
 }
 
 function installQ9LongPress() {
+    document.removeEventListener("pointerdown", onQ9PointerDown, true);
+    document.removeEventListener("pointerup", onQ9PointerEnd, true);
+    document.removeEventListener("pointercancel", onQ9PointerEnd, true);
+    document.removeEventListener("click", onQ9DiscountClick, true);
+
     document.addEventListener("pointerdown", onQ9PointerDown, true);
     document.addEventListener("pointerup", onQ9PointerEnd, true);
     document.addEventListener("pointercancel", onQ9PointerEnd, true);
@@ -291,6 +318,7 @@ function installQ9LongPress() {
 
 function uninstallQ9LongPress() {
     clearTimeout(q9LongPressTimer);
+    q9LongPressTimer = null;
 
     document.removeEventListener("pointerdown", onQ9PointerDown, true);
     document.removeEventListener("pointerup", onQ9PointerEnd, true);
@@ -509,7 +537,10 @@ patch(Navbar.prototype, {
         try {
             await this.pos.onDeleteOrder(order);
         } catch (error) {
-            console.error("Q9SPORT: Current order cancellation failed", error);
+            console.error(
+                "Q9SPORT: Current order cancellation failed",
+                error
+            );
 
             this.env.services.notification.add(
                 "تعذر إلغاء الطلب الحالي",
@@ -520,7 +551,7 @@ patch(Navbar.prototype, {
 });
 
 // =====================================================
-// PRODUCT SCREEN - LONG PRESS LIFECYCLE
+// PRODUCT SCREEN
 // =====================================================
 
 patch(ProductScreen.prototype, {
@@ -561,7 +592,10 @@ patch(OrderSummary.prototype, {
 
             this.numberBuffer.reset();
         } catch (error) {
-            console.error("Q9SPORT: Unable to remove order line", error);
+            console.error(
+                "Q9SPORT: Unable to remove order line",
+                error
+            );
 
             this.env.services.notification.add(
                 "لا يمكن حذف هذا المنتج",
@@ -677,7 +711,11 @@ patch(TicketScreen.prototype, {
 
         const ids = [...allIds];
 
-        for (let index = 0; index < ids.length; index += SERVER_BATCH_SIZE) {
+        for (
+            let index = 0;
+            index < ids.length;
+            index += SERVER_BATCH_SIZE
+        ) {
             const batch = ids.slice(index, index + SERVER_BATCH_SIZE);
 
             if (batch.length) {
@@ -714,7 +752,10 @@ patch(TicketScreen.prototype, {
                 await this._loadQ9ServerOrders("cancelled");
             }
         } catch (error) {
-            console.error("Q9SPORT: Unable to load server orders", error);
+            console.error(
+                "Q9SPORT: Unable to load server orders",
+                error
+            );
 
             this.env.services.notification.add(
                 "تعذر تحميل الأوردرات من السيرفر",
@@ -817,9 +858,9 @@ patch(TicketScreen.prototype, {
             return;
         }
 
-        const url =
-            `/web#id=${orderId}&model=pos.order&view_type=form`;
-
-        window.open(url, "_blank");
+        window.open(
+            `/web#id=${orderId}&model=pos.order&view_type=form`,
+            "_blank"
+        );
     },
 });
