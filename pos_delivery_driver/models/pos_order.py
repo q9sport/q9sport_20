@@ -8,6 +8,14 @@ DELIVERY_PRODUCT_BARCODE = "10002"
 CASH_COLLECTION_ACCOUNT_ID = 1769
 VISA_COLLECTION_ACCOUNT_ID = 1664
 
+# Journal ID -> Analytic Account ID
+PAYMENT_JOURNAL_ANALYTIC_MAPPING = {
+    65: 2,
+    67: 3,
+    68: 5,
+    69: 6,
+}
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
@@ -544,7 +552,6 @@ class AccountPaymentRegister(models.TransientModel):
         check_company=True,
     )
 
-    # Split amounts are entered in the payment currency.
     split_cash_amount = fields.Monetary(
         string="Cash Amount",
         currency_field="currency_id",
@@ -597,8 +604,6 @@ class AccountPaymentRegister(models.TransientModel):
     def _onchange_payment_method_type(self):
         for wizard in self:
             if wizard.payment_method_type == "split":
-                # Start with the full amount in Cash; the user can move
-                # any portion to Visa.
                 wizard.split_cash_amount = wizard.amount
                 wizard.split_visa_amount = 0.0
                 wizard.collection_account_id = False
@@ -733,7 +738,7 @@ class AccountPaymentRegister(models.TransientModel):
 
 
 # =============================================================
-# ACCOUNT PAYMENT - APPLY COLLECTION ACCOUNT / SPLIT COLLECTION
+# ACCOUNT PAYMENT - COLLECTION ACCOUNT / SPLIT / ANALYTIC
 # =============================================================
 
 class AccountPayment(models.Model):
@@ -764,15 +769,65 @@ class AccountPayment(models.Model):
         copy=False,
     )
 
+    # ---------------------------------------------------------
+    # ANALYTIC ACCOUNT BY JOURNAL
+    # ---------------------------------------------------------
+
+    def _get_journal_analytic_distribution(self):
+        """
+        Return the analytic distribution configured for the payment journal.
+
+        Journal 65 -> Analytic Account 2
+        Journal 67 -> Analytic Account 3
+        Journal 68 -> Analytic Account 5
+        Journal 69 -> Analytic Account 6
+        """
+        self.ensure_one()
+
+        analytic_account_id = PAYMENT_JOURNAL_ANALYTIC_MAPPING.get(
+            self.journal_id.id
+        )
+
+        if not analytic_account_id:
+            return {}
+
+        analytic_account = self.env["account.analytic.account"].browse(
+            analytic_account_id
+        ).exists()
+
+        if not analytic_account:
+            raise UserError(_(
+                "The analytic account with ID %(account_id)s configured "
+                "for journal %(journal_id)s does not exist.",
+                account_id=analytic_account_id,
+                journal_id=self.journal_id.id,
+            ))
+
+        if (
+            analytic_account.company_id
+            and analytic_account.company_id != self.company_id
+        ):
+            raise UserError(_(
+                "The analytic account %(account)s does not belong "
+                "to the payment company.",
+                account=analytic_account.display_name,
+            ))
+
+        return {
+            str(analytic_account.id): 100.0,
+        }
+
+    # ---------------------------------------------------------
+    # LIQUIDITY ACCOUNTS
+    # ---------------------------------------------------------
+
     def _get_valid_liquidity_accounts(self):
         accounts = super()._get_valid_liquidity_accounts()
         self.ensure_one()
 
-        # Include the configured collection account for normal payments.
         if self.collection_account_id:
             accounts |= self.collection_account_id
 
-        # The two split accounts must be treated as liquidity lines by Odoo.
         if self.is_split_collection:
             split_accounts = self.env["account.account"].browse([
                 CASH_COLLECTION_ACCOUNT_ID,
@@ -784,6 +839,10 @@ class AccountPayment(models.Model):
             accounts |= split_accounts
 
         return accounts
+
+    # ---------------------------------------------------------
+    # SPLIT PAYMENT LIQUIDITY LINES
+    # ---------------------------------------------------------
 
     def _prepare_move_liquidity_lines(self, default_values):
         self.ensure_one()
@@ -810,8 +869,6 @@ class AccountPayment(models.Model):
         template = normal_lines[0]
         sign = 1.0 if self.payment_type == "inbound" else -1.0
 
-        # Keep the total company-currency balance exactly equal to Odoo's
-        # original total. The second line receives any rounding remainder.
         cash_amount_currency = sign * cash_amount
         visa_amount_currency = (
             default_values["amount_currency"] - cash_amount_currency
@@ -825,6 +882,9 @@ class AccountPayment(models.Model):
         )
         visa_balance = default_values["balance"] - cash_balance
 
+        # Apply analytic account based on the payment journal.
+        analytic_distribution = self._get_journal_analytic_distribution()
+
         result = []
 
         if not self.currency_id.is_zero(cash_amount):
@@ -834,6 +894,8 @@ class AccountPayment(models.Model):
                 "amount_currency": cash_amount_currency,
                 "balance": cash_balance,
             })
+            if analytic_distribution:
+                cash_line["analytic_distribution"] = analytic_distribution
             result.append(cash_line)
 
         if not self.currency_id.is_zero(visa_amount):
@@ -843,12 +905,18 @@ class AccountPayment(models.Model):
                 "amount_currency": visa_amount_currency,
                 "balance": visa_balance,
             })
+            if analytic_distribution:
+                visa_line["analytic_distribution"] = analytic_distribution
             result.append(visa_line)
 
         if not result:
             raise UserError(_("The split payment amounts cannot both be zero."))
 
         return result
+
+    # ---------------------------------------------------------
+    # NORMAL PAYMENT MOVE LINES + ANALYTIC DISTRIBUTION
+    # ---------------------------------------------------------
 
     def _prepare_move_line_default_vals(
         self,
@@ -862,11 +930,9 @@ class AccountPayment(models.Model):
             force_balance=force_balance,
         )
 
-        # Split payments already have their two destination accounts.
+        # Split payments already have their destination accounts
+        # and analytic distribution assigned in _prepare_move_liquidity_lines.
         if self.is_split_collection:
-            return line_vals_list
-
-        if not self.collection_account_id:
             return line_vals_list
 
         original_liquidity_account = (
@@ -874,10 +940,22 @@ class AccountPayment(models.Model):
             or self.journal_id.default_account_id
         )
 
+        analytic_distribution = self._get_journal_analytic_distribution()
+
+        # Apply the collection account and analytic distribution
+        # to the payment liquidity line.
         if original_liquidity_account:
             for line_vals in line_vals_list:
                 if line_vals.get("account_id") == original_liquidity_account.id:
-                    line_vals["account_id"] = self.collection_account_id.id
+
+                    if self.collection_account_id:
+                        line_vals["account_id"] = self.collection_account_id.id
+
+                    if analytic_distribution:
+                        line_vals["analytic_distribution"] = (
+                            analytic_distribution
+                        )
+
                     break
 
         return line_vals_list
