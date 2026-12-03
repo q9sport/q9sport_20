@@ -12,8 +12,10 @@
                 --q9-border: #dce5ef;
             }
 
-            /* REGISTER */
-            .pos .q9-register-btn {
+            .pos .q9-register-btn,
+            .pos .pos-leftheader button.orders-button,
+            .delivery-orders-royal-btn,
+            .pos .floating-order-container > button {
                 height: 40px !important;
                 min-height: 40px !important;
                 display: inline-flex !important;
@@ -22,92 +24,108 @@
                 gap: 7px !important;
                 padding: 0 13px !important;
                 margin: 0 3px !important;
-                border: 1px solid #b8ddd5 !important;
                 border-radius: 10px !important;
-                background: #e5f2ed !important;
-                color: #246d65 !important;
-                font-size: 13px !important;
                 font-weight: 700 !important;
                 box-shadow: none !important;
-                transition: background .15s ease, border-color .15s ease !important;
+                cursor: pointer !important;
             }
+
+            .pos .q9-register-btn {
+                border: 1px solid #b8ddd5 !important;
+                background: #e5f2ed !important;
+                color: #246d65 !important;
+            }
+
             .pos .q9-register-btn::before {
                 content: "🏪";
                 font-size: 19px;
-                line-height: 1;
             }
-            .pos .q9-register-btn:hover { background: #d8eae3 !important; }
-            .pos .q9-register-btn:active { background: #c7ded5 !important; }
 
-            /* ORDERS */
+            .pos .q9-register-btn:hover {
+                background: #d8eae3 !important;
+            }
+
             .pos .pos-leftheader button.orders-button {
-                height: 40px !important;
-                min-height: 40px !important;
-                display: inline-flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: 7px !important;
-                padding: 0 13px !important;
-                margin: 0 3px !important;
                 border: 1px solid #d0dbea !important;
-                border-radius: 10px !important;
                 background: #e9eef5 !important;
                 color: #344f70 !important;
-                font-size: 13px !important;
-                font-weight: 700 !important;
-                box-shadow: none !important;
-                transition: background .15s ease, border-color .15s ease !important;
             }
+
             .pos .pos-leftheader button.orders-button::before {
                 content: "📦";
                 font-size: 18px;
-                line-height: 1;
             }
-            .pos .pos-leftheader button.orders-button:hover { background: #dce5ef !important; }
-            .pos .pos-leftheader button.orders-button:active { background: #cbd8e7 !important; }
 
-            /* ONLINE ORDERS */
+            .pos .pos-leftheader button.orders-button.q9-not-online-btn {
+                min-width: 125px !important;
+                font-size: 0 !important;
+                gap: 6px !important;
+                border: 1px solid #d0dbea !important;
+                background: #e9eef5 !important;
+                color: #344f70 !important;
+            }
+
+            .pos .pos-leftheader button.orders-button.q9-not-online-btn > * {
+                display: none !important;
+            }
+
+            .pos .pos-leftheader button.orders-button.q9-not-online-btn::after {
+                content: "Not online";
+                font-size: 12px !important;
+                font-weight: 800 !important;
+                white-space: nowrap !important;
+            }
+
+            .pos .pos-leftheader button.orders-button.q9-not-online-btn.q9-mode-active {
+                border: 2px solid #c6a15b !important;
+                background: #344f70 !important;
+                color: #ffffff !important;
+                box-shadow: 0 2px 8px rgba(52,79,112,.24) !important;
+            }
+
             .delivery-orders-royal-btn {
-                display: inline-flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: 7px !important;
-                height: 40px !important;
-                min-height: 40px !important;
                 min-width: 155px !important;
                 width: auto !important;
                 padding: 0 13px !important;
                 margin: 0 5px !important;
-                box-sizing: border-box !important;
-                flex: 0 0 auto !important;
                 border: 1px solid #cbd9e9 !important;
-                border-radius: 10px !important;
                 background: #e8f0f8 !important;
                 color: #344f70 !important;
                 font-size: 12px !important;
                 font-weight: 750 !important;
-                box-shadow: none !important;
-                cursor: pointer !important;
-                transition: background .15s ease, border-color .15s ease !important;
+                flex: 0 0 auto !important;
             }
-            .delivery-orders-royal-btn:hover { background: #dce8f4 !important; border-color: #c6a15b !important; }
-            .delivery-orders-royal-btn:active { background: #cbd9e9 !important; }
-            .delivery-orders-royal-btn .q9-online-emoji {
-                display: inline-block !important;
-                font-size: 18px !important;
-                line-height: 1 !important;
-                flex-shrink: 0 !important;
-            }
-            .delivery-online-text {
-                display: inline-block !important;
-                font-size: 12px !important;
-                font-weight: 750 !important;
-                white-space: nowrap !important;
-                line-height: 1 !important;
-            }
-            .delivery-orders-royal-btn .delivery-online-icon { display: none !important; }
 
-            /* NEW ORDER */
+            .delivery-orders-royal-btn:hover {
+                background: #dce8f4 !important;
+                border-color: #c6a15b !important;
+            }
+
+            .delivery-orders-royal-btn.q9-mode-active {
+                border: 2px solid #c6a15b !important;
+                background: #287d78 !important;
+                color: #ffffff !important;
+                box-shadow: 0 2px 9px rgba(40,125,120,.28) !important;
+            }
+
+            .delivery-orders-royal-btn.q9-mode-active:hover {
+                background: #216b67 !important;
+                border-color: #b99149 !important;
+            }
+
+            .delivery-orders-royal-btn .q9-online-emoji {
+                font-size: 18px !important;
+            }
+
+            .delivery-online-text {
+                font-size: 12px !important;
+                white-space: nowrap !important;
+            }
+
+            .delivery-orders-royal-btn .delivery-online-icon {
+                display: none !important;
+            }
+
             .pos button.list-plus-btn {
                 display: inline-flex !important;
                 align-items: center !important;
@@ -117,28 +135,19 @@
                 max-width: 44px !important;
                 height: 40px !important;
                 min-height: 40px !important;
-                max-height: 40px !important;
                 padding: 0 !important;
                 margin: 0 3px !important;
-                box-sizing: border-box !important;
                 border: 1px solid #c5e2cd !important;
                 border-radius: 10px !important;
                 background: #e8f3e9 !important;
                 color: #29945e !important;
-                box-shadow: none !important;
-                transition: background .15s ease !important;
             }
-            .pos button.list-plus-btn i.oi[data-icon="add_circle"] {
-                display: inline-block !important;
-                font-size: 21px !important;
-                line-height: 1 !important;
-                color: #29945e !important;
-                visibility: visible !important;
-            }
-            .pos button.list-plus-btn:hover { background: #d8eadb !important; }
-            .pos button.list-plus-btn:active { background: #c5dfca !important; }
 
-            /* ORDER LINE */
+            .pos button.list-plus-btn i.oi[data-icon="add_circle"] {
+                font-size: 21px !important;
+                color: #29945e !important;
+            }
+
             .pos .orderline button,
             .pos .orderline .control-button,
             .pos .orderline .btn {
@@ -156,11 +165,7 @@
                 border: 1px solid #d4e0e9 !important;
                 border-radius: 7px !important;
                 font-size: 11px !important;
-                line-height: 1 !important;
-                box-shadow: none !important;
             }
-            .pos .orderline button:hover { background: #d7e5ef !important; }
-            .pos .orderline button:active { background: #c3d4e3 !important; }
 
             .pos .orderline {
                 padding: 8px 9px 42px !important;
@@ -169,6 +174,7 @@
                 border: 1px solid rgba(204,218,230,.8) !important;
                 border-radius: 9px !important;
             }
+
             .pos .orderline .product-name,
             .pos .orderline .product-name span {
                 font-size: 11px !important;
@@ -176,28 +182,24 @@
                 font-weight: 600 !important;
                 color: #29445d !important;
             }
+
             .pos .orderline .info-list {
                 font-size: 9px !important;
-                line-height: 1.4 !important;
-                margin: 3px 0 !important;
                 color: #718397 !important;
             }
 
-            /* ORDER LINE ACTIONS */
             .q9-orderline-wrapper {
                 position: relative !important;
                 display: block !important;
                 width: 100% !important;
                 min-width: 0 !important;
-                padding-bottom: 0 !important;
             }
+
             .q9-orderline-wrapper > *:first-child {
                 display: block !important;
                 width: 100% !important;
-                min-width: 0 !important;
             }
 
-            /* ACTUAL DISCOUNT AMOUNT */
             .q9-orderline-discount-amount {
                 position: absolute !important;
                 left: 10px !important;
@@ -206,109 +208,94 @@
                 display: inline-flex !important;
                 align-items: center !important;
                 gap: 5px !important;
-                max-width: calc(100% - 105px) !important;
+                max-width: calc(100% - 155px) !important;
                 overflow: hidden !important;
-                text-overflow: ellipsis !important;
                 white-space: nowrap !important;
                 padding: 4px 8px !important;
                 border: 1px solid #b9d8c5 !important;
                 border-radius: 7px !important;
                 background: #e5f1e8 !important;
-                color: #000000 !important;
+                color: #000 !important;
                 font-size: 11px !important;
                 font-weight: 900 !important;
-                line-height: 1.3 !important;
-                letter-spacing: .1px !important;
-                text-shadow: none !important;
-                box-shadow: none !important;
                 pointer-events: none !important;
             }
+
             .q9-orderline-discount-amount * {
-                color: #000000 !important;
-                font-weight: 900 !important;
-            }
-            .q9-orderline-discount-amount .q9-discount-amount-icon {
-                font-size: 12px !important;
+                color: #000 !important;
                 font-weight: 900 !important;
             }
 
-            .q9-orderline-discount-btn {
-                position: absolute !important;
-                right: 43px !important;
-                bottom: 10px !important;
-                z-index: 7 !important;
-                display: inline-flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                width: 27px !important;
-                min-width: 27px !important;
-                max-width: 27px !important;
-                height: 27px !important;
-                min-height: 27px !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                border: 1px solid #d9c99f !important;
-                border-radius: 8px !important;
-                background: #f2eddf !important;
-                color: #806638 !important;
-                font-size: 16px !important;
-                line-height: 1 !important;
-                cursor: pointer !important;
-                box-shadow: none !important;
-                transition: background .12s ease, border-color .12s ease !important;
-            }
-            .q9-orderline-discount-btn:hover { background: #e8dfc9 !important; }
-            .q9-orderline-discount-btn:active { background: #d9cba9 !important; }
-            .q9-orderline-discount-btn .q9-discount-emoji {
-                display: inline-block !important;
-                font-size: 16px !important;
-                line-height: 1 !important;
-            }
+            .q9-orderline-discount-btn,
+            .q9-orderline-free-btn,
             .q9-orderline-delete {
                 position: absolute !important;
-                right: 9px !important;
                 bottom: 9px !important;
                 z-index: 7 !important;
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                width: 29px !important;
-                min-width: 29px !important;
-                height: 29px !important;
-                min-height: 29px !important;
                 padding: 0 !important;
-                margin: 0 !important;
-                border: 1px solid #edcfca !important;
                 border-radius: 8px !important;
+                cursor: pointer !important;
+            }
+
+            .q9-orderline-discount-btn {
+                right: 43px !important;
+                width: 27px !important;
+                height: 27px !important;
+                border: 1px solid #d9c99f !important;
+                background: #f2eddf !important;
+                color: #806638 !important;
+            }
+
+            .q9-orderline-free-btn {
+                right: 76px !important;
+                width: 48px !important;
+                height: 27px !important;
+                border: 1px solid #b9d8c5 !important;
+                background: #e3f1e8 !important;
+                color: #286e61 !important;
+                font-size: 10px !important;
+                font-weight: 900 !important;
+            }
+
+            .q9-orderline-free-btn:hover {
+                background: #cfe7d8 !important;
+                border-color: #398d68 !important;
+            }
+
+            .q9-orderline-delete {
+                right: 9px !important;
+                width: 29px !important;
+                height: 29px !important;
+                border: 1px solid #edcfca !important;
                 background: #f8eae7 !important;
                 color: #c75a50 !important;
-                font-size: 15px !important;
-                cursor: pointer !important;
-                box-shadow: none !important;
-                transition: background .12s ease !important;
             }
-            .q9-orderline-delete:hover { background: #f0d9d4 !important; }
-            .q9-orderline-delete:active { background: #e6c5bf !important; }
 
-            /* DISCOUNT POPUP */
             .q9-discount-popup {
                 min-width: 340px;
                 color: #344f70;
             }
+
             .q9-discount-popup .q9-discount-heading {
                 margin-bottom: 12px;
                 color: #344f70;
                 font-size: 14px;
                 font-weight: 750;
             }
+
             .q9-discount-popup .q9-discount-options {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 8px;
                 margin-bottom: 15px;
             }
-            .q9-discount-popup .q9-discount-option {
-                min-height: 45px;
+
+            .q9-discount-popup .q9-discount-option,
+            .q9-discount-popup .q9-discount-type button {
+                min-height: 42px;
                 padding: 8px;
                 border: 1px solid #dce5ef;
                 border-radius: 9px;
@@ -316,17 +303,14 @@
                 color: #405b78;
                 font-weight: 700;
                 cursor: pointer;
-                box-shadow: none !important;
-                transition: background .12s ease, border-color .12s ease !important;
             }
-            .q9-discount-popup .q9-discount-option:hover { background: #e5ecf3; }
-            .q9-discount-popup .q9-discount-option:active { background: #d5e0eb; }
+
             .q9-discount-popup .q9-discount-option.active {
                 border-color: #c6a15b;
                 background: #eee7d6;
                 color: #806638;
-                box-shadow: inset 0 0 0 1px rgba(198,161,91,.12) !important;
             }
+
             .q9-discount-popup .q9-discount-input {
                 width: 100%;
                 min-height: 44px;
@@ -337,90 +321,55 @@
                 color: #344f70;
                 font-size: 18px;
                 font-weight: 700;
-                outline: none;
-                box-shadow: none !important;
             }
-            .q9-discount-popup .q9-discount-input:focus {
-                border-color: #b9a16d;
-                background: #fff;
-                box-shadow: 0 0 0 2px rgba(198,161,91,.10) !important;
-            }
+
             .q9-discount-popup .q9-discount-type {
                 display: flex;
                 gap: 8px;
                 margin-top: 13px;
             }
+
             .q9-discount-popup .q9-discount-type button {
                 flex: 1;
-                min-height: 39px;
-                border: 1px solid #dce5ef;
-                border-radius: 9px;
-                background: #f0f4f8;
-                color: #405b78;
-                font-weight: 700;
-                cursor: pointer;
-                box-shadow: none !important;
-                transition: background .12s ease, border-color .12s ease !important;
             }
-            .q9-discount-popup .q9-discount-type button:hover { background: #e5ecf3; }
-            .q9-discount-popup .q9-discount-type button:active { background: #d5e0eb; }
+
             .q9-discount-popup .q9-discount-type button.active {
                 border-color: #9bcdbd;
                 background: #e3f0e9;
                 color: #286e61;
             }
+
             .q9-discount-popup .q9-discount-hint {
                 margin-top: 9px;
                 color: #7a8b9c;
                 font-size: 11px;
             }
-            .q9-discount-popup ~ .modal-footer button:active,
-            .modal .q9-discount-popup button:active {
-                filter: brightness(.90);
-            }
 
-            /* CURRENT ORDER */
             .pos .floating-order-container {
                 display: inline-flex !important;
                 align-items: center !important;
             }
+
             .pos .floating-order-container > button {
-                display: inline-flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: 7px !important;
-                height: 40px !important;
-                min-height: 40px !important;
-                max-height: 40px !important;
                 min-width: 90px !important;
                 width: auto !important;
                 padding: 0 12px !important;
-                margin: 0 3px !important;
-                box-sizing: border-box !important;
                 border: 1px solid #a9d9ce !important;
-                border-radius: 10px !important;
                 background: #e3f1eb !important;
                 color: #246d65 !important;
                 font-size: 14px !important;
-                font-weight: 800 !important;
-                white-space: nowrap !important;
-                box-shadow: none !important;
             }
+
             .pos .floating-order-container > button::before {
                 content: "🛒";
                 font-size: 17px;
-                line-height: 1;
             }
-            .pos .floating-order-container > button:hover { background: #d5e9e1 !important; }
-            .pos .floating-order-container > button:active { background: #c3ddd2 !important; }
 
-            /* CUSTOMER */
             .q9-current-customer {
                 display: inline-flex !important;
                 align-items: center !important;
                 gap: 6px !important;
                 max-width: 170px !important;
-                min-width: 0 !important;
                 padding: 8px 10px !important;
                 margin: 0 3px !important;
                 border: 1px solid #c8e5db !important;
@@ -432,19 +381,18 @@
                 white-space: nowrap !important;
                 overflow: hidden !important;
             }
+
             .q9-current-customer .q9-customer-name {
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
             }
 
-            /* CANCEL ORDER */
             .q9-cancel-current-order {
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 gap: 6px !important;
                 height: 38px !important;
-                min-height: 38px !important;
                 padding: 0 11px !important;
                 margin: 0 4px !important;
                 border: 1px solid #edc2bd !important;
@@ -453,14 +401,9 @@
                 color: #b94e45 !important;
                 font-size: 11px !important;
                 font-weight: 800 !important;
-                white-space: nowrap !important;
                 cursor: pointer !important;
-                box-shadow: none !important;
             }
-            .q9-cancel-current-order:hover { background: #f1ded9 !important; }
-            .q9-cancel-current-order:active { background: #e7cbc5 !important; }
 
-            /* CLEAR SEARCH */
             .q9-search-clear {
                 display: inline-flex !important;
                 align-items: center !important;
@@ -468,7 +411,6 @@
                 width: 30px !important;
                 min-width: 30px !important;
                 height: 30px !important;
-                min-height: 30px !important;
                 padding: 0 !important;
                 margin: 0 4px !important;
                 border: 1px solid #e6c9c5 !important;
@@ -478,12 +420,8 @@
                 font-size: 17px !important;
                 font-weight: 800 !important;
                 cursor: pointer !important;
-                box-shadow: none !important;
             }
-            .q9-search-clear:hover { background: #f0d9d4 !important; }
-            .q9-search-clear:active { background: #e5c4be !important; }
 
-            /* DELIVERY FOLLOW */
             .delivery-follow-btn {
                 display: inline-flex !important;
                 align-items: center !important;
@@ -491,20 +429,15 @@
                 width: 34px !important;
                 min-width: 34px !important;
                 height: 34px !important;
-                min-height: 34px !important;
-                padding: 0 !important;
                 margin: 0 auto !important;
                 border: 1px solid #d1dce9 !important;
                 border-radius: 9px !important;
                 background: #e8eef5 !important;
                 color: #31577f !important;
                 cursor: pointer !important;
-                box-shadow: none !important;
             }
-            .delivery-follow-btn:hover { background: #d8e2ed !important; }
-            .delivery-follow-btn:active { background: #c4d2e1 !important; }
+
             .delivery-svg-icon {
-                display: block !important;
                 width: 19px !important;
                 height: 19px !important;
                 fill: none !important;
@@ -514,11 +447,11 @@
                 stroke-linejoin: round !important;
             }
 
-            /* BUTTON PRESS FEEDBACK */
             .pos button,
             .q9-discount-popup button {
                 -webkit-tap-highlight-color: transparent;
             }
+
             .pos .pos-leftheader button:active,
             .pos .pos-rightheader button:active,
             .pos .actionpad button:active,
@@ -526,101 +459,8 @@
                 filter: brightness(.91) !important;
                 transform: translateY(1px) !important;
             }
-            .pos .pos-leftheader button,
-            .pos .pos-rightheader button {
-                transition: background .15s ease, border-color .15s ease,
-                    filter .15s ease, transform .15s ease !important;
-            }
 
-            /* RESPONSIVE */
-            @media (max-width: 800px) {
-                .pos .leftpane .actionpad button,
-                .pos .leftpane .actionpad .button {
-                    min-height: 43px !important;
-                    font-size: 11px !important;
-                    padding: 5px !important;
-                }
-                .pos .leftpane .actionpad button::before {
-                    font-size: 16px !important;
-                    margin-right: 4px !important;
-                }
-            }
-
-            @media (max-width: 768px) {
-                .delivery-orders-royal-btn {
-                    min-width: 42px !important;
-                    padding: 0 8px !important;
-                    gap: 4px !important;
-                }
-                .delivery-online-text { font-size: 11px !important; }
-                .delivery-orders-royal-btn .q9-online-emoji { font-size: 16px !important; }
-                .pos .q9-register-btn,
-                .pos .pos-leftheader button.orders-button {
-                    padding: 0 8px !important;
-                    font-size: 11px !important;
-                }
-                .pos button.list-plus-btn {
-                    width: 44px !important;
-                    min-width: 44px !important;
-                    max-width: 44px !important;
-                    height: 40px !important;
-                    min-height: 40px !important;
-                    max-height: 40px !important;
-                    margin: 0 3px !important;
-                }
-                .pos .floating-order-container > button {
-                    height: 40px !important;
-                    min-height: 40px !important;
-                    max-height: 40px !important;
-                    min-width: 90px !important;
-                    padding: 0 10px !important;
-                    font-size: 14px !important;
-                }
-                .q9-current-customer {
-                    max-width: 110px !important;
-                    padding: 7px !important;
-                    font-size: 10px !important;
-                }
-                .q9-cancel-current-order {
-                    width: 35px !important;
-                    min-width: 35px !important;
-                    padding: 0 !important;
-                    font-size: 0 !important;
-                }
-                .q9-cancel-current-order .q9-cancel-text { display: none !important; }
-                .q9-search-clear {
-                    width: 27px !important;
-                    min-width: 27px !important;
-                    height: 27px !important;
-                }
-                .q9-orderline-discount-btn {
-                    right: 41px !important;
-                    bottom: 9px !important;
-                    width: 27px !important;
-                    min-width: 27px !important;
-                    height: 27px !important;
-                }
-                .q9-orderline-delete {
-                    right: 8px !important;
-                    bottom: 8px !important;
-                    width: 27px !important;
-                    min-width: 27px !important;
-                    height: 27px !important;
-                    min-height: 27px !important;
-                }
-                .q9-orderline-discount-amount {
-                    left: 7px !important;
-                    bottom: 10px !important;
-                    max-width: calc(100% - 98px) !important;
-                    padding: 3px 6px !important;
-                    font-size: 10px !important;
-                }
-                .q9-discount-popup { min-width: 0; }
-            }
-
-            /* TICKET FILTERS */
             .pos-search-bar .filter {
-                position: relative !important;
                 min-height: 40px !important;
                 border: 1px solid #c6a15b !important;
                 border-radius: 10px !important;
@@ -628,18 +468,17 @@
                 color: #fff !important;
                 font-size: 12px !important;
                 font-weight: 700 !important;
-                box-shadow: none !important;
             }
-            .pos-search-bar .filter:active { background: #263f5d !important; }
+
             .pos-search-bar .filter .options {
                 min-width: 245px !important;
                 padding: 7px !important;
                 border: 1px solid #d9e2ec !important;
                 border-radius: 12px !important;
                 background: rgba(255,255,255,.98) !important;
-                box-shadow: 0 7px 18px rgba(32,54,78,.10) !important;
-                z-index: 1100 !important;
+                z-index: 1200 !important;
             }
+
             .pos-search-bar .filter .options .dropdown-item {
                 display: flex !important;
                 align-items: center !important;
@@ -648,30 +487,383 @@
                 padding: 9px 12px !important;
                 border: 1px solid #e1e8f0 !important;
                 border-radius: 9px !important;
+                background: #f1f5f9 !important;
+                color: #344f70 !important;
                 font-size: 12px !important;
                 font-weight: 750 !important;
-                line-height: 1.25 !important;
-                white-space: nowrap !important;
                 cursor: pointer !important;
+            }
+
+            .q9-online-orders-table-wrap {
+                position: relative !important;
+                isolation: isolate !important;
+                display: block !important;
+                width: 100% !important;
+                height: 100% !important;
+                min-height: 250px !important;
+                max-height: 100% !important;
+                overflow: auto !important;
+                overscroll-behavior: contain !important;
+                padding: 8px 8px 12px !important;
+                background: #f6f8fa !important;
+                scrollbar-width: thin !important;
+                scrollbar-color: #aabbd0 #edf1f5 !important;
+            }
+
+            .q9-online-orders-table-wrap::-webkit-scrollbar {
+                width: 7px !important;
+                height: 7px !important;
+            }
+
+            .q9-online-orders-table-wrap::-webkit-scrollbar-track {
+                background: #edf1f5 !important;
+                border-radius: 10px !important;
+            }
+
+            .q9-online-orders-table-wrap::-webkit-scrollbar-thumb {
+                background: #aabbd0 !important;
+                border-radius: 10px !important;
+                border: 1px solid #edf1f5 !important;
+            }
+
+            .q9-online-orders-table-wrap::-webkit-scrollbar-thumb:hover {
+                background: #718ba8 !important;
+            }
+
+            .q9-online-orders-table {
+                width: 100% !important;
+                min-width: 1250px !important;
+                border-collapse: separate !important;
+                border-spacing: 0 5px !important;
                 color: #344f70 !important;
-                background: #f1f5f9 !important;
-                transition: background .15s ease, border-color .15s ease !important;
+                font-size: 12px !important;
             }
-            .pos-search-bar .filter .options .dropdown-item.indented {
-                padding-left: 12px !important;
-                margin-left: 0 !important;
+
+            .q9-online-orders-table thead th {
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 2 !important;
+                padding: 14px 10px !important;
+                background: #344f70 !important;
+                color: #fff !important;
+                border-bottom: 2px solid #c6a15b !important;
+                text-align: center !important;
+                white-space: nowrap !important;
+                font-weight: 750 !important;
             }
-            .pos-search-bar .filter .options .dropdown-item:hover {
+
+            .q9-online-orders-table tbody {
+                position: relative !important;
+                z-index: 1 !important;
+            }
+
+            .q9-online-orders-table tbody tr {
+                background: #e9eff5 !important;
+                cursor: pointer !important;
+                transition: background .15s ease, box-shadow .15s ease !important;
+            }
+
+            .q9-online-orders-table tbody tr:nth-child(even) {
+                background: #dfe8f0 !important;
+            }
+
+            .q9-online-orders-table tbody tr:hover {
+                background: #d1e2ec !important;
+            }
+
+            .q9-online-orders-table tbody tr.active {
+                background: #d5e8df !important;
+                outline: 1px solid #c6a15b !important;
+                box-shadow: inset 3px 0 0 #398d68 !important;
+            }
+
+            .q9-online-orders-table tbody td {
+                position: relative !important;
+                z-index: 1 !important;
+                padding: 12px 10px !important;
+                text-align: center !important;
+                vertical-align: middle !important;
+                border-top: 1px solid #cbd8e4 !important;
+                border-bottom: 1px solid #cbd8e4 !important;
+                color: #263f58 !important;
+                white-space: nowrap !important;
+            }
+
+            .q9-online-orders-table tbody td:first-child {
+                border-left: 1px solid #cbd8e4 !important;
+                border-radius: 8px 0 0 8px !important;
+            }
+
+            .q9-online-orders-table tbody td:last-child {
+                border-right: 1px solid #cbd8e4 !important;
+                border-radius: 0 8px 8px 0 !important;
+            }
+
+            .q9-online-orders-table small {
+                display: block !important;
+                margin-top: 3px !important;
+                color: #8291a1 !important;
+            }
+
+            .q9-online-total {
+                font-weight: 800 !important;
+                color: #286e61 !important;
+            }
+
+            .q9-driver-assigned {
+                color: #286e61 !important;
+                font-weight: 750 !important;
+            }
+
+            .q9-driver-unassigned {
+                color: #b17b35 !important;
+                font-weight: 750 !important;
+            }
+
+            .q9-driver-select {
+                width: 155px !important;
+                min-width: 130px !important;
+                max-width: 180px !important;
+                height: 35px !important;
+                min-height: 35px !important;
+                padding: 0 9px !important;
+                border: 1px solid #9fb6c9 !important;
+                border-radius: 8px !important;
+                background: #dce9e5 !important;
+                color: #234f49 !important;
+                font-size: 11px !important;
+                font-weight: 850 !important;
+                cursor: pointer !important;
+                outline: none !important;
+                box-shadow: inset 0 1px 2px rgba(36,67,83,.08) !important;
+            }
+
+            .q9-driver-select option {
+                background: #e8f0ed !important;
+                color: #244d48 !important;
+                font-weight: 750 !important;
+            }
+
+            .q9-driver-select option[value=""] {
+                background: #f3ead8 !important;
+                color: #8b642b !important;
+            }
+
+            .q9-driver-select:hover {
                 border-color: #c6a15b !important;
-                background: #e7edf4 !important;
+                background: #d2e4dd !important;
             }
-            .pos-search-bar .filter .options .dropdown-item:active {
-                background: #d5e0eb !important;
+
+            .q9-driver-select:focus {
+                border-color: #c6a15b !important;
+                box-shadow: 0 0 0 2px rgba(198,161,91,.20) !important;
+            }
+
+            .q9-driver-current {
+                display: block !important;
+                margin: 0 0 4px !important;
+                color: #286e61 !important;
+                font-size: 10px !important;
+                font-weight: 850 !important;
+            }
+
+            .q9-driver-select:disabled {
+                opacity: .65 !important;
+                cursor: not-allowed !important;
+            }
+
+            .q9-delivery-status {
+                display: inline-block !important;
+                padding: 5px 9px !important;
+                border-radius: 7px !important;
+                background: #e9eef5 !important;
+                color: #344f70 !important;
+                font-weight: 750 !important;
+            }
+
+            .q9-status-delivered {
+                background: #e3f1e8 !important;
+                color: #286e61 !important;
+            }
+
+            .q9-status-failed,
+            .q9-status-cancelled {
+                background: #f8eae7 !important;
+                color: #b94e45 !important;
+            }
+
+            .q9-status-in_delivery {
+                background: #e7edf6 !important;
+                color: #31577f !important;
+            }
+
+            .q9-online-customer {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                max-width: 190px !important;
+                padding: 4px 7px !important;
+                border: 0 !important;
+                border-radius: 7px !important;
+                background: transparent !important;
+                color: #315f91 !important;
+                font-weight: 800 !important;
+                cursor: pointer !important;
+            }
+
+            .q9-online-customer:hover {
+                background: #e5edf6 !important;
+                color: #a17c3e !important;
+                text-decoration: underline !important;
+            }
+
+            .q9-payment-status {
+                display: inline-block !important;
+                padding: 5px 9px !important;
+                border-radius: 7px !important;
+                font-size: 11px !important;
+                font-weight: 800 !important;
+                white-space: nowrap !important;
+            }
+
+            .q9-payment-paid {
+                background: #e3f1e8 !important;
+                color: #27845b !important;
+            }
+
+            .q9-payment-unpaid {
+                background: #f7eedc !important;
+                color: #b17b35 !important;
+            }
+
+            .q9-payment-partial {
+                background: #f7ebd9 !important;
+                color: #a16b28 !important;
+            }
+
+            .q9-payment-in-payment {
+                background: #e5edf6 !important;
+                color: #315f91 !important;
+            }
+
+            .q9-payment-no-invoice {
+                background: #edf0f3 !important;
+                color: #778493 !important;
+            }
+
+            .q9-online-action {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 35px !important;
+                min-width: 35px !important;
+                height: 35px !important;
+                border: 1px solid #d1dce9 !important;
+                border-radius: 9px !important;
+                background: #e8eef5 !important;
+                color: #31577f !important;
+                cursor: pointer !important;
+            }
+
+            .q9-online-action:hover {
+                background: #dce8f4 !important;
+                border-color: #c6a15b !important;
+            }
+
+            @media (max-width: 800px) {
+                .pos .leftpane .actionpad button,
+                .pos .leftpane .actionpad .button {
+                    min-height: 43px !important;
+                    font-size: 11px !important;
+                    padding: 5px !important;
+                }
+            }
+
+            @media (max-width: 768px) {
+                .delivery-orders-royal-btn {
+                    min-width: 42px !important;
+                    padding: 0 8px !important;
+                }
+
+                .delivery-online-text {
+                    font-size: 11px !important;
+                }
+
+                .pos .q9-register-btn,
+                .pos .pos-leftheader button.orders-button {
+                    padding: 0 8px !important;
+                    font-size: 11px !important;
+                }
+
+                .pos .floating-order-container > button {
+                    min-width: 90px !important;
+                    padding: 0 10px !important;
+                }
+
+                .q9-current-customer {
+                    max-width: 110px !important;
+                    padding: 7px !important;
+                    font-size: 10px !important;
+                }
+
+                .q9-cancel-current-order {
+                    width: 35px !important;
+                    min-width: 35px !important;
+                    padding: 0 !important;
+                    font-size: 0 !important;
+                }
+
+                .q9-cancel-current-order .q9-cancel-text {
+                    display: none !important;
+                }
+
+                .q9-search-clear {
+                    width: 27px !important;
+                    min-width: 27px !important;
+                    height: 27px !important;
+                }
+
+                .q9-orderline-discount-btn {
+                    right: 41px !important;
+                }
+
+                .q9-orderline-free-btn {
+                    right: 72px !important;
+                    width: 45px !important;
+                }
+
+                .q9-orderline-delete {
+                    right: 8px !important;
+                }
+
+                .q9-orderline-discount-amount {
+                    left: 7px !important;
+                    max-width: calc(100% - 145px) !important;
+                }
+
+                .q9-discount-popup {
+                    min-width: 0;
+                }
+
+                .q9-driver-select {
+                    width: 135px !important;
+                    min-width: 120px !important;
+                }
+
+                .pos .pos-leftheader button.orders-button.q9-not-online-btn {
+                    min-width: 112px !important;
+                    padding: 0 8px !important;
+                }
+
+                .pos .pos-leftheader button.orders-button.q9-not-online-btn::after {
+                    font-size: 11px !important;
+                }
             }
         </style>
     </t>
 
     <!-- DISCOUNT POPUP -->
+
     <t t-name="pos_delivery_driver.Q9DiscountPopup">
         <Dialog title="'Q9SPORT - Discount'" size="'md'">
             <t t-set-slot="default">
@@ -684,6 +876,7 @@
                                 t-on-click="(ev) => this.setScope('line', ev)">
                             🏷️ Selected Product
                         </button>
+
                         <button type="button"
                                 t-att-class="'q9-discount-option ' + (this.scope === 'order' ? 'active' : '')"
                                 t-on-click="(ev) => this.setScope('order', ev)">
@@ -707,6 +900,7 @@
                                 t-on-click="(ev) => this.setDiscountType('percent', ev)">
                             % Percentage
                         </button>
+
                         <button type="button"
                                 t-att-class="this.discountType === 'amount' ? 'active' : ''"
                                 t-on-click="(ev) => this.setDiscountType('amount', ev)">
@@ -726,6 +920,7 @@
                         t-on-click="() => this.close()">
                     Cancel
                 </button>
+
                 <button type="button"
                         class="btn btn-primary"
                         t-on-click="() => this.applyDiscount()">
@@ -736,7 +931,9 @@
     </t>
 
     <!-- NAVBAR -->
+
     <t t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+
         <xpath expr="." position="inside">
             <t t-call="pos_delivery_driver.DeliveryButtonStyles"/>
         </xpath>
@@ -747,14 +944,17 @@
         </xpath>
 
         <xpath expr="//button[hasclass('orders-button')]" position="attributes">
+            <attribute name="class" add="q9-not-online-btn" separator=" "/>
             <attribute name="t-on-click">() => this.onAllOrdersClick()</attribute>
-            <attribute name="title">All Orders</attribute>
-            <attribute name="aria-label">All Orders</attribute>
+            <attribute name="t-att-class">this.pos.allOrdersMode ? 'q9-mode-active' : ''</attribute>
+            <attribute name="title">Not online</attribute>
+            <attribute name="aria-label">Not online</attribute>
         </xpath>
 
         <xpath expr="//button[hasclass('orders-button')]" position="after">
             <button type="button"
                     class="btn delivery-orders-royal-btn"
+                    t-att-class="this.pos.deliveryOrdersMode ? 'q9-mode-active' : ''"
                     t-on-click="() => this.onDeliveryOrdersClick()"
                     title="Online Orders"
                     aria-label="Online Orders">
@@ -770,7 +970,9 @@
                     class="q9-search-clear"
                     title="Clear product search"
                     aria-label="Clear product search"
-                    t-on-click="() => this.onClearProductSearch()">×</button>
+                    t-on-click="() => this.onClearProductSearch()">
+                ×
+            </button>
         </xpath>
 
         <xpath expr="//CashierName" position="after">
@@ -792,21 +994,23 @@
                 <span class="q9-cancel-text">Cancel Order</span>
             </button>
         </xpath>
+
     </t>
 
     <!-- ORDER LINE ACTIONS -->
+
     <t t-inherit="point_of_sale.OrderSummary" t-inherit-mode="extension">
+
         <xpath expr="//Orderline" position="replace">
             <div class="q9-orderline-wrapper">
-                <Orderline
-                    line="line"
-                    onClick="(ev, duration) => this.clickLine(ev, line)"
-                    onLongPress="(ev, duration) => this.onOrderlineLongPress(ev, line)"/>
 
-                <!-- SHOW ACTUAL DISCOUNT AMOUNT -->
+                <Orderline line="line"
+                           onClick="(ev, duration) => this.clickLine(ev, line)"
+                           onLongPress="(ev, duration) => this.onOrderlineLongPress(ev, line)"/>
+
                 <div t-if="line.q9_discount_amount > 0"
                      class="q9-orderline-discount-amount">
-                    <span class="q9-discount-amount-icon">💰</span>
+                    <span>💰</span>
                     <span>Discount:</span>
                     <span t-out="this.getQ9DiscountAmountLabel(line)"/>
                 </div>
@@ -816,64 +1020,257 @@
                         title="Apply discount to this product"
                         aria-label="Apply discount"
                         t-on-click.stop="() => this.openQ9Discount(line)">
-                    <span class="q9-discount-emoji">🏷️</span>
+                    <span>🏷️</span>
+                </button>
+
+                <button type="button"
+                        class="q9-orderline-free-btn"
+                        title="Make this product FREE"
+                        aria-label="Make product FREE"
+                        t-on-click.stop="() => this.setQ9LineFree(line)">
+                    🎁 FREE
                 </button>
 
                 <button type="button"
                         class="q9-orderline-delete"
                         title="Remove product"
                         aria-label="Remove product"
-                        t-on-click.stop="() => this.onRemoveOrderLine(line)">🗑️</button>
+                        t-on-click.stop="() => this.onRemoveOrderLine(line)">
+                    🗑️
+                </button>
+
             </div>
         </xpath>
+
     </t>
 
     <!-- TICKET SCREEN -->
+
     <t t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+
         <xpath expr="//SearchBar" position="after">
             <button t-if="this.state.search and (this.state.search.searchTerm or this.state.search.partnerId)"
                     type="button"
                     class="q9-search-clear"
                     title="Clear order search"
                     aria-label="Clear order search"
-                    t-on-click="() => this.onClearTicketSearch()">×</button>
+                    t-on-click="() => this.onClearTicketSearch()">
+                ×
+            </button>
+        </xpath>
+
+        <xpath expr="//table[hasclass('table-striped')]" position="before">
+
+            <div t-if="this.pos.deliveryOrdersMode"
+                 class="q9-online-orders-table-wrap">
+
+                <table class="q9-online-orders-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Order No</th>
+                            <th>Customer</th>
+                            <th>Sales Person</th>
+                            <th>Total Amount</th>
+                            <th>Actual Payment Status</th>
+                            <th>Location</th>
+                            <th>Assign to (Driver)</th>
+                            <th>Delivery Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <t t-foreach="_filteredOrderList"
+                           t-as="order"
+                           t-key="order.uuid">
+
+                            <tr role="button"
+                                t-attf-class="order-row {{ this.isHighlighted(order) ? 'highlight active' : '' }}"
+                                t-att-orderUuid="order.uuid"
+                                t-on-click="() => this.onClickOrder(order)"
+                                t-on-dblclick="() => this.onDblClickOrder(order)">
+
+                                <td>
+                                    <div t-out="this.pos.getDate(order.date_order)"/>
+                                    <small t-out="this.pos.getTime(order.date_order)"/>
+                                </td>
+
+                                <td>
+                                    <strong t-out="order.pos_reference || order.getName()"/>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="q9-online-customer"
+                                            t-on-click.stop="() => this.onOpenCustomer(order)">
+                                        👤
+                                        <span t-out="order.partner_id?.name || 'Walk-in Customer'"/>
+                                    </button>
+                                </td>
+
+                                <td t-out="this.getCashier(order)"/>
+
+                                <td class="q9-online-total"
+                                    t-out="this.getTotal(order)"/>
+
+                                <td>
+                                    <span t-attf-class="q9-payment-status {{ order.account_move_payment_state === 'paid' ? 'q9-payment-paid' : (order.account_move_payment_state === 'partial' ? 'q9-payment-partial' : (order.account_move_payment_state === 'in_payment' ? 'q9-payment-in-payment' : (order.account_move_payment_state ? 'q9-payment-unpaid' : 'q9-payment-no-invoice'))) }}">
+
+                                        <t t-if="order.account_move_payment_state === 'paid'">
+                                            💎✔️ Paid
+                                        </t>
+
+                                        <t t-elif="order.account_move_payment_state === 'partial'">
+                                            🌓 Partial
+                                        </t>
+
+                                        <t t-elif="order.account_move_payment_state === 'in_payment'">
+                                            ⏳ In Payment
+                                        </t>
+
+                                        <t t-elif="order.account_move_payment_state">
+                                            🚨⚠️ Invoiced - Not Paid
+                                        </t>
+
+                                        <t t-else="">
+                                            🚫📝 Not Invoiced
+                                        </t>
+
+                                    </span>
+                                </td>
+
+                                <td t-out="this.getQ9OrderLocation(order)"/>
+
+                                <td>
+                                    <span t-if="this.getQ9DriverId(order)"
+                                          class="q9-driver-current">
+                                        🚚 <t t-out="this.getQ9DriverName(order)"/>
+                                    </span>
+
+                                    <select class="q9-driver-select"
+                                            t-att-value="this.getQ9DriverId(order)"
+                                            t-on-change.stop="(ev) => this.onQ9DriverChange(order, ev)"
+                                            t-att-disabled="['delivered', 'cancelled'].includes(this.getQ9DeliveryStatusValue(order))">
+
+                                        <option value="">
+                                            🚚 Unassigned
+                                        </option>
+
+                                        <option t-if="this.getQ9DriverId(order) and !this.isQ9DriverInList(order)"
+                                                t-att-value="this.getQ9DriverId(order)">
+                                            🚚 <t t-out="this.getQ9DriverName(order)"/>
+                                        </option>
+
+                                        <t t-foreach="this.q9DeliveryDrivers || []"
+                                           t-as="driver"
+                                           t-key="driver.id">
+
+                                            <option t-att-value="driver.id">
+                                                <t t-out="driver.name"/>
+                                            </option>
+
+                                        </t>
+
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <span t-att-class="'q9-delivery-status q9-status-' + this.getQ9DeliveryStatusValue(order)"
+                                          t-out="this.getQ9DeliveryStatus(order)"/>
+                                </td>
+
+                                <td>
+                                    <button type="button"
+                                            class="q9-online-action"
+                                            title="Manage Delivery"
+                                            aria-label="Manage Delivery"
+                                            t-on-click.stop="() => this.onOpenDeliveryOrderBackend(order)">
+
+                                        <svg class="delivery-svg-icon"
+                                             viewBox="0 0 24 24"
+                                             xmlns="http://www.w3.org/2000/svg"
+                                             aria-hidden="true">
+                                            <path d="M3 7h11v11H3z"/>
+                                            <path d="M14 11h4l3 3v4h-7z"/>
+                                            <circle cx="7.5" cy="19" r="2"/>
+                                            <circle cx="17.5" cy="19" r="2"/>
+                                            <path d="M5 7l1-3h7l1 3"/>
+                                        </svg>
+
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                        </t>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </xpath>
+
+        <xpath expr="//table[hasclass('table-striped')]" position="attributes">
+            <attribute name="t-if">!this.ui.isSmall and !this.pos.deliveryOrdersMode</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('mobileOrderList')]" position="attributes">
+            <attribute name="t-if">this.ui.isSmall and !this.pos.deliveryOrdersMode</attribute>
         </xpath>
 
         <xpath expr="//td[@name='delete-column']" position="inside">
+
             <button t-if="this.pos.deliveryOrdersMode"
                     type="button"
                     class="btn delivery-follow-btn"
                     title="Manage Delivery"
                     aria-label="Manage Delivery"
                     t-on-click.stop="() => this.onOpenDeliveryOrderBackend(order)">
-                <svg class="delivery-svg-icon" viewBox="0 0 24 24"
-                     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+
+                <svg class="delivery-svg-icon"
+                     viewBox="0 0 24 24"
+                     xmlns="http://www.w3.org/2000/svg"
+                     aria-hidden="true">
                     <path d="M3 7h11v11H3z"/>
                     <path d="M14 11h4l3 3v4h-7z"/>
                     <circle cx="7.5" cy="19" r="2"/>
                     <circle cx="17.5" cy="19" r="2"/>
                     <path d="M5 7l1-3h7l1 3"/>
                 </svg>
+
             </button>
+
         </xpath>
 
         <xpath expr="//div[@name='delete-column']" position="inside">
+
             <button t-if="this.pos.deliveryOrdersMode"
                     type="button"
                     class="btn delivery-follow-btn"
                     title="Manage Delivery"
                     aria-label="Manage Delivery"
                     t-on-click.stop="() => this.onOpenDeliveryOrderBackend(order)">
-                <svg class="delivery-svg-icon" viewBox="0 0 24 24"
-                     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+
+                <svg class="delivery-svg-icon"
+                     viewBox="0 0 24 24"
+                     xmlns="http://www.w3.org/2000/svg"
+                     aria-hidden="true">
                     <path d="M3 7h11v11H3z"/>
                     <path d="M14 11h4l3 3v4h-7z"/>
                     <circle cx="7.5" cy="19" r="2"/>
                     <circle cx="17.5" cy="19" r="2"/>
                     <path d="M5 7l1-3h7l1 3"/>
                 </svg>
+
             </button>
+
         </xpath>
+
     </t>
 
 </templates>

@@ -1,16 +1,13 @@
 /** @odoo-module **/
 import { Navbar } from "@point_of_sale/app/components/navbar/navbar";
 import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
+import { SearchBar } from "@point_of_sale/app/screens/ticket_screen/search_bar/search_bar";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { Component } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
-
-// =====================================================
-// Q9SPORT CONFIGURATION
-// =====================================================
 
 const DELIVERY_PRODUCT_ID = 38;
 const DELIVERY_PRODUCT_BARCODE = "10002";
@@ -24,10 +21,6 @@ const Q9_FILTER_ONGOING = "Q9_ONGOING";
 
 let q9ActiveDiscountContext = null;
 
-// =====================================================
-// GENERAL HELPERS
-// =====================================================
-
 function q9GetRecordId(record) {
     return record?.id ?? record?.resId ?? record?.res_id ?? null;
 }
@@ -36,7 +29,6 @@ function q9ToNumber(value) {
     if (value === null || value === undefined || value === "") {
         return 0;
     }
-
     const number = Number(value);
     return Number.isFinite(number) ? number : 0;
 }
@@ -45,23 +37,18 @@ function toOrderArray(source) {
     if (!source) {
         return [];
     }
-
     if (Array.isArray(source)) {
         return [...source];
     }
-
     if (source instanceof Map) {
         return [...source.values()];
     }
-
     if (Array.isArray(source.records)) {
         return [...source.records];
     }
-
     if (Array.isArray(source.models)) {
         return [...source.models];
     }
-
     if (typeof source.getAll === "function") {
         try {
             const records = source.getAll();
@@ -72,7 +59,6 @@ function toOrderArray(source) {
             console.warn("Q9SPORT: Could not read records", error);
         }
     }
-
     if (typeof source[Symbol.iterator] === "function") {
         try {
             return [...source];
@@ -80,33 +66,24 @@ function toOrderArray(source) {
             return [];
         }
     }
-
     return [];
 }
-
-// =====================================================
-// ORDER LINE HELPERS
-// =====================================================
 
 function q9GetOrderLines(order) {
     if (!order) {
         return [];
     }
-
     if (typeof order.get_orderlines === "function") {
         return toOrderArray(order.get_orderlines());
     }
-
     if (typeof order.getOrderlines === "function") {
         return toOrderArray(order.getOrderlines());
     }
-
     return toOrderArray(order.lines);
 }
 
 function q9GetLineQuantity(line) {
     let quantity;
-
     if (typeof line?.get_quantity === "function") {
         quantity = line.get_quantity();
     } else if (typeof line?.getQuantity === "function") {
@@ -118,13 +95,11 @@ function q9GetLineQuantity(line) {
             line?.product_uom_qty ??
             1;
     }
-
     return q9ToNumber(quantity);
 }
 
 function q9GetLineUnitPrice(line) {
     let price;
-
     if (typeof line?.get_unit_price === "function") {
         price = line.get_unit_price();
     } else if (typeof line?.getUnitPrice === "function") {
@@ -137,7 +112,6 @@ function q9GetLineUnitPrice(line) {
             line?.lst_price ??
             0;
     }
-
     return q9ToNumber(price);
 }
 
@@ -145,7 +119,6 @@ function q9GetLineBase(line) {
     if (!line) {
         return 0;
     }
-
     return Math.abs(
         q9GetLineQuantity(line) * q9GetLineUnitPrice(line)
     );
@@ -174,14 +147,12 @@ function q9SetLineDiscount(line, discountPercent) {
         line.set_discount(discountPercent);
         return;
     }
-
     if (typeof line.update === "function") {
         line.update({
             discount: discountPercent,
         });
         return;
     }
-
     throw new Error(
         "This order line does not expose a discount update method."
     );
@@ -207,36 +178,60 @@ function q9GetCurrencySymbol(pos) {
 function q9FormatDiscountAmount(amount, pos) {
     const symbol = q9GetCurrencySymbol(pos);
     const formatted = q9ToNumber(amount).toFixed(2);
-
     return symbol
         ? `${formatted} ${symbol}`
         : formatted;
 }
 
-// =====================================================
-// DELIVERY ORDER HELPERS
-// =====================================================
-
+/**
+ * Detect an order containing the delivery service.
+ */
 function isDeliveryOrder(order) {
     const lines = q9GetOrderLines(order);
 
     return lines.some((line) => {
         const product =
-            line?.product_id ||
-            line?.product ||
+            line?.product_id ??
+            line?.product ??
+            line?.productId ??
             null;
 
-        const productId = Number(
-            typeof product === "object"
-                ? product?.id
-                : product
-        );
+        let productId = 0;
+
+        if (Array.isArray(product)) {
+            productId = Number(product[0] || 0);
+        } else if (product && typeof product === "object") {
+            productId = Number(
+                product.id ??
+                product.resId ??
+                product.res_id ??
+                product.product_id ??
+                0
+            );
+        } else {
+            productId = Number(product || 0);
+        }
+
+        const productBarcode =
+            product && typeof product === "object"
+                ? product.barcode
+                : null;
+
+        const lineBarcode =
+            line?.product_barcode ||
+            line?.barcode ||
+            "";
 
         return (
             productId === DELIVERY_PRODUCT_ID ||
-            product?.barcode === DELIVERY_PRODUCT_BARCODE
+            String(productBarcode || "") === DELIVERY_PRODUCT_BARCODE ||
+            String(lineBarcode || "") === DELIVERY_PRODUCT_BARCODE
         );
     });
+}
+
+function isRegularOrder(order) {
+    return !isDeliveryOrder(order);
 }
 
 function isPaidOrder(order) {
@@ -274,7 +269,6 @@ function isInvoicedAndPaid(order) {
 
 function isInvoicedAndNotPaid(order) {
     const state = getInvoicePaymentState(order);
-
     return (
         isInvoicedOrder(order) &&
         ["not_paid", "partial", "in_payment"].includes(state)
@@ -301,23 +295,19 @@ patch(Navbar.prototype, {
     onTicketButtonClick() {
         this.pos.deliveryOrdersMode = false;
         this.pos.allOrdersMode = false;
-
         return super.onTicketButtonClick(...arguments);
     },
 
     onClickRegister() {
         this.pos.deliveryOrdersMode = false;
         this.pos.allOrdersMode = false;
-
         return super.onClickRegister(...arguments);
     },
 
     onClearProductSearch() {
         this.pos.searchProductWord = "";
-
         if (this.inputRef) {
             const input = this.inputRef();
-
             if (input) {
                 input.focus();
             }
@@ -361,7 +351,6 @@ patch(Navbar.prototype, {
 
 // =====================================================
 // ORDER SUMMARY
-// DISCOUNT + REMOVE ORDER LINE
 // =====================================================
 
 patch(OrderSummary.prototype, {
@@ -445,6 +434,79 @@ patch(OrderSummary.prototype, {
         }
     },
 
+    // =================================================
+    // MAKE SELECTED ORDER LINE FREE
+    // =================================================
+
+    setQ9LineFree(line) {
+        const order =
+            this.pos?.getOrder?.() ||
+            line?.order_id ||
+            line?.order ||
+            this.currentOrder ||
+            null;
+
+        const notification = this.env.services.notification;
+
+        if (!order || !line) {
+            notification.add(
+                "Please select a product first.",
+                { type: "warning" }
+            );
+            return;
+        }
+
+        if (order.finalized) {
+            notification.add(
+                "This order is already closed and cannot be modified.",
+                { type: "warning" }
+            );
+            return;
+        }
+
+        try {
+            if (typeof order.assertEditable === "function") {
+                order.assertEditable();
+            }
+
+            /*
+             * Odoo POS line update API:
+             * Update only the selected line's unit price.
+             * Do not change quantity or remove the line.
+             */
+            if (typeof line.update === "function") {
+                line.update({
+                    price_unit: 0,
+                });
+            } else if (typeof line.setUnitPrice === "function") {
+                line.setUnitPrice(0);
+            } else {
+                throw new Error(
+                    "The selected POS order line does not expose update() or setUnitPrice()."
+                );
+            }
+
+            line.q9_discount_amount = 0;
+            line.q9_discount_amount_label = "";
+
+            notification.add(
+                "🎁 Product marked as FREE.",
+                { type: "success" }
+            );
+
+        } catch (error) {
+            console.error(
+                "Q9SPORT: Unable to mark product as FREE",
+                error
+            );
+
+            notification.add(
+                "Unable to make this product FREE.",
+                { type: "danger" }
+            );
+        }
+    },
+
     onRemoveOrderLine(line) {
         const order =
             this.pos?.getOrder?.() ||
@@ -492,87 +554,637 @@ patch(OrderSummary.prototype, {
 });
 
 // =====================================================
+// SEARCH BAR SAFETY
+// =====================================================
+
+patch(SearchBar.prototype, {
+    setup() {
+        super.setup(...arguments);
+
+        const options = this.props?.config?.filter?.options;
+
+        if (!(options instanceof Map)) {
+            return;
+        }
+
+        if (!options.size) {
+            options.set("ACTIVE_ORDERS", {
+                text: "Active",
+                indented: false,
+            });
+        }
+
+        const configuredDefault =
+            this.props?.config?.defaultFilter;
+
+        const fallbackFilter = options.has(configuredDefault)
+            ? configuredDefault
+            : options.keys().next().value;
+
+        if (!options.has(this.state.selectedFilter)) {
+            this.state.selectedFilter = fallbackFilter;
+        }
+    },
+});
+
+// =====================================================
 // TICKET SCREEN
 // =====================================================
 
 patch(TicketScreen.prototype, {
+    setup() {
+        super.setup(...arguments);
+
+        this.orm = useService("orm");
+        this.q9Notification = useService("notification");
+
+        this.state.q9DeliveryDrivers = [];
+        this.state.q9Assignments = {};
+        this.q9DriversLoading = false;
+        this.__q9TicketScreenActive = true;
+
+        if (
+            this.pos.deliveryOrdersMode ||
+            this.pos.allOrdersMode
+        ) {
+            this.state.filter = Q9_FILTER_ALL;
+            this.state.page = 1;
+        }
+
+        onMounted(() => {
+            if (
+                this.pos.deliveryOrdersMode ||
+                this.pos.allOrdersMode
+            ) {
+                if (!this._getFilterOptions().has(this.state.filter)) {
+                    this.state.filter = Q9_FILTER_ALL;
+                }
+
+                void this.loadQ9DeliveryDrivers();
+            }
+        });
+
+        onWillUnmount(() => {
+            this.__q9TicketScreenActive = false;
+        });
+    },
+
+    // -------------------------------------------------
+    // DRIVER HELPERS
+    // -------------------------------------------------
+
+    get q9DeliveryDrivers() {
+        return this.state?.q9DeliveryDrivers || [];
+    },
+
+    getQ9Assignment(order) {
+        const orderId = Number(order?.id);
+        if (!Number.isInteger(orderId) || orderId <= 0) {
+            return null;
+        }
+        return this.state?.q9Assignments?.[String(orderId)] || null;
+    },
+
+    getQ9DriverId(order) {
+        const assignment = this.getQ9Assignment(order);
+
+        if (assignment) {
+            return assignment.driverId
+                ? String(assignment.driverId)
+                : "";
+        }
+
+        const driver = order?.delivery_employee_id;
+
+        if (!driver) {
+            return "";
+        }
+
+        if (Array.isArray(driver)) {
+            return String(driver[0] || "");
+        }
+
+        if (typeof driver === "object") {
+            return String(
+                driver.id ??
+                driver.resId ??
+                driver.res_id ??
+                ""
+            );
+        }
+
+        return String(driver);
+    },
+
+    getQ9DeliveryStatusValue(order) {
+        const assignment = this.getQ9Assignment(order);
+        return (
+            assignment?.deliveryStatus ||
+            order?.delivery_status ||
+            "pending"
+        );
+    },
+
+    isQ9DriverInList(order) {
+        const selectedDriverId = this.getQ9DriverId(order);
+
+        if (!selectedDriverId) {
+            return true;
+        }
+
+        return this.q9DeliveryDrivers.some(
+            (driver) => String(driver.id) === String(selectedDriverId)
+        );
+    },
+
+    getQ9DriverName(order) {
+        const assignment = this.getQ9Assignment(order);
+
+        if (assignment) {
+            return assignment.driverName || "Unassigned";
+        }
+
+        const driver = order?.delivery_employee_id;
+
+        if (!driver) {
+            return "Unassigned";
+        }
+
+        if (Array.isArray(driver)) {
+            return driver[1] || "Unassigned";
+        }
+
+        if (typeof driver === "object") {
+            return (
+                driver.name ||
+                driver.display_name ||
+                "Unassigned"
+            );
+        }
+
+        const driverId = Number(driver);
+
+        const foundDriver = this.q9DeliveryDrivers.find(
+            (item) => Number(item.id) === driverId
+        );
+
+        return foundDriver?.name || "Unassigned";
+    },
+
+    getQ9DriverNameFromRelation(order) {
+        const assignment = this.getQ9Assignment(order);
+
+        if (assignment) {
+            return assignment.driverName || "";
+        }
+
+        const driver = order?.delivery_employee_id;
+
+        if (Array.isArray(driver)) {
+            return driver[1] || "";
+        }
+
+        if (driver && typeof driver === "object") {
+            return driver.name || driver.display_name || "";
+        }
+
+        return "";
+    },
+
+    // -------------------------------------------------
+    // LOAD ACTIVE DRIVERS + EXISTING ASSIGNMENTS
+    // -------------------------------------------------
+
+    async loadQ9DeliveryDrivers() {
+        if (
+            !this.__q9TicketScreenActive ||
+            this.q9DriversLoading
+        ) {
+            return;
+        }
+
+        this.q9DriversLoading = true;
+
+        try {
+            const drivers = await this.orm.call(
+                "pos.order",
+                "get_active_delivery_employees",
+                []
+            );
+
+            if (!this.__q9TicketScreenActive) {
+                return;
+            }
+
+            const loadedDrivers = Array.isArray(drivers)
+                ? drivers
+                    .filter((driver) => driver?.id)
+                    .map((driver) => ({
+                        id: Number(driver.id),
+                        name: String(driver.name || "Unnamed Driver"),
+                    }))
+                : [];
+
+            const currentOrders = toOrderArray(
+                this.pos.models?.["pos.order"]
+            );
+
+            const backendOrderIds = currentOrders
+                .map((order) => Number(order?.id))
+                .filter((id) => Number.isInteger(id) && id > 0);
+
+            const newAssignments = {
+                ...(this.state.q9Assignments || {}),
+            };
+
+            if (backendOrderIds.length) {
+                const backendOrders = await this.orm.call(
+                    "pos.order",
+                    "read",
+                    [
+                        [...new Set(backendOrderIds)],
+                        ["delivery_employee_id", "delivery_status"],
+                    ]
+                );
+
+                if (!this.__q9TicketScreenActive) {
+                    return;
+                }
+
+                const backendById = new Map(
+                    (Array.isArray(backendOrders) ? backendOrders : [])
+                        .map((record) => [Number(record.id), record])
+                );
+
+                for (const order of currentOrders) {
+                    const orderId = Number(order?.id);
+                    const backendRecord = backendById.get(orderId);
+
+                    if (!backendRecord) {
+                        continue;
+                    }
+
+                    const relation =
+                        backendRecord.delivery_employee_id || false;
+
+                    const driverId = Array.isArray(relation)
+                        ? Number(relation[0])
+                        : 0;
+
+                    const driverName = Array.isArray(relation)
+                        ? String(relation[1] || "")
+                        : "";
+
+                    const deliveryStatus =
+                        backendRecord.delivery_status ||
+                        order.delivery_status ||
+                        "pending";
+
+                    newAssignments[String(orderId)] = {
+                        driverId: driverId || false,
+                        driverName: driverName || "",
+                        deliveryStatus,
+                    };
+
+                    if (
+                        driverId &&
+                        !loadedDrivers.some(
+                            (driver) => Number(driver.id) === driverId
+                        )
+                    ) {
+                        loadedDrivers.push({
+                            id: driverId,
+                            name: driverName || `Driver #${driverId}`,
+                        });
+                    }
+                }
+            }
+
+            if (!this.__q9TicketScreenActive) {
+                return;
+            }
+
+            this.state.q9Assignments = newAssignments;
+            this.state.q9DeliveryDrivers.splice(
+                0,
+                this.state.q9DeliveryDrivers.length,
+                ...loadedDrivers
+            );
+
+        } catch (error) {
+            if (this.__q9TicketScreenActive) {
+                console.error(
+                    "Q9SPORT: Unable to load delivery drivers",
+                    error
+                );
+
+                this.q9Notification.add(
+                    "Unable to load the delivery driver list.",
+                    { type: "warning" }
+                );
+            }
+        } finally {
+            this.q9DriversLoading = false;
+        }
+    },
+
+    // -------------------------------------------------
+    // SAVE DRIVER ASSIGNMENT
+    // -------------------------------------------------
+
+    async onQ9DriverChange(order, event) {
+        const selectElement =
+            event?.currentTarget || event?.target || null;
+
+        const selectedValue = String(
+            selectElement?.value ?? ""
+        ).trim();
+
+        const driverId = selectedValue
+            ? Number(selectedValue)
+            : false;
+
+        const orderId = Number(order?.id);
+        const previousDriverId = this.getQ9DriverId(order);
+        const previousStatus = this.getQ9DeliveryStatusValue(order);
+
+        const restoreSelection = () => {
+            if (selectElement?.isConnected) {
+                selectElement.value = previousDriverId || "";
+                selectElement.disabled = false;
+            }
+        };
+
+        if (!order || !Number.isInteger(orderId) || orderId <= 0) {
+            this.q9Notification.add(
+                "This order is not saved in Odoo yet, so a driver cannot be assigned.",
+                { type: "warning" }
+            );
+            restoreSelection();
+            return;
+        }
+
+        if (
+            driverId !== false &&
+            (!Number.isInteger(driverId) || driverId <= 0)
+        ) {
+            this.q9Notification.add(
+                "Please select a valid delivery driver.",
+                { type: "warning" }
+            );
+            restoreSelection();
+            return;
+        }
+
+        if (
+            driverId &&
+            !this.q9DeliveryDrivers.some(
+                (driver) => Number(driver.id) === driverId
+            )
+        ) {
+            this.q9Notification.add(
+                "The selected driver is not in the active delivery driver list. Refresh the list and try again.",
+                { type: "warning" }
+            );
+            restoreSelection();
+            return;
+        }
+
+        if (["delivered", "cancelled"].includes(previousStatus)) {
+            this.q9Notification.add(
+                "A delivered or cancelled order cannot be reassigned.",
+                { type: "warning" }
+            );
+            restoreSelection();
+            return;
+        }
+
+        if (selectElement?.isConnected) {
+            selectElement.disabled = true;
+        }
+
+        try {
+            const result = await this.orm.call(
+                "pos.order",
+                "q9_assign_delivery_driver_from_pos",
+                [orderId, driverId || false]
+            );
+
+            if (!this.__q9TicketScreenActive) {
+                return;
+            }
+
+            if (
+                !result ||
+                result.success !== true ||
+                Number(result.order_id) !== orderId
+            ) {
+                throw new Error(
+                    result?.message ||
+                    "Odoo did not confirm the driver assignment."
+                );
+            }
+
+            const savedDriverId = result.driver_id
+                ? Number(result.driver_id)
+                : false;
+
+            if (savedDriverId !== (driverId || false)) {
+                throw new Error(
+                    "The server returned a different delivery driver than the one selected."
+                );
+            }
+
+            const selectedDriver = driverId
+                ? this.q9DeliveryDrivers.find(
+                    (driver) => Number(driver.id) === driverId
+                )
+                : null;
+
+            const savedDriverName = String(
+                result.driver_name ||
+                selectedDriver?.name ||
+                ""
+            );
+
+            const savedDeliveryStatus =
+                result.delivery_status ||
+                (savedDriverId ? "assigned" : "pending");
+
+            this.state.q9Assignments = {
+                ...(this.state.q9Assignments || {}),
+                [String(orderId)]: {
+                    driverId: savedDriverId || false,
+                    driverName: savedDriverName,
+                    deliveryStatus: savedDeliveryStatus,
+                },
+            };
+
+            try {
+                order.delivery_employee_id = savedDriverId
+                    ? [savedDriverId, savedDriverName]
+                    : false;
+                order.delivery_status = savedDeliveryStatus;
+            } catch (recordUpdateError) {
+                console.debug(
+                    "Q9SPORT: Order record is read-only; reactive assignment state was updated.",
+                    recordUpdateError
+                );
+            }
+
+            if (selectElement?.isConnected) {
+                selectElement.value = savedDriverId || "";
+            }
+
+            this.q9Notification.add(
+                savedDriverId
+                    ? `Delivery driver assigned: ${savedDriverName}`
+                    : "Delivery driver removed successfully.",
+                { type: "success" }
+            );
+
+        } catch (error) {
+            console.error(
+                "Q9SPORT: Could not save delivery driver assignment",
+                error
+            );
+
+            restoreSelection();
+
+            if (this.__q9TicketScreenActive) {
+                this.q9Notification.add(
+                    error?.message ||
+                    "Unable to save the delivery driver. Please try again.",
+                    { type: "danger" }
+                );
+            }
+
+        } finally {
+            if (
+                selectElement?.isConnected &&
+                this.__q9TicketScreenActive
+            ) {
+                selectElement.disabled = false;
+            }
+        }
+    },
+
+    // -------------------------------------------------
+    // FILTER OPTIONS
+    // -------------------------------------------------
+
     _getFilterOptions() {
-        if (!this.pos.deliveryOrdersMode && !this.pos.allOrdersMode) {
+        const isQ9Mode = Boolean(
+            this.pos.deliveryOrdersMode ||
+            this.pos.allOrdersMode
+        );
+
+        if (!isQ9Mode) {
             return super._getFilterOptions(...arguments);
         }
 
         return new Map([
-            [
-                Q9_FILTER_ALL,
-                {
-                    text: "🌐 All",
-                    indented: false,
-                },
-            ],
-            [
-                Q9_FILTER_PAID,
-                {
-                    text: "💳 Paid - Not Invoiced",
-                    indented: false,
-                },
-            ],
-            [
-                Q9_FILTER_INVOICED_NOT_PAID,
-                {
-                    text: "🧾 Invoiced - Not Paid",
-                    indented: false,
-                },
-            ],
-            [
-                Q9_FILTER_INVOICED_PAID,
-                {
-                    text: "✅ Invoiced - Paid",
-                    indented: false,
-                },
-            ],
-            [
-                Q9_FILTER_CANCELLED,
-                {
-                    text: "🚫 Cancelled",
-                    indented: false,
-                },
-            ],
-            [
-                Q9_FILTER_ONGOING,
-                {
-                    text: "📝 Ongoing / Draft",
-                    indented: false,
-                },
-            ],
-
-            // Required by Odoo native synchronization.
-            // _updateSyncedOrders temporarily switches to SYNCED.
-            [
-                "SYNCED",
-                {
-                    text: "💳 Paid Orders",
-                    indented: false,
-                },
-            ],
+            [Q9_FILTER_ALL, {
+                text: "🌐🫡 All",
+                indented: false,
+            }],
+            [Q9_FILTER_ONGOING, {
+                text: "📝 Ongoing / Draft",
+                indented: false,
+            }],
+            [Q9_FILTER_PAID, {
+                text: "💰🚫🧾 Paid - Not Invoiced",
+                indented: false,
+            }],
+            [Q9_FILTER_INVOICED_NOT_PAID, {
+                text: "🧾⏳ Invoiced - Not Paid",
+                indented: false,
+            }],
+            [Q9_FILTER_INVOICED_PAID, {
+                text: "💎✅ Invoiced - Paid",
+                indented: false,
+            }],
+            [Q9_FILTER_CANCELLED, {
+                text: "🚫 Cancelled",
+                indented: false,
+            }],
         ]);
     },
 
-    onMounted() {
-        const options = this._getFilterOptions();
+    // -------------------------------------------------
+    // SEARCH BAR CONFIGURATION
+    // -------------------------------------------------
 
-        if (
-            options instanceof Map &&
-            options.size &&
-            !options.has(this.state.filter)
-        ) {
-            this.state.filter =
-                this.pos.deliveryOrdersMode || this.pos.allOrdersMode
-                    ? Q9_FILTER_ALL
-                    : options.keys().next().value;
+    getSearchBarConfig() {
+        const isQ9Mode = Boolean(
+            this.pos.deliveryOrdersMode ||
+            this.pos.allOrdersMode
+        );
+
+        const filterOptions = new Map(
+            this._getFilterOptions()
+        );
+
+        let defaultFilter = this.state.filter;
+
+        if (!filterOptions.has(defaultFilter)) {
+            defaultFilter = isQ9Mode
+                ? Q9_FILTER_ALL
+                : filterOptions.keys().next().value;
         }
 
-        return super.onMounted(...arguments);
+        this.state.filter = defaultFilter;
+
+        const searchFieldDefinitions = this._getSearchFields();
+
+        const searchFields = new Map(
+            Object.entries(searchFieldDefinitions || {})
+                .filter(
+                    ([, field]) =>
+                        field &&
+                        typeof field.displayName === "string"
+                )
+                .map(([key, field]) => [
+                    key,
+                    field.displayName,
+                ])
+        );
+
+        let defaultSearchDetails =
+            this.state.search ||
+            this.pos.getDefaultSearchDetails();
+
+        if (
+            !defaultSearchDetails?.fieldName ||
+            !searchFields.has(defaultSearchDetails.fieldName)
+        ) {
+            const firstFieldName =
+                searchFields.keys().next().value;
+
+            defaultSearchDetails = {
+                ...(defaultSearchDetails || {}),
+                fieldName: firstFieldName,
+                searchTerm:
+                    defaultSearchDetails?.searchTerm || "",
+            };
+
+            this.state.search = defaultSearchDetails;
+        }
+
+        return {
+            searchFields,
+            filter: {
+                show: true,
+                options: filterOptions,
+            },
+            defaultSearchDetails,
+            defaultFilter,
+        };
     },
+
+    // -------------------------------------------------
+    // SEARCH + ONLINE ORDER HELPERS
+    // -------------------------------------------------
 
     onClearTicketSearch() {
         if (this.state.search) {
@@ -583,16 +1195,76 @@ patch(TicketScreen.prototype, {
         this.state.page = 1;
     },
 
+    getQ9OrderLocation(order) {
+        const address =
+            order?.delivery_customer_address ||
+            order?.partner_id?.contact_address ||
+            order?.partner_id?.address ||
+            order?.partner_id?.street ||
+            "";
+
+        return String(address).trim() || "No Location";
+    },
+
+    getQ9DeliveryStatus(order) {
+        const statuses = {
+            pending: "Created",
+            assigned: "Assigned-Not Delivered",
+            in_delivery: "Driver Enroute",
+            delivered: "Delivered",
+            failed: "Failed",
+            cancelled: "Cancelled",
+        };
+
+        return statuses[this.getQ9DeliveryStatusValue(order)] || "Created";
+    },
+
+    onOpenCustomer(order) {
+        const partner = order?.partner_id;
+        const partnerId = Number(
+            typeof partner === "object"
+                ? q9GetRecordId(partner)
+                : partner
+        );
+
+        if (!Number.isInteger(partnerId) || partnerId <= 0) {
+            this.q9Notification.add(
+                "This order does not have a saved customer.",
+                { type: "warning" }
+            );
+            return;
+        }
+
+        window.open(
+            `/web#id=${partnerId}&model=res.partner&view_type=form`,
+            "_blank"
+        );
+    },
+
+    get _filteredOrderList() {
+        return this.getFilteredOrderList();
+    },
+
+    // -------------------------------------------------
+    // FILTERED ORDER LIST
+    // -------------------------------------------------
+
     getFilteredOrderList() {
-        if (!this.pos.deliveryOrdersMode && !this.pos.allOrdersMode) {
+        if (
+            !this.pos.deliveryOrdersMode &&
+            !this.pos.allOrdersMode
+        ) {
             return super.getFilteredOrderList(...arguments);
         }
 
         const filterOptions = this._getFilterOptions();
+        const currentFilter = this.state.filter;
+        const isInternalSyncedFilter = currentFilter === "SYNCED";
 
-        const filter = filterOptions.has(this.state.filter)
-            ? this.state.filter
-            : Q9_FILTER_ALL;
+        const filter =
+            filterOptions.has(currentFilter) || isInternalSyncedFilter
+                ? currentFilter
+                : Q9_FILTER_ALL;
 
         const availableOrders = toOrderArray(
             this.pos.models?.["pos.order"]
@@ -600,11 +1272,13 @@ patch(TicketScreen.prototype, {
 
         let orders = this.pos.deliveryOrdersMode
             ? availableOrders.filter(isDeliveryOrder)
-            : [...availableOrders];
+            : availableOrders.filter(isRegularOrder);
 
         if (filter === Q9_FILTER_PAID) {
             orders = orders.filter(
-                (order) => isPaidOrder(order) && !isInvoicedOrder(order)
+                (order) =>
+                    isPaidOrder(order) &&
+                    !isInvoicedOrder(order)
             );
         } else if (filter === Q9_FILTER_INVOICED_NOT_PAID) {
             orders = orders.filter(isInvoicedAndNotPaid);
@@ -618,14 +1292,19 @@ patch(TicketScreen.prototype, {
                     !isPaidOrder(order) &&
                     !isCancelledOrder(order)
             );
+        } else if (filter === "SYNCED") {
+            orders = orders.filter(isPaidOrder);
         }
 
         if (this.state.search?.searchTerm) {
             const searchFields = this._getSearchFields();
-            const field = searchFields[this.state.search.fieldName];
+            const field =
+                searchFields?.[this.state.search.fieldName];
 
             if (field?.repr) {
-                const term = this.state.search.searchTerm.toLowerCase();
+                const term = String(
+                    this.state.search.searchTerm || ""
+                ).toLowerCase();
 
                 orders = orders.filter((order) =>
                     String(field.repr(order) || "")
@@ -691,14 +1370,17 @@ patch(TicketScreen.prototype, {
             return nameB - nameA;
         });
 
-        const screenState = this.pos.screenState?.ticketScreen;
+        const screenState =
+            this.pos.screenState?.ticketScreen;
 
         if (screenState) {
             screenState.totalCount = orders.length;
         }
 
         const page = Math.max(1, this.state.page || 1);
-        const pageSize = this.state.nbrByPage || orders.length || 1;
+
+        const pageSize =
+            this.state.nbrByPage || orders.length || 1;
 
         return orders.slice(
             (page - 1) * pageSize,
@@ -706,8 +1388,15 @@ patch(TicketScreen.prototype, {
         );
     },
 
+    // -------------------------------------------------
+    // SYNC ORDERS
+    // -------------------------------------------------
+
     async _updateSyncedOrders() {
-        if (!this.pos.deliveryOrdersMode && !this.pos.allOrdersMode) {
+        if (
+            !this.pos.deliveryOrdersMode &&
+            !this.pos.allOrdersMode
+        ) {
             return super._updateSyncedOrders(...arguments);
         }
 
@@ -725,7 +1414,9 @@ patch(TicketScreen.prototype, {
             try {
                 await super._updateSyncedOrders(...arguments);
             } finally {
-                this.state.filter = originalFilter;
+                if (this.__q9TicketScreenActive) {
+                    this.state.filter = originalFilter;
+                }
             }
 
             return;
@@ -737,7 +1428,9 @@ patch(TicketScreen.prototype, {
             try {
                 await super._updateSyncedOrders(...arguments);
             } finally {
-                this.state.filter = originalFilter;
+                if (this.__q9TicketScreenActive) {
+                    this.state.filter = originalFilter;
+                }
             }
 
             return;
@@ -746,15 +1439,28 @@ patch(TicketScreen.prototype, {
         if (originalFilter === Q9_FILTER_ALL) {
             try {
                 this.state.filter = "SYNCED";
+
                 await super._updateSyncedOrders(...arguments);
 
+                if (!this.__q9TicketScreenActive) {
+                    return;
+                }
+
                 this.state.filter = "CANCELLED";
+
                 await super._updateSyncedOrders(...arguments);
+
             } finally {
-                this.state.filter = originalFilter;
+                if (this.__q9TicketScreenActive) {
+                    this.state.filter = originalFilter;
+                }
             }
         }
     },
+
+    // -------------------------------------------------
+    // OPEN ORDER IN BACKEND
+    // -------------------------------------------------
 
     onOpenDeliveryOrderBackend(order) {
         if (!order) {
@@ -767,7 +1473,10 @@ patch(TicketScreen.prototype, {
 
         const orderId = Number(order.id);
 
-        if (!Number.isInteger(orderId) || orderId <= 0) {
+        if (
+            !Number.isInteger(orderId) ||
+            orderId <= 0
+        ) {
             this.env.services.notification.add(
                 "This order has not been saved or processed yet.",
                 { type: "warning" }
@@ -1062,29 +1771,35 @@ export class Q9DiscountPopup extends Component {
 
             for (const line of applicableLines) {
                 const lineBase = q9GetLineBase(line);
+
                 const lineDiscountAmount =
                     lineBase * discountPercent / 100;
 
-                // Store the actual monetary discount on this line.
-                // The XML displays this value below the product.
                 line.q9_discount_amount = lineDiscountAmount;
+
                 line.q9_discount_amount_label =
-                    q9FormatDiscountAmount(lineDiscountAmount, pos);
+                    q9FormatDiscountAmount(
+                        lineDiscountAmount,
+                        pos
+                    );
 
                 q9SetLineDiscount(line, discountPercent);
 
                 totalDiscountApplied += lineDiscountAmount;
             }
 
-            console.info("Q9SPORT: Discount applied successfully.", {
-                scope: this.scope,
-                discountType: this.discountType,
-                enteredValue: amount,
-                discountPercent,
-                totalDiscountApplied,
-                baseTotal,
-                appliedLines: applicableLines.length,
-            });
+            console.info(
+                "Q9SPORT: Discount applied successfully.",
+                {
+                    scope: this.scope,
+                    discountType: this.discountType,
+                    enteredValue: amount,
+                    discountPercent,
+                    totalDiscountApplied,
+                    baseTotal,
+                    appliedLines: applicableLines.length,
+                }
+            );
 
             this.notification.add(
                 `Discount applied: ${q9FormatDiscountAmount(totalDiscountApplied, pos)}`,

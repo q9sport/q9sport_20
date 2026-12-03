@@ -1021,3 +1021,164 @@
     background: linear-gradient(145deg, #edf6ff, #dcecff) !important;
     border-color: #b9d5f0 !important;
 }
+
+
+/* =========================================================
+   Q9SPORT V20 - PAYMENT METHOD SELECTED STATE
+   Midnight Emerald + Champagne
+   ========================================================= */
+.payment-screen .paymentmethod.o_q9_payment_selected {
+    position: relative !important;
+    border: 2px solid #087f72 !important;
+
+    background: linear-gradient(
+        135deg,
+        #c9f0df,
+        #e5f8ee 65%,
+        #fff5df
+    ) !important;
+
+    color: #075b4c !important;
+
+    box-shadow:
+        0 0 0 3px rgba(8, 127, 114, .14),
+        0 7px 18px rgba(8, 127, 114, .17) !important;
+
+    transform: translateY(-2px) !important;
+}
+
+.payment-screen .paymentmethod.o_q9_payment_selected::after {
+    content: "✓";
+    position: absolute;
+    top: 7px;
+    inset-inline-end: 8px;
+
+    display: grid;
+    place-items: center;
+
+    width: 23px;
+    height: 23px;
+
+    border-radius: 50%;
+    background: #087f72;
+    color: #fff !important;
+
+    font-size: 14px;
+    font-weight: 900;
+    z-index: 5;
+}
+
+.payment-screen .paymentmethod.o_q9_payment_selected
+.o_pos_payment_method_visual {
+    border: 2px solid #65b99c !important;
+    box-shadow: 0 3px 12px rgba(8, 127, 114, .18) !important;
+}
+
+.payment-screen .paymentmethod.o_q9_payment_selected * {
+    color: #075b4c !important;
+}
+
+/* =========================================================
+   Q9SPORT V20 - ACTIVE PAYMENT METHOD
+   Selected payment method visual feedback
+   Midnight Emerald + Champagne
+   ========================================================= */
+
+.payment-screen .paymentmethod.o_q9_payment_selected {
+    position: relative !important;
+    border: 2px solid #087f72 !important;
+
+    background: linear-gradient(
+        135deg,
+        #c9f0df 0%,
+        #e5f8ee 65%,
+        #fff5df 100%
+    ) !important;
+
+    color: #075b4c !important;
+
+    box-shadow:
+        0 0 0 3px rgba(8, 127, 114, .14),
+        0 7px 18px rgba(8, 127, 114, .17) !important;
+
+    transform: translateY(-2px) !important;
+
+    z-index: 2;
+}
+
+/* Selected checkmark */
+.payment-screen .paymentmethod.o_q9_payment_selected::after {
+    content: "✓";
+    position: absolute;
+    top: 7px;
+    inset-inline-end: 8px;
+
+    display: grid;
+    place-items: center;
+
+    width: 24px;
+    height: 24px;
+
+    border-radius: 50%;
+    background: #087f72;
+    color: #fff !important;
+
+    font-size: 15px;
+    font-weight: 900;
+
+    box-shadow: 0 3px 8px rgba(8, 127, 114, .22);
+
+    z-index: 5;
+}
+
+/* Selected payment image */
+.payment-screen .paymentmethod.o_q9_payment_selected
+.o_pos_payment_method_visual {
+    border: 2px solid #65b99c !important;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #e3f5ec
+    ) !important;
+
+    box-shadow: 0 4px 13px rgba(8, 127, 114, .20) !important;
+}
+
+/* Selected payment text */
+.payment-screen .paymentmethod.o_q9_payment_selected {
+    color: #075b4c !important;
+}
+
+/* Selected hover */
+.payment-screen .paymentmethod.o_q9_payment_selected:hover {
+    border-color: #056b60 !important;
+
+    background: linear-gradient(
+        135deg,
+        #bcebd6,
+        #ddf5e9 65%,
+        #fff0d0
+    ) !important;
+
+    box-shadow:
+        0 0 0 4px rgba(8, 127, 114, .16),
+        0 10px 22px rgba(8, 127, 114, .20) !important;
+}
+
+/* Smooth transition */
+.payment-screen .paymentmethod {
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .payment-screen .paymentmethod {
+        transition: none !important;
+    }
+}
+
+
