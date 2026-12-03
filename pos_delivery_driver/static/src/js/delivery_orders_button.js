@@ -12,6 +12,9 @@ import { patch } from "@web/core/utils/patch";
 const DELIVERY_PRODUCT_ID = 38;
 const DELIVERY_PRODUCT_BARCODE = "10002";
 
+const DELIVERY_KANBAN_VIEW_XMLID =
+    "pos_delivery_driver.view_pos_order_kanban_delivery_driver";
+
 const Q9_FILTER_ALL = "Q9_ALL";
 const Q9_FILTER_PAID = "Q9_PAID_NOT_INVOICED";
 const Q9_FILTER_INVOICED_NOT_PAID = "Q9_INVOICED_NOT_PAID";
@@ -469,11 +472,6 @@ patch(OrderSummary.prototype, {
                 order.assertEditable();
             }
 
-            /*
-             * Odoo POS line update API:
-             * Update only the selected line's unit price.
-             * Do not change quantity or remove the line.
-             */
             if (typeof line.update === "function") {
                 line.update({
                     price_unit: 0,
@@ -1459,33 +1457,76 @@ patch(TicketScreen.prototype, {
     },
 
     // -------------------------------------------------
-    // OPEN ORDER IN BACKEND
+    // OPEN SELECTED ORDER IN CUSTOM BACKEND KANBAN
     // -------------------------------------------------
 
     onOpenDeliveryOrderBackend(order) {
         if (!order) {
-            this.env.services.notification.add(
+            this.q9Notification.add(
                 "No order was selected.",
                 { type: "warning" }
             );
             return;
         }
 
-        const orderId = Number(order.id);
+        const orderId = Number(
+            order.id ??
+            order.resId ??
+            order.res_id ??
+            0
+        );
 
         if (
             !Number.isInteger(orderId) ||
             orderId <= 0
         ) {
-            this.env.services.notification.add(
+            this.q9Notification.add(
                 "This order has not been saved or processed yet.",
                 { type: "warning" }
             );
             return;
         }
 
+        // Odoo 20 custom delivery Kanban action.
+        const actionUrl = new URL(
+            `/odoo/action-990`,
+            window.location.origin
+        );
+
+        // Pass the selected order as the active record context.
+        actionUrl.searchParams.set(
+            "active_id",
+            String(orderId)
+        );
+
+        actionUrl.searchParams.set(
+            "active_ids",
+            JSON.stringify([orderId])
+        );
+
+        actionUrl.searchParams.set(
+            "id",
+            String(orderId)
+        );
+
+        // Keep the selected record identifier available
+        // for the backend focus implementation.
+        actionUrl.searchParams.set(
+            "q9_focus_order_id",
+            String(orderId)
+        );
+
+        console.info(
+            "Q9SPORT: Opening delivery Kanban for order",
+            {
+                actionId: 990,
+                orderId,
+                url: actionUrl.toString(),
+            }
+        );
+
         window.open(
-            `/web#id=${orderId}&model=pos.order&view_type=form`,
+            actionUrl.toString(),
             "_blank"
         );
     },
@@ -1493,6 +1534,7 @@ patch(TicketScreen.prototype, {
 
 // =====================================================
 // Q9SPORT DISCOUNT POPUP
+// IMPORTANT: This class is OUTSIDE the TicketScreen patch.
 // =====================================================
 
 export class Q9DiscountPopup extends Component {
