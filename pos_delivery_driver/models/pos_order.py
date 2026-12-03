@@ -529,7 +529,7 @@ class AccountPaymentRegister(models.TransientModel):
             ("cash", "Cash"),
             ("visa", "Visa"),
             ("dibsy", "Dibsy"),
-            ("fawry", "Fawrn - Mr. Sherif"),
+            ("fawrn", "Fawrn - Mr. Sherif"),
             ("split", "VISA-CASH Payment"),
         ],
         string="Payment Method",
@@ -561,7 +561,7 @@ class AccountPaymentRegister(models.TransientModel):
             "cash": 1769,
             "visa": 1664,
             "dibsy": 1789,
-            "fawry": 1790,
+            "fawrn": 1790,
         }
 
     @api.depends(
