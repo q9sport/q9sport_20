@@ -2,6 +2,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 
+
 DELIVERY_PRODUCT_ID = 38
 DELIVERY_PRODUCT_BARCODE = "10002"
 
@@ -138,6 +139,11 @@ class PosOrder(models.Model):
         default="pending",
         index=True,
         copy=False,
+    )
+    delivery_failure_reason = fields.Text(
+        string="Delivery Failure Reason",
+        copy=False,
+        readonly=False,
     )
     delivery_assigned_date = fields.Datetime(
         string="Assigned Date", readonly=True, copy=False,
@@ -424,16 +430,45 @@ class PosOrder(models.Model):
             order.write({"delivery_status": "delivered"})
         return True
 
+    #def action_delivery_mark_failed(self) :
+
     def action_delivery_mark_failed(self):
-        for order in self:
-            if not order.is_delivery_order:
-                raise UserError(_("This is not a delivery order."))
-            if order.delivery_status in ("delivered", "cancelled"):
-                raise UserError(
-                    _("This order can no longer be marked as failed.")
-                )
-            order.write({"delivery_status": "failed"})
-        return True
+
+       self.ensure_one()
+
+       self.sudo().write({ 'delivery_status': 'failed',  })
+
+       return True    
+        #   self.ensure_one ()
+
+        # wizard = self.env['pos.delivery.failure.wizard'].sudo ().create ( {
+        #     'pos_order_id' : self.id ,
+        # } )
+        
+        # return {
+        #     'type' : 'ir.actions.act_window' ,
+        #     'name' : 'Delivery Failure Reason' ,
+        #     'res_model' : 'pos.delivery.failure.wizard' ,
+        #     'view_mode' : 'form' ,
+        #     'res_id' : wizard.id ,
+        #     'target' : 'new' ,
+        #     'context' : dict ( self.env.context ) ,
+        # }
+
+        # view = self.env.ref (
+        #     'pos_delivery_driver.view_pos_delivery_failure_wizard_form'
+        # )
+
+        # return {
+        #     'type' : 'ir.actions.act_window' ,
+        #     'name' : 'Delivery Failure Reason' ,
+        #     'res_model' : 'pos.delivery.failure.wizard' ,
+        #     'view_mode' : 'form' ,
+        #     'views' : [(view.id , 'form')] ,
+        #     'res_id' : wizard.id ,
+        #     'target' : 'new' ,
+        # }
+
 
     def action_delivery_record_collection(self):
         for order in self:
@@ -523,6 +558,62 @@ class PosDeliveryDriverAssignWizard(models.TransientModel):
             )
         order.write({"delivery_employee_id": driver.id})
         return {"type": "ir.actions.act_window_close"}
+
+
+class PosDeliveryFailureWizard(models.TransientModel):
+    _name = "pos.delivery.failure.wizard"
+    _description = "POS Delivery Failure Reason"
+
+    pos_order_id = fields.Many2one(
+        "pos.order",
+        string="Delivery Order",
+        required=True,
+        readonly=True,
+    )
+    failure_reason = fields.Text(
+        string="Failure Reason",
+        required=False,
+    )
+
+    def action_confirm_failure(self) :
+        self.ensure_one ()
+
+        reason = (self.failure_reason or '').strip ()
+
+        if not reason :
+            raise UserError ( 'Please enter the delivery failure reason.' )
+
+        order = self.pos_order_id.sudo ()
+
+        order.write ( {
+            'delivery_status' : 'failed' ,
+            'delivery_failure_reason' : reason ,
+        } )
+
+        return {'type' : 'ir.actions.act_window_close'}
+
+    # def action_confirm_failure(self):
+    #     self.ensure_one()
+    #
+    #     reason = (self.failure_reason or "").strip()
+    #     if not reason:
+    #         raise UserError(_("Please enter the delivery failure reason."))
+    #
+    #     order = self.pos_order_id.sudo().exists()
+    #     if not order or not order.is_delivery_order:
+    #         raise UserError(_("The delivery order could not be found."))
+    #
+    #     if order.delivery_status in ("delivered", "cancelled"):
+    #         raise UserError(
+    #             _("A delivered or cancelled order cannot be marked as failed.")
+    #         )
+    #
+    #     order.write({
+    #         "delivery_status": "failed",
+    #         "delivery_failure_reason": reason,
+    #     })
+    #
+    #     return {"type": "ir.actions.act_window_close"}
 
 
 # =============================================================

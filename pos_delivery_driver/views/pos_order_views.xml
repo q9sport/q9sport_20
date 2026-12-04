@@ -330,6 +330,7 @@
                 <field name="is_delivery_order" optional="hide"/>
                 <field name="delivery_employee_id" optional="show"/>
                 <field name="delivery_status" optional="show"/>
+                <field name="delivery_failure_reason" optional="hide"/>
                 <field name="is_cash_on_delivery" optional="hide"/>
                 <field name="delivery_collected" optional="hide"/>
                 <field name="delivery_collected_amount" optional="hide"/>
@@ -353,7 +354,8 @@
             <kanban class="o_delivery_dispatch_board"
                     create="false"
                     delete="false"
-                    quick_create="false">
+                    quick_create="false"
+                    can_open="false">
 
                 <field name="name"/>
                 <field name="pos_reference"/>
@@ -364,6 +366,7 @@
                 <field name="is_delivery_order"/>
                 <field name="delivery_employee_id"/>
                 <field name="delivery_status"/>
+                <field name="delivery_failure_reason"/>
                 <field name="delivery_customer_address"/>
 
                 <field name="is_cash_on_delivery"/>
@@ -597,6 +600,38 @@
                             </div>
 
 
+                            <!-- FAILURE REASON -->
+                            <t t-if="record.delivery_status.raw_value == 'failed' and record.delivery_failure_reason.raw_value">
+                                <div style="
+                                    margin:8px 11px 9px;
+                                    padding:9px 10px;
+                                    background:#fcebea;
+                                    border:1px solid #efc2bd;
+                                    border-radius:8px;
+                                ">
+                                    <div style="
+                                        font-size:9px;
+                                        color:#b42318;
+                                        font-weight:900;
+                                        margin-bottom:5px;
+                                    ">
+                                        ✕ DELIVERY FAILURE REASON
+                                    </div>
+
+                                    <!-- ODOO 20: use field instead of forbidden t-esc -->
+                                    <div style="
+                                        font-size:10px;
+                                        color:#713b38;
+                                        line-height:1.5;
+                                        white-space:pre-wrap;
+                                        overflow-wrap:anywhere;
+                                    ">
+                                        <field name="delivery_failure_reason"/>
+                                    </div>
+                                </div>
+                            </t>
+
+
                             <!-- CUSTOMER -->
                             <div style="padding:9px 11px 6px;">
                                 <div class="d-flex align-items-center">
@@ -803,44 +838,138 @@
 
 
                             <!-- ACTION BUTTONS -->
-                            <div style="padding:8px 9px;background:#efeee9;border-top:1px solid #e1ddd3;">
-                                <div class="d-flex flex-wrap align-items-center justify-content-center" style="gap:7px;">
+             
+                            <div style="
+                                padding:10px 9px;
+                                background:#efeee9;
+                                border-top:1px solid #e1ddd3;
+                            ">
 
+
+<!-- DELIVERY FAILURE REASON - EDITABLE FORM FIELD -->
+<!-- <div invisible="delivery_status != 'failed'"
+     style="
+        background:#fffdf8;
+        border:1px solid #d4af6a;
+        border-radius:9px;
+        padding:12px;
+        margin-bottom:9px;
+     ">
+
+    <div style="
+        font-size:11px;
+        color:#b42318;
+        font-weight:900;
+        margin-bottom:8px;
+    ">
+        ✕ DELIVERY FAILURE REASON
+    </div>
+
+    <field name="delivery_failure_reason"
+           widget="text"
+           readonly="False"
+           nolabel="1"
+           placeholder="Write delivery failure reason..."
+           style="
+               width:100%;
+               min-height:85px;
+               background:#ffffff;
+               color:#14213d;
+               border:1px solid #d4af6a;
+               border-radius:7px;
+               padding:9px;
+           "/>
+</div-->
+                                <!-- BUTTONS --> 
+                                <div class="d-flex flex-wrap align-items-center justify-content-center"
+                                     style="gap:7px;">
+
+                                    <!-- START DELIVERY -->
                                     <t t-if="record.delivery_status.raw_value == 'assigned'">
                                         <button name="action_delivery_start"
                                                 type="object"
                                                 class="btn btn-sm oe_kanban_action"
                                                 title="Start delivery"
-                                                style="background:#14213d;color:#f2d99f;border:1px solid #d4af6a;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">
-                                            <span class="me-1" aria-hidden="true">▶</span>
-                                            Start
+                                                style="
+                                                    background:#14213d;
+                                                    color:#f2d99f;
+                                                    border:1px solid #d4af6a;
+                                                    border-radius:6px;
+                                                    padding:6px 12px;
+                                                    font-size:10px;
+                                                    font-weight:900;
+                                                ">
+                                            ▶ Start Delivery
                                         </button>
                                     </t>
 
+                                    <!-- MARK DELIVERED -->
                                     <t t-if="record.delivery_status.raw_value == 'in_delivery'">
                                         <button name="action_delivery_mark_delivered"
                                                 type="object"
                                                 class="btn btn-sm oe_kanban_action"
                                                 title="Mark as delivered"
-                                                style="background:#087f5b;color:#ffffff;border:1px solid #087f5b;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">
-                                            <span class="me-1" aria-hidden="true">●</span>
-                                            Delivered
+                                                style="
+                                                    background:#087f5b;
+                                                    color:#ffffff;
+                                                    border:1px solid #087f5b;
+                                                    border-radius:6px;
+                                                    padding:6px 12px;
+                                                    font-size:10px;
+                                                    font-weight:900;
+                                                ">
+                                            ✓ Delivered
                                         </button>
                                     </t>
 
-                                    <t t-if="record.delivery_status.raw_value in ['assigned','in_delivery']">
+                                    <!-- MARK FAILED -->
+                                    <!-- <t t-if="record.delivery_status.raw_value in ['assigned', 'in_delivery']"> -->
+                                    <!-- <t t-if="record.delivery_status.raw_value in ['delivered']"> -->
                                         <button name="action_delivery_mark_failed"
                                                 type="object"
                                                 class="btn btn-sm oe_kanban_action"
                                                 title="Mark delivery as failed"
-                                                style="background:#f9e8e6;color:#b42318;border:1px solid #efc2bd;border-radius:6px;padding:5px 8px;font-size:9px;font-weight:900;">
-                                            <span class="me-1" aria-hidden="true">✕</span>
-                                            Failed
+                                                 
+                                                style="
+                                                    background:#f9e8e6;
+                                                    color:#b42318;
+                                                    border:1px solid #efc2bd;
+                                                    border-radius:6px;
+                                                    padding:6px 12px;
+                                                    font-size:10px;
+                                                    font-weight:900;
+                                                ">
+                                            ✕ Failed
                                         </button>
-                                    </t>
+                                    <!-- </t> -->
 
                                 </div>
+
                             </div>
+                            <!-- DETAILS BUTTON - ONLY WAY TO OPEN THE ORDER -->
+<div style="
+    padding:10px 9px 12px;
+    background:#efeee9;
+    border-top:1px solid #e1ddd3;
+    text-align:center;
+">
+    <button type="open"
+            class="btn btn-sm oe_kanban_action"
+            title="Open delivery order details"
+            style="
+                width:100%;
+                background:#14213d;
+                color:#f2d99f;
+                border:1px solid #d4af6a;
+                border-radius:7px;
+                padding:9px 14px;
+                font-size:11px;
+                font-weight:900;
+                letter-spacing:.5px;
+            ">
+        ◉ Details
+    </button>
+</div>
 
                         </div>
                     </t>
@@ -1180,6 +1309,48 @@
                             string="Assign Driver"
                             class="btn-primary"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- DELIVERY FAILURE REASON WIZARD -->
+    <!-- ===================================================== -->
+
+    <record id="view_pos_delivery_failure_wizard_form" model="ir.ui.view">
+        <field name="name">pos.delivery.failure.wizard.form</field>
+        <field name="model">pos.delivery.failure.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Delivery Failure Reason">
+                <sheet>
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Delivery Failed</strong>
+                        <div>
+                            Please explain why this delivery could not be completed.
+                        </div>
+                    </div>
+
+                    <field name="pos_order_id" invisible="1"/>
+
+                    <group>
+                        <field name="failure_reason"
+                               string="Failure Reason"
+                               placeholder="Write the reason for delivery failure..."
+                               required="1"
+                               nolabel="1"/>
+                    </group>
+                </sheet>
+
+                <footer>
+                    <button name="action_confirm_failure"
+                            type="object"
+                            string="Confirm Failed"
+                            class="btn-danger"/>
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
                 </footer>
             </form>
         </field>

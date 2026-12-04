@@ -1476,10 +1476,7 @@ patch(TicketScreen.prototype, {
             0
         );
 
-        if (
-            !Number.isInteger(orderId) ||
-            orderId <= 0
-        ) {
+        if (!Number.isInteger(orderId) || orderId <= 0) {
             this.q9Notification.add(
                 "This order has not been saved or processed yet.",
                 { type: "warning" }
@@ -1487,13 +1484,22 @@ patch(TicketScreen.prototype, {
             return;
         }
 
-        // Odoo 20 custom delivery Kanban action.
         const actionUrl = new URL(
-            `/odoo/action-990`,
+            "/odoo/action-990",
             window.location.origin
         );
 
-        // Pass the selected order as the active record context.
+        // Apply exact selected order domain.
+        const domain = [
+            ["id", "=", orderId]
+        ];
+
+        actionUrl.searchParams.set(
+            "domain",
+            JSON.stringify(domain)
+        );
+
+        // Keep selected order available as active record.
         actionUrl.searchParams.set(
             "active_id",
             String(orderId)
@@ -1509,18 +1515,17 @@ patch(TicketScreen.prototype, {
             String(orderId)
         );
 
-        // Keep the selected record identifier available
-        // for the backend focus implementation.
         actionUrl.searchParams.set(
             "q9_focus_order_id",
             String(orderId)
         );
 
         console.info(
-            "Q9SPORT: Opening delivery Kanban for order",
+            "Q9SPORT: Opening delivery Kanban with selected order domain",
             {
                 actionId: 990,
                 orderId,
+                domain,
                 url: actionUrl.toString(),
             }
         );
