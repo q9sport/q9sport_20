@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_pos_sales_performance_dashboard" model="ir.actions.client">
+        <field name="name">POS Performance Reports</field>
+        <field name="tag">modern_pos_reports.dashboard</field>
+    </record>
+
+    <!-- Standalone application root: visible as its own app icon -->
+    <menuitem id="menu_pos_sales_performance_dashboard"
+              name="POS Performance Reports"
+              action="action_pos_sales_performance_dashboard"
+              sequence="75"
+              web_icon="modern_pos_reports,static/description/icon.png"
+              groups="point_of_sale.group_pos_user"/>
+</odoo>

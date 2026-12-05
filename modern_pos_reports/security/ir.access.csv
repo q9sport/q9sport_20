@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_pos_sales_performance_report_user,pos.sales.performance.report user,pos.sales.performance.report,point_of_sale.group_pos_user,crud,

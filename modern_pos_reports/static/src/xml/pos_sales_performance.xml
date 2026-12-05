@@ -1,0 +1,1210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="modern_pos_reports.Dashboard">
+
+        <div class="q9sp-page">
+
+            <!-- HEADER -->
+            <div class="q9sp-header">
+                <div>
+                    <div class="q9sp-eyebrow">
+                        Q9SPORT · POINT OF SALE
+                    </div>
+
+                    <h1>🏪📈 Sales &amp; Performance</h1>
+
+                    <p>
+                        Business intelligence, customer insights
+                        and team performance
+                    </p>
+                </div>
+
+                <div class="q9sp-header-actions">
+
+                    <button class="btn q9sp-btn-outline"
+                            t-on-click="this.exportPdf"
+                            t-att-disabled="this.state.exporting">
+                        🖨️ EXPORT PDF
+                    </button>
+
+                    <button class="btn q9sp-btn-gold"
+                            t-on-click="this.exportXlsx"
+                            t-att-disabled="this.state.exporting">
+                        📊 EXPORT EXCEL
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <section class="q9sp-filter-panel">
+
+                <div class="q9sp-filter-title">
+                    🔎 Report Filters
+                </div>
+
+                <div class="q9sp-filters">
+
+                    <label>
+                        From Date
+
+                        <input type="date"
+                               t-model.proxy="this.state.date_from"/>
+                    </label>
+
+                    <label>
+                        To Date
+
+                        <input type="date"
+                               t-model.proxy="this.state.date_to"/>
+                    </label>
+
+                    <label>
+                        POS / Branch
+
+                        <select t-model.proxy="this.state.config_id">
+
+                            <option value="">
+                                All POS
+                            </option>
+
+                            <option t-foreach="this.state.options.configs"
+                                    t-as="option"
+                                    t-key="option.id"
+                                    t-att-value="option.id">
+                                <t t-esc="option.name"/>
+                            </option>
+
+                        </select>
+                    </label>
+
+                    <label>
+                        Salesman
+
+                        <select t-model.proxy="this.state.salesman_id">
+
+                            <option value="">
+                                All Salesmen
+                            </option>
+
+                            <option t-foreach="this.state.options.salesmen"
+                                    t-as="option"
+                                    t-key="option.id"
+                                    t-att-value="option.id">
+                                <t t-esc="option.name"/>
+                            </option>
+
+                        </select>
+                    </label>
+
+                    <label>
+                        Delivery Man
+
+                        <select t-model.proxy="this.state.delivery_man_id">
+
+                            <option value="">
+                                All Delivery Men
+                            </option>
+
+                            <option t-foreach="this.state.options.delivery_men"
+                                    t-as="option"
+                                    t-key="option.id"
+                                    t-att-value="option.id">
+                                <t t-esc="option.name"/>
+                            </option>
+
+                        </select>
+                    </label>
+
+                    <button class="btn q9sp-btn-primary"
+                            t-on-click="this.refresh"
+                            t-att-disabled="this.state.loading">
+                        ↻ Apply
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- LOADING -->
+            <t t-if="this.state.loading">
+
+                <div class="q9sp-loading">
+                    <span class="fa fa-circle-o-notch fa-spin"/>
+                    Loading sales intelligence…
+                </div>
+
+            </t>
+
+            <t t-elif="this.state.data">
+
+                <!-- KPI CARDS -->
+                <div class="q9sp-kpis">
+
+                    <button type="button"
+                            class="q9sp-kpi q9sp-kpi-sales q9sp-kpi-clickable"
+                            t-on-click="() => this.setTab('summary')">
+
+                        <span>💰 Total Sales</span>
+
+                        <strong t-esc="this.state.data.summary.total_sales_label"/>
+
+                        <small>Selected period · Overview ↗</small>
+
+                    </button>
+
+                    <button type="button"
+                            class="q9sp-kpi q9sp-kpi-clickable"
+                            t-on-click="() => this.setTab('summary')">
+
+                        <span>🧾 Transactions</span>
+
+                        <strong t-esc="this.state.data.summary.transactions"/>
+
+                        <small>Completed orders · Overview ↗</small>
+
+                    </button>
+
+                    <button type="button"
+                            class="q9sp-kpi q9sp-kpi-clickable"
+                            t-on-click="() => this.setTab('customers')">
+
+                        <span>👥 Unique Customers</span>
+
+                        <strong t-esc="this.state.data.summary.customers"/>
+
+                        <small>Customer analytics ↗</small>
+
+                    </button>
+
+                    <button type="button"
+                            class="q9sp-kpi q9sp-kpi-clickable"
+                            t-on-click="() => this.setTab('summary')">
+
+                        <span>🎯 Average Sale</span>
+
+                        <strong t-esc="this.state.data.summary.avg_sale_label"/>
+
+                        <small>Average transaction value</small>
+
+                    </button>
+
+                    <button type="button"
+                            class="q9sp-kpi q9sp-kpi-clickable"
+                            t-on-click="() => this.setTab('products')">
+
+                        <span>👕 Items Sold</span>
+
+                        <strong t-esc="this.state.data.summary.items_qty"/>
+
+                        <small>Net line quantity</small>
+
+                    </button>
+
+                    <button type="button"
+                            class="q9sp-kpi q9sp-kpi-clickable"
+                            t-on-click="() => this.setTab('products')">
+
+                        <span>↩️ Returns</span>
+
+                        <strong t-esc="this.state.data.summary.returns_total_label"/>
+
+                        <small>Refund value</small>
+
+                    </button>
+
+                </div>
+
+                <!-- BEST SALESMAN -->
+                <section class="q9sp-card q9sp-best-salesman">
+
+                    <div class="q9sp-card-heading">
+
+                        <div>
+                            <h3>🏆 Best Salesman</h3>
+
+                            <p>
+                                Highest total sales across all selected POS branches
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="q9sp-best-salesman-content">
+
+                        <div class="q9sp-best-salesman-name">
+                            <span>👑</span>
+
+                            <strong t-esc="this.state.data.best_salesman.name"/>
+                        </div>
+
+                        <div class="q9sp-best-salesman-value">
+                            <small>Total Sales</small>
+
+                            <strong t-esc="this.state.data.best_salesman.sales_label"/>
+                        </div>
+
+                        <div class="q9sp-best-salesman-value">
+                            <small>Transactions</small>
+
+                            <strong t-esc="this.state.data.best_salesman.transactions"/>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- NAVIGATION -->
+                <nav class="q9sp-tabs">
+
+                    <button t-att-class="this.state.activeTab === 'summary' ? 'active' : ''"
+                            t-on-click="() => this.setTab('summary')">
+                        ✨ Overview
+                    </button>
+
+                    <button t-att-class="this.state.activeTab === 'analysis' ? 'active' : ''"
+                            t-on-click="() => this.setTab('analysis')">
+                        📈 Analysis
+                    </button>
+
+                    <button t-att-class="this.state.activeTab === 'customers' ? 'active' : ''"
+                            t-on-click="() => this.setTab('customers')">
+                        👥 Customers
+                    </button>
+
+                    <button t-att-class="this.state.activeTab === 'payments' ? 'active' : ''"
+                            t-on-click="() => this.setTab('payments')">
+                        💳 Payments
+                    </button>
+
+                    <button t-att-class="this.state.activeTab === 'products' ? 'active' : ''"
+                            t-on-click="() => this.setTab('products')">
+                        👕 Products
+                    </button>
+
+                    <button t-att-class="this.state.activeTab === 'team' ? 'active' : ''"
+                            t-on-click="() => this.setTab('team')">
+                        🏆 Team
+                    </button>
+
+                    <button t-att-class="this.state.activeTab === 'hourly' ? 'active' : ''"
+                            t-on-click="() => this.setTab('hourly')">
+                        🕒 Hourly
+                    </button>
+
+                </nav>
+
+                <!-- ======================================= -->
+                <!-- OVERVIEW -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'summary'">
+
+                    <div class="q9sp-grid-two">
+
+                        <!-- HOURLY CHART -->
+                        <section class="q9sp-card">
+
+                            <div class="q9sp-card-heading">
+                                <div>
+                                    <h3>📊 Hourly Sales</h3>
+                                    <p>Sales distribution throughout the day</p>
+                                </div>
+                            </div>
+
+                            <div class="q9sp-hour-chart">
+
+                                <div class="q9sp-hour"
+                                     t-foreach="this.state.data.hourly"
+                                     t-as="hour"
+                                     t-key="hour.hour">
+
+                                    <div class="q9sp-bar-track">
+
+                                        <div class="q9sp-bar"
+                                             t-att-style="'height:' + this.barWidth(hour.sales)"/>
+
+                                        <span t-if="hour.sales"
+                                              class="q9sp-bar-value"
+                                              t-esc="hour.sales.toFixed(0)"/>
+
+                                    </div>
+
+                                    <small t-esc="hour.hour.slice(0,2)"/>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <!-- PAYMENT MIX -->
+                        <section class="q9sp-card">
+
+                            <div class="q9sp-card-heading">
+                                <div>
+                                    <h3>💳 Payment Mix</h3>
+                                    <p>Collected amounts by method</p>
+                                </div>
+                            </div>
+
+                            <table class="q9sp-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Count</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr t-foreach="this.state.data.payments"
+                                        t-as="row"
+                                        t-key="row.method">
+
+                                        <td>
+                                            <strong t-esc="row.method"/>
+                                        </td>
+
+                                        <td t-esc="row.qty"/>
+
+                                        <td class="text-end"
+                                            t-esc="row.amount_label"/>
+
+                                    </tr>
+
+                                    <tr t-if="!this.state.data.payments.length">
+                                        <td colspan="3" class="q9sp-empty">
+                                            No payment data
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </section>
+
+                    </div>
+
+                    <!-- TOP ITEMS -->
+                    <section class="q9sp-card">
+
+                        <div class="q9sp-card-heading">
+                            <div>
+                                <h3>⭐ Top Selling Items</h3>
+                                <p>Best performing products</p>
+                            </div>
+                        </div>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Product</th>
+                                    <th>Qty Sold</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.top_items"
+                                    t-as="row"
+                                    t-key="row.id">
+
+                                    <td t-esc="row.code"/>
+
+                                    <td>
+                                        <strong t-esc="row.name"/>
+                                    </td>
+
+                                    <td t-esc="row.qty"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.amount_label"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.top_items.length">
+                                    <td colspan="4" class="q9sp-empty">
+                                        No sales found for this period
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                </t>
+
+                <!-- ======================================= -->
+                <!-- SALES ANALYSIS -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'analysis'">
+
+                    <!-- DAILY SALES LINE -->
+                    <section class="q9sp-card">
+
+                        <div class="q9sp-card-heading">
+                            <div>
+                                <h3>📈 Daily Sales Trend</h3>
+                                <p>
+                                    Daily revenue across the selected reporting period
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="q9sp-line-chart">
+
+                            <svg viewBox="0 0 640 220"
+                                 preserveAspectRatio="none">
+
+                                <line x1="12" y1="202"
+                                      x2="628" y2="202"
+                                      class="q9sp-chart-axis"/>
+
+                                <line x1="12" y1="112"
+                                      x2="628" y2="112"
+                                      class="q9sp-chart-gridline"/>
+
+                                <line x1="12" y1="16"
+                                      x2="628" y2="16"
+                                      class="q9sp-chart-gridline"/>
+
+                                <polyline
+                                    class="q9sp-line-sales"
+                                    t-att-points="this.linePoints(this.state.data.daily_trends, 'sales')"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div class="q9sp-chart-labels">
+
+                            <span t-if="this.state.data.daily_trends.length"
+                                  t-esc="this.state.data.daily_trends[0].date"/>
+
+                            <span t-if="this.state.data.daily_trends.length"
+                                  t-esc="this.state.data.daily_trends[this.state.data.daily_trends.length - 1].date"/>
+
+                        </div>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Transactions</th>
+                                    <th>Quantity</th>
+                                    <th class="text-end">Sales</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.daily_trends"
+                                    t-as="row"
+                                    t-key="row.date">
+
+                                    <td t-esc="row.date"/>
+
+                                    <td t-esc="row.transactions"/>
+
+                                    <td t-esc="row.qty"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.sales_label"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.daily_trends.length">
+                                    <td colspan="4" class="q9sp-empty">
+                                        No daily data available
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                    <!-- SALESMAN LINE COMPARISON -->
+                    <section class="q9sp-card">
+
+                        <div class="q9sp-card-heading">
+                            <div>
+                                <h3>🏆 Salesman Performance Trends</h3>
+                                <p>
+                                    Daily sales comparison for the top five salesmen
+                                </p>
+                            </div>
+                        </div>
+
+                        <div t-foreach="this.state.data.salesman_trends"
+                             t-as="row"
+                             t-key="row.id"
+                             class="q9sp-chart-series">
+
+                            <div class="q9sp-series-heading">
+
+                                <strong t-esc="row.name"/>
+
+                                <span t-esc="row.sales_label"/>
+
+                            </div>
+
+                            <div class="q9sp-line-chart">
+
+                                <svg viewBox="0 0 640 220"
+                                     preserveAspectRatio="none">
+
+                                    <line x1="12" y1="202"
+                                          x2="628" y2="202"
+                                          class="q9sp-chart-axis"/>
+
+                                    <line x1="12" y1="112"
+                                          x2="628" y2="112"
+                                          class="q9sp-chart-gridline"/>
+
+                                    <polyline
+                                        class="q9sp-line-salesman"
+                                        t-att-points="this.linePoints(row.values, 'sales')"/>
+
+                                </svg>
+
+                            </div>
+
+                        </div>
+
+                        <div t-if="!this.state.data.salesman_trends.length"
+                             class="q9sp-empty">
+                            No salesman trends available
+                        </div>
+
+                    </section>
+
+                    <!-- BRANCH LINE COMPARISON -->
+                    <section class="q9sp-card">
+
+                        <div class="q9sp-card-heading">
+                            <div>
+                                <h3>🏬 Branch Sales Trends</h3>
+                                <p>
+                                    Daily revenue comparison between POS branches
+                                </p>
+                            </div>
+                        </div>
+
+                        <div t-foreach="this.state.data.branch_trends"
+                             t-as="row"
+                             t-key="row.id"
+                             class="q9sp-chart-series">
+
+                            <div class="q9sp-series-heading">
+
+                                <strong t-esc="row.name"/>
+
+                                <span t-esc="row.sales_label"/>
+
+                            </div>
+
+                            <div class="q9sp-line-chart">
+
+                                <svg viewBox="0 0 640 220"
+                                     preserveAspectRatio="none">
+
+                                    <line x1="12" y1="202"
+                                          x2="628" y2="202"
+                                          class="q9sp-chart-axis"/>
+
+                                    <line x1="12" y1="112"
+                                          x2="628" y2="112"
+                                          class="q9sp-chart-gridline"/>
+
+                                    <polyline
+                                        class="q9sp-line-branch"
+                                        t-att-points="this.linePoints(row.values, 'sales')"/>
+
+                                </svg>
+
+                            </div>
+
+                        </div>
+
+                        <div t-if="!this.state.data.branch_trends.length"
+                             class="q9sp-empty">
+                            No branch trends available
+                        </div>
+
+                    </section>
+
+                    <!-- BRANCH PERFORMANCE TABLE -->
+                    <section class="q9sp-card">
+
+                        <h3>🏬 Branch Performance</h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Branch</th>
+                                    <th>Transactions</th>
+                                    <th>Items Quantity</th>
+                                    <th class="text-end">Total Sales</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.branches"
+                                    t-as="row"
+                                    t-key="row.id">
+
+                                    <td>
+                                        <strong t-esc="row.name"/>
+                                    </td>
+
+                                    <td t-esc="row.transactions"/>
+
+                                    <td t-esc="row.qty"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.sales_label"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.branches.length">
+                                    <td colspan="4" class="q9sp-empty">
+                                        No branch data
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                </t>
+
+                <!-- ======================================= -->
+                <!-- CUSTOMERS -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'customers'">
+
+                    <div class="q9sp-grid-two">
+
+                        <section class="q9sp-card">
+
+                            <h3>👥 Customer Overview</h3>
+
+                            <div class="q9sp-customer-highlight">
+
+                                <span>Total Unique Customers</span>
+
+                                <strong t-esc="this.state.data.summary.customers"/>
+
+                            </div>
+
+                        </section>
+
+                        <section class="q9sp-card">
+
+                            <h3>🌟 Top Customer</h3>
+
+                            <t t-if="this.topCustomer">
+
+                                <div class="q9sp-customer-highlight">
+
+                                    <strong t-esc="this.topCustomer.name"/>
+
+                                    <span t-esc="this.topCustomer.sales_label"/>
+
+                                    <small>
+                                        <t t-esc="this.topCustomer.orders"/>
+                                        Orders
+                                    </small>
+
+                                </div>
+
+                            </t>
+
+                            <t t-else="">
+                                <div class="q9sp-empty">
+                                    No customer data
+                                </div>
+                            </t>
+
+                        </section>
+
+                    </div>
+
+                    <section class="q9sp-card">
+
+                        <div class="q9sp-card-heading">
+                            <div>
+                                <h3>👥 Customer Analytics</h3>
+                                <p>
+                                    Customers ranked by total purchases
+                                </p>
+                            </div>
+                        </div>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Customer</th>
+                                    <th>Orders</th>
+                                    <th>Total Sales</th>
+                                    <th>Average Order</th>
+                                    <th>Last Order</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.customers"
+                                    t-as="row"
+                                    t-key="row.id">
+
+                                    <td t-esc="row_index + 1"/>
+
+                                    <td>
+                                        <strong t-esc="row.name"/>
+                                    </td>
+
+                                    <td t-esc="row.orders"/>
+
+                                    <td t-esc="row.sales_label"/>
+
+                                    <td t-esc="row.avg_order_label"/>
+
+                                    <td t-esc="row.last_order"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.customers.length">
+                                    <td colspan="6" class="q9sp-empty">
+                                        No registered customers found
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                </t>
+
+                <!-- ======================================= -->
+                <!-- PAYMENTS -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'payments'">
+
+                    <div class="q9sp-grid-two">
+
+                        <section class="q9sp-card">
+
+                            <h3>💳 Sales by Payment Method</h3>
+
+                            <table class="q9sp-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Payments</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr t-foreach="this.state.data.payments"
+                                        t-as="row"
+                                        t-key="row.method">
+
+                                        <td t-esc="row.method"/>
+
+                                        <td t-esc="row.qty"/>
+
+                                        <td class="text-end"
+                                            t-esc="row.amount_label"/>
+
+                                    </tr>
+
+                                    <tr t-if="!this.state.data.payments.length">
+                                        <td colspan="3" class="q9sp-empty">
+                                            No payment data
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </section>
+
+                        <section class="q9sp-card">
+
+                            <h3>🏦 Credit Accounts</h3>
+
+                            <table class="q9sp-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Account</th>
+                                        <th>Payments</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr t-foreach="this.state.data.credit_accounts"
+                                        t-as="row"
+                                        t-key="row.account">
+
+                                        <td t-esc="row.account"/>
+
+                                        <td t-esc="row.qty"/>
+
+                                        <td class="text-end"
+                                            t-esc="row.amount_label"/>
+
+                                    </tr>
+
+                                    <tr t-if="!this.state.data.credit_accounts.length">
+                                        <td colspan="3" class="q9sp-empty">
+                                            No credit-account payments detected
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </section>
+
+                    </div>
+
+                </t>
+
+                <!-- ======================================= -->
+                <!-- PRODUCTS -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'products'">
+
+                    <section class="q9sp-card">
+
+                        <h3>👕 Items Sales</h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Item Code</th>
+                                    <th>Item Name</th>
+                                    <th>Qty Sold</th>
+                                    <th class="text-end">Total Price</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.items"
+                                    t-as="row"
+                                    t-key="row.id">
+
+                                    <td t-esc="row.code"/>
+
+                                    <td t-esc="row.name"/>
+
+                                    <td t-esc="row.qty"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.amount_label"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.items.length">
+                                    <td colspan="4" class="q9sp-empty">
+                                        No item sales
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                    <section class="q9sp-card">
+
+                        <h3>↩️ Return Report</h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Item Code</th>
+                                    <th>Item Name</th>
+                                    <th>Qty Returned</th>
+                                    <th class="text-end">Refund</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.returns"
+                                    t-as="row"
+                                    t-key="row.id">
+
+                                    <td t-esc="row.code"/>
+
+                                    <td t-esc="row.name"/>
+
+                                    <td t-esc="row.qty"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.amount_label"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.returns.length">
+                                    <td colspan="4" class="q9sp-empty">
+                                        No returns in this period
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                </t>
+
+                <!-- ======================================= -->
+                <!-- TEAM -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'team'">
+
+                    <section class="q9sp-card">
+
+                        <h3>🏆 Salesman Performance</h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Store Name</th>
+                                    <th>Salesman</th>
+                                    <th>Transactions</th>
+                                    <th>Total Sales</th>
+                                    <th>Average Sale</th>
+                                    <th>Last Sale</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.salesmen"
+                                    t-as="row"
+                                    t-key="row.key">
+
+                                    <td t-esc="row.user_id"/>
+
+                                    <td t-esc="row.config_name"/>
+
+                                    <td>
+                                        <strong t-esc="row.name"/>
+                                    </td>
+
+                                    <td t-esc="row.transactions"/>
+
+                                    <td t-esc="row.sales_label"/>
+
+                                    <td t-esc="row.avg_sale.toFixed(2)"/>
+
+                                    <td t-esc="row.last_sale"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.salesmen.length">
+                                    <td colspan="7" class="q9sp-empty">
+                                        No salesman activity
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                    <section class="q9sp-card">
+
+                        <h3>🚚 Delivery Man Performance</h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Delivery Man</th>
+                                    <th>Deliveries</th>
+                                    <th class="text-end">Sales</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.delivery_men"
+                                    t-as="row"
+                                    t-key="row.id">
+
+                                    <td t-esc="row.name"/>
+
+                                    <td t-esc="row.deliveries"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.sales_label"/>
+
+                                </tr>
+
+                                <tr t-if="!this.state.data.delivery_men.length">
+                                    <td colspan="3" class="q9sp-empty">
+                                        Delivery employee data is not available
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                </t>
+
+                <!-- ======================================= -->
+                <!-- HOURLY -->
+                <!-- ======================================= -->
+
+                <t t-if="this.state.activeTab === 'hourly'">
+
+                    <section class="q9sp-card">
+
+                        <h3>🕒 Hourly Performance</h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Hour</th>
+                                    <th>Transactions</th>
+                                    <th>Quantity</th>
+                                    <th class="text-end">Total Sales</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="this.state.data.hourly"
+                                    t-as="row"
+                                    t-key="row.hour">
+
+                                    <td t-esc="row.hour"/>
+
+                                    <td t-esc="row.transactions"/>
+
+                                    <td t-esc="row.qty"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.sales_label"/>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                    <section t-foreach="Object.entries(this.state.data.hourly_channels)"
+                             t-as="channel"
+                             t-key="channel[0]"
+                             class="q9sp-card">
+
+                        <h3>
+                            🏬
+                            <t t-esc="channel[0]"/>
+                        </h3>
+
+                        <table class="q9sp-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Hour</th>
+                                    <th>Transactions</th>
+                                    <th class="text-end">Sales</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="channel[1]"
+                                    t-as="row"
+                                    t-key="row.hour">
+
+                                    <td t-esc="row.hour"/>
+
+                                    <td t-esc="row.transactions"/>
+
+                                    <td class="text-end"
+                                        t-esc="row.sales_label"/>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </section>
+
+                </t>
+
+                <!-- FOOTER -->
+                <div class="q9sp-footer-note">
+
+                    Q9SPORT POS Intelligence · Report period
+
+                    <t t-esc="this.state.data.filters.date_from"/>
+
+                    →
+
+                    <t t-esc="this.state.data.filters.date_to"/>
+
+                </div>
+
+            </t>
+
+        </div>
+
+    </t>
+
+</templates>

@@ -1,0 +1,971 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_pos_sales_performance_document">
+
+        <t t-call="web.html_container">
+
+            <t t-call="web.external_layout">
+
+                <div class="page q9-report">
+
+                    <style>
+                        .q9-report {
+                            color: #17243a;
+                            font-size: 10px;
+                        }
+
+                        .q9-report h2 {
+                            background: #1d2b42;
+                            color: #ffffff;
+                            padding: 12px 15px;
+                            font-size: 20px;
+                            border-radius: 5px;
+                            margin-bottom: 12px;
+                        }
+
+                        .q9-report h3 {
+                            color: #1d2b42;
+                            border-bottom: 2px solid #d9c49a;
+                            padding: 8px 0 5px;
+                            margin-top: 18px;
+                            margin-bottom: 7px;
+                            font-size: 14px;
+                            page-break-after: avoid;
+                        }
+
+                        .q9-report table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 6px;
+                            margin-bottom: 10px;
+                        }
+
+                        .q9-report th {
+                            background: #26384d;
+                            color: #ffffff;
+                            padding: 7px 6px;
+                            text-align: left;
+                            font-weight: bold;
+                        }
+
+                        .q9-report td {
+                            border-bottom: 1px solid #e3e7ed;
+                            padding: 6px;
+                            vertical-align: middle;
+                        }
+
+                        .q9-report tr:nth-child(even) td {
+                            background: #f6f8fa;
+                        }
+
+                        .q9-report .kpi-row {
+                            width: 100%;
+                            margin-top: 12px;
+                            margin-bottom: 14px;
+                        }
+
+                        .q9-report .kpi {
+                            display: inline-block;
+                            width: 23.5%;
+                            margin-right: 1%;
+                            padding: 10px;
+                            background: #f3f6f8;
+                            border-left: 3px solid #c9ad75;
+                            vertical-align: top;
+                        }
+
+                        .q9-report .kpi-label {
+                            color: #657286;
+                            font-size: 9px;
+                            display: block;
+                            margin-bottom: 5px;
+                        }
+
+                        .q9-report .kpi-value {
+                            color: #17243a;
+                            font-size: 15px;
+                            font-weight: bold;
+                        }
+
+                        .q9-report .muted {
+                            color: #657286;
+                        }
+
+                        .q9-report .empty-row {
+                            text-align: center;
+                            color: #7b8491;
+                            padding: 10px;
+                            font-style: italic;
+                        }
+
+                        .q9-report .period {
+                            margin: 8px 0 12px;
+                            color: #657286;
+                            font-size: 10px;
+                        }
+
+                        .q9-report .text-right {
+                            text-align: right;
+                        }
+
+                        .q9-report .section-note {
+                            color: #7b8491;
+                            font-size: 9px;
+                            margin-top: 3px;
+                        }
+
+                        .q9-report .summary-table td {
+                            padding: 8px;
+                        }
+
+                        .q9-report .footer-note {
+                            margin-top: 18px;
+                            padding-top: 8px;
+                            border-top: 1px solid #d9c49a;
+                            color: #657286;
+                            font-size: 9px;
+                        }
+
+                        .q9-report .best-salesman {
+                            padding: 12px;
+                            margin: 12px 0;
+                            background: #f3f6f8;
+                            border-left: 4px solid #c9ad75;
+                        }
+
+                        .q9-report .best-salesman strong {
+                            color: #17243a;
+                            font-size: 15px;
+                        }
+
+                        .q9-report .best-salesman .sales-value {
+                            color: #9a7538;
+                            font-size: 14px;
+                            font-weight: bold;
+                        }
+
+                        .q9-report .section-subtitle {
+                            color: #657286;
+                            font-size: 9px;
+                            margin-bottom: 6px;
+                        }
+
+                        .q9-report .rank {
+                            color: #9a7538;
+                            font-weight: bold;
+                        }
+                    </style>
+
+                    <!-- HEADER -->
+                    <h2>
+                        📊 Q9SPORT | Sales &amp; Performance Report
+                    </h2>
+
+                    <!-- PERIOD -->
+                    <div class="period">
+
+                        <strong>Report Period:</strong>
+
+                        <span t-out="report_data.get('filters', {}).get('date_from', '—')"/>
+
+                        <span> — </span>
+
+                        <span t-out="report_data.get('filters', {}).get('date_to', '—')"/>
+
+                        <span style="margin-left: 15px;">
+
+                            <strong>Currency:</strong>
+
+                            <span t-out="report_data.get('currency', '—')"/>
+
+                        </span>
+
+                    </div>
+
+                    <!-- KPI SUMMARY -->
+                    <div class="kpi-row">
+
+                        <div class="kpi">
+
+                            <span class="kpi-label">
+                                Total Sales
+                            </span>
+
+                            <span class="kpi-value"
+                                  t-out="report_data.get('summary', {}).get('total_sales_label', '0.00')"/>
+
+                        </div>
+
+                        <div class="kpi">
+
+                            <span class="kpi-label">
+                                Transactions
+                            </span>
+
+                            <span class="kpi-value"
+                                  t-out="report_data.get('summary', {}).get('transactions', 0)"/>
+
+                        </div>
+
+                        <div class="kpi">
+
+                            <span class="kpi-label">
+                                Customers
+                            </span>
+
+                            <span class="kpi-value"
+                                  t-out="report_data.get('summary', {}).get('customers', 0)"/>
+
+                        </div>
+
+                        <div class="kpi">
+
+                            <span class="kpi-label">
+                                Average Sale
+                            </span>
+
+                            <span class="kpi-value"
+                                  t-out="report_data.get('summary', {}).get('avg_sale_label', '0.00')"/>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ADDITIONAL SUMMARY -->
+                    <table class="summary-table">
+
+                        <tbody>
+
+                            <tr>
+
+                                <td>
+                                    <strong>Items Quantity</strong>
+                                </td>
+
+                                <td>
+                                    <span t-out="report_data.get('summary', {}).get('items_qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <strong>Complimentary Quantity</strong>
+                                </td>
+
+                                <td>
+                                    <span t-out="report_data.get('summary', {}).get('complimentary_qty', 0)"/>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+
+                                <td>
+                                    <strong>Returns Total</strong>
+                                </td>
+
+                                <td>
+                                    <span t-out="report_data.get('summary', {}).get('returns_total_label', '0.00')"/>
+                                </td>
+
+                                <td>
+                                    <strong>Orders Found</strong>
+                                </td>
+
+                                <td>
+                                    <span t-out="report_data.get('diagnostics', {}).get('orders_count', 0)"/>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- BEST SALESMAN -->
+                    <h3>🏆 Best Salesman</h3>
+
+                    <div class="best-salesman">
+
+                        <div class="section-subtitle">
+                            Highest total sales across the selected POS branches
+                        </div>
+
+                        <strong t-out="report_data.get('best_salesman', {}).get('name', '—')"/>
+
+                        <div style="margin-top: 7px;">
+
+                            <span class="muted">
+                                Total Sales:
+                            </span>
+
+                            <span class="sales-value"
+                                  t-out="report_data.get('best_salesman', {}).get('sales_label', '0.00')"/>
+
+                            <span style="margin-left: 15px;">
+
+                                <span class="muted">
+                                    Transactions:
+                                </span>
+
+                                <strong t-out="report_data.get('best_salesman', {}).get('transactions', 0)"/>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DAILY SALES TREND -->
+                    <h3>📈 Daily Sales Analysis</h3>
+
+                    <div class="section-subtitle">
+                        Daily sales, transactions and quantities during the selected period
+                    </div>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Transactions</th>
+                                <th>Quantity</th>
+                                <th>Total Sales</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('daily_trends', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('date', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('transactions', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('daily_trends')">
+
+                                <td colspan="4" class="empty-row">
+                                    No daily sales data for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- PAYMENTS -->
+                    <h3>💳 Sales by Payment Method</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Payment Method</th>
+                                <th>Payments</th>
+                                <th>Total Amount</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('payments', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('method', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('amount_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('payments')">
+
+                                <td colspan="3" class="empty-row">
+                                    No payment data for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- CREDIT ACCOUNTS -->
+                    <h3>🏦 Credit Accounts</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Account</th>
+                                <th>Payments</th>
+                                <th>Total Amount</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('credit_accounts', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('account', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('amount_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('credit_accounts')">
+
+                                <td colspan="3" class="empty-row">
+                                    No credit account transactions for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- ITEMS -->
+                    <h3>👕 Items Sales</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Product Code</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Revenue</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('items', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('code', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('amount_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('items')">
+
+                                <td colspan="4" class="empty-row">
+                                    No item sales for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- RETURNS -->
+                    <h3>↩️ Returns</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Product Code</th>
+                                <th>Product</th>
+                                <th>Quantity Returned</th>
+                                <th>Refund Amount</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('returns', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('code', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('amount_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('returns')">
+
+                                <td colspan="4" class="empty-row">
+                                    No returns for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- CUSTOMERS -->
+                    <h3>👥 Customer Analytics</h3>
+
+                    <div class="section-subtitle">
+                        Customers ranked by total purchases
+                    </div>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Orders</th>
+                                <th>Total Sales</th>
+                                <th>Average Order</th>
+                                <th>Last Order</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('customers', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r_index + 1"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('orders', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('avg_order_label', '0.00')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('last_order', '—')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('customers')">
+
+                                <td colspan="6" class="empty-row">
+                                    No registered customer data for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- SALESMAN PERFORMANCE -->
+                    <h3>🏆 Salesman Performance</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Salesman</th>
+                                <th>Branches</th>
+                                <th>Transactions</th>
+                                <th>Total Sales</th>
+                                <th>Average Sale</th>
+                                <th>Last Sale</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('salesman_totals', [])"
+                                t-as="r">
+
+                                <td>
+                                    <strong t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('branches', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('transactions', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('avg_sale', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('last_sale', '—')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('salesman_totals')">
+
+                                <td colspan="6" class="empty-row">
+                                    No salesman performance data for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- SALESMAN BY BRANCH -->
+                    <h3>🏬 Salesman Performance by Branch</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Store Name</th>
+                                <th>Salesman</th>
+                                <th>Transactions</th>
+                                <th>Total Sales</th>
+                                <th>Average Sale</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('salesmen', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('config_name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('transactions', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('avg_sale', 0)"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('salesmen')">
+
+                                <td colspan="5" class="empty-row">
+                                    No salesman-by-branch data.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- BRANCH PERFORMANCE -->
+                    <h3>🏬 Branch Performance</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Branch</th>
+                                <th>Transactions</th>
+                                <th>Items Quantity</th>
+                                <th>Total Sales</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('branches', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('transactions', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('branches')">
+
+                                <td colspan="4" class="empty-row">
+                                    No branch performance data.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- DELIVERY PERFORMANCE -->
+                    <h3>🚚 Delivery Performance</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Delivery Man</th>
+                                <th>Deliveries</th>
+                                <th>Total Sales</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('delivery_men', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('deliveries', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('delivery_men')">
+
+                                <td colspan="3" class="empty-row">
+                                    No delivery performance data for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- HOURLY PERFORMANCE -->
+                    <h3>🕒 Hourly Performance</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Hour</th>
+                                <th>Transactions</th>
+                                <th>Quantity</th>
+                                <th>Total Sales</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('hourly', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('hour', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('transactions', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('sales_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('hourly')">
+
+                                <td colspan="4" class="empty-row">
+                                    No hourly performance data for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- TOP ITEMS -->
+                    <h3>⭐ Top Selling Items</h3>
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Product Code</th>
+                                <th>Product</th>
+                                <th>Quantity Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr t-foreach="report_data.get('top_items', [])"
+                                t-as="r">
+
+                                <td>
+                                    <span t-out="r.get('code', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('name', '—')"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('qty', 0)"/>
+                                </td>
+
+                                <td>
+                                    <span t-out="r.get('amount_label', '0.00')"/>
+                                </td>
+
+                            </tr>
+
+                            <tr t-if="not report_data.get('top_items')">
+
+                                <td colspan="4" class="empty-row">
+                                    No top selling items for this period.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- FOOTER -->
+                    <div class="footer-note">
+
+                        <strong>Q9SPORT</strong>
+
+                        <span>
+                            | POS Sales &amp; Performance Report
+                        </span>
+
+                        <span>
+                            | Generated from the selected report filters.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>
