@@ -1493,3 +1493,45 @@
         }
     }
 }
+.q9-discount-popup .q9-discount-option.active {
+    border-color: #c6a15b;
+    background: #eee7d6;
+    color: #806638;
+}
+
+/* =========================================
+   Q9 POS - OPEN ORDER BUTTONS
+   Only the currently selected order changes
+========================================= */
+
+.pos .floating-order-container > button {
+    min-width: 75px !important;
+    width: auto !important;
+    padding: 0 9px !important;
+    height: 36px !important;
+
+    background: #e3f1eb !important;
+    color: #246d65 !important;
+    border: 1px solid #a9d9ce !important;
+
+    border-radius: 7px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+
+    transition: background 0.18s ease, color 0.18s ease !important;
+}
+
+/* Selected order only */
+.pos .floating-order-container > button.active,
+.pos .floating-order-container > button.selected,
+.pos .floating-order-container > button.btn-primary {
+    background: #344f70 !important;
+    color: #ffffff !important;
+    border-color: #c6a15b !important;
+}
+
+/* Search box - narrower */
+.pos input,
+.pos .form-control {
+    max-width: 220px;
+}
