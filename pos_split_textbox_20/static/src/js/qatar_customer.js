@@ -19,23 +19,6 @@ const CUSTOMER_FIELDS = [
     "location_description_ar",
 ];
 
-function partnerCustomerField(partner, field) {
-    if (!partner) return "";
-    if (field === "phone") return partner.mobile || partner.phone || "";
-    return partner[field] || "";
-}
-
-function normalizeQatarPhone(value) {
-    const arabicDigits = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹";
-    const westernDigits = "01234567890123456789";
-    const converted = String(value || "").replace(/[٠-٩۰-۹]/g, (digit) => {
-        const index = arabicDigits.indexOf(digit);
-        return index >= 0 ? westernDigits[index] : digit;
-    });
-    const digits = converted.replace(/\D/g, "");
-    return digits.length > 8 ? digits.slice(-8) : digits;
-}
-
 const REQUIRED_FIELDS = [
     "name",
     "phone",
@@ -44,16 +27,92 @@ const REQUIRED_FIELDS = [
     "building_no",
 ];
 
+// Always return YYYY-MM-DD for HTML input[type=date].
+function normalizeDateForInput(value) {
+    if (!value) {
+        return "";
+    }
+
+    if (typeof value === "string") {
+        const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
+        return match ? match[1] : "";
+    }
+
+    if (value instanceof Date) {
+        if (Number.isNaN(value.getTime())) {
+            return "";
+        }
+        return value.toISOString().slice(0, 10);
+    }
+
+    if (typeof value.toISODate === "function") {
+        return value.toISODate() || "";
+    }
+
+    if (
+        typeof value === "object"
+        && value.year
+        && value.month
+        && value.day
+    ) {
+        return [
+            String(value.year).padStart(4, "0"),
+            String(value.month).padStart(2, "0"),
+            String(value.day).padStart(2, "0"),
+        ].join("-");
+    }
+
+    return "";
+}
+
+function partnerCustomerField(partner, field) {
+    if (!partner) {
+        return "";
+    }
+
+    if (field === "phone") {
+        return partner.mobile || partner.phone || "";
+    }
+
+    if (field === "birthdate_date") {
+        return normalizeDateForInput(partner.birthdate_date);
+    }
+
+    return partner[field] || "";
+}
+
+function normalizeQatarPhone(value) {
+    const arabicDigits = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹";
+    const westernDigits = "01234567890123456789";
+
+    const converted = String(value || "").replace(
+        /[٠-٩۰-۹]/g,
+        (digit) => {
+            const index = arabicDigits.indexOf(digit);
+            return index >= 0 ? westernDigits[index] : digit;
+        }
+    );
+
+    const digits = converted.replace(/\D/g, "");
+
+    return digits.length > 8 ? digits.slice(-8) : digits;
+}
+
 function formatArabicAddress(address) {
-    if (!address || typeof address !== "object") return "";
+    if (!address || typeof address !== "object") {
+        return "";
+    }
 
     const parts = [];
+
     if (address.area) {
         parts.push(`المنطقة: ${address.area}`);
     }
+
     if (address.road) {
         parts.push(`الشارع: ${address.road}`);
     }
+
     if (address.city) {
         parts.push(`المدينة: ${address.city}`);
     }
@@ -61,12 +120,15 @@ function formatArabicAddress(address) {
     if (!parts.length && address.display_name) {
         return String(address.display_name).slice(0, 500);
     }
+
     return parts.join("، ").slice(0, 500);
 }
 
 function applyServerCustomerToPos(partnerModel, data) {
     if (!partnerModel || !data?.id) {
-        throw new Error(_t("The customer was found but could not be loaded into the POS."));
+        throw new Error(
+            _t("The customer was found but could not be loaded into the POS.")
+        );
     }
 
     const values = {
@@ -78,27 +140,36 @@ function applyServerCustomerToPos(partnerModel, data) {
         building_no: data.building_no || "",
         gps_latitude: data.gps_latitude || "",
         gps_longitude: data.gps_longitude || "",
-        birthdate_date: data.birthdate_date || "",
+        birthdate_date: normalizeDateForInput(data.birthdate_date),
         location_description_ar: data.location_description_ar || "",
     };
 
     let partner = partnerModel.get(data.id);
+
     if (!partner && typeof partnerModel.create === "function") {
-        partner = partnerModel.create({ id: data.id, ...values });
+        partner = partnerModel.create({
+            id: data.id,
+            ...values,
+        });
     }
+
     if (!partner) {
-        throw new Error(_t("The customer was found but could not be loaded into the POS. Reload POS and try again."));
+        throw new Error(
+            _t("The customer was found but could not be loaded into the POS. Reload POS and try again.")
+        );
     }
 
     for (const [field, value] of Object.entries(values)) {
         partner[field] = value;
     }
+
     return partner;
 }
 
 patch(PaymentScreen.prototype, {
     setup(...args) {
         super.setup(...args);
+
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.dialog = useService("dialog");
@@ -126,11 +197,45 @@ patch(PaymentScreen.prototype, {
         this.qatarPhoneLookupTimer = null;
     },
 
+    // Only a selected Online payment method unlocks delivery fields.
+    isQ9OnlinePaymentMethod(paymentMethod) {
+        if (!paymentMethod) {
+            return false;
+        }
+
+        const name = String(paymentMethod.name || "")
+            .trim()
+            .toLowerCase();
+
+        return (
+            paymentMethod.type === "online"
+            || name.includes("online")
+            || Boolean(paymentMethod.payment_provider)
+            || Boolean(paymentMethod.payment_interface)
+            || Boolean(paymentMethod.useBankQrCode)
+        );
+    },
+
+    isQatarOnlinePaymentSelected() {
+        return (this.paymentLines || []).some((line) => {
+            return (
+                line.payment_method_id
+                && Number(line.getAmount()) !== 0
+                && this.isQ9OnlinePaymentMethod(line.payment_method_id)
+            );
+        });
+    },
+
     getNumpadButtons() {
         const buttons = super.getNumpadButtons();
+
         return buttons.map((button) =>
             ["-", "+/-", "±"].includes(button.value)
-                ? { ...button, text: "±", class: `${button.class || ""} o_qatar_sign_button` }
+                ? {
+                    ...button,
+                    text: "±",
+                    class: `${button.class || ""} o_qatar_sign_button`,
+                }
                 : button
         );
     },
@@ -141,10 +246,15 @@ patch(PaymentScreen.prototype, {
         const values = {};
 
         for (const field of CUSTOMER_FIELDS) {
-            values[field] = this.qatarCustomer.partnerId === partnerId
-                ? String(this.qatarCustomer[field] || "").trim()
-                : String(partnerCustomerField(partner, field) || "").trim();
+            const value = this.qatarCustomer.partnerId === partnerId
+                ? this.qatarCustomer[field]
+                : partnerCustomerField(partner, field);
+
+            values[field] = field === "birthdate_date"
+                ? normalizeDateForInput(value)
+                : String(value || "").trim();
         }
+
         return values;
     },
 
@@ -157,8 +267,8 @@ patch(PaymentScreen.prototype, {
 
         if (values.gps_latitude && values.gps_longitude) {
             if (
-                this.qatarCustomer.partnerId ===
-                    (this.currentOrder?.getPartner?.()?.id || false)
+                this.qatarCustomer.partnerId
+                    === (this.currentOrder?.getPartner?.()?.id || false)
                 && this.qatarCustomer.googleMapsUrl
             ) {
                 return this.qatarCustomer.googleMapsUrl;
@@ -168,6 +278,7 @@ patch(PaymentScreen.prototype, {
                 values.gps_latitude + "," + values.gps_longitude
             )}`;
         }
+
         return "#";
     },
 
@@ -175,11 +286,15 @@ patch(PaymentScreen.prototype, {
         values = this.getQatarCustomerValues(),
         partnerId = this.currentOrder?.getPartner?.()?.id || false
     ) {
-        return JSON.stringify({ partner_id: partnerId, values });
+        return JSON.stringify({
+            partner_id: partnerId,
+            values,
+        });
     },
 
     hasQatarCustomerData() {
         const values = this.getQatarCustomerValues();
+
         return CUSTOMER_FIELDS.some((field) =>
             String(values[field] || "").trim()
         );
@@ -187,13 +302,17 @@ patch(PaymentScreen.prototype, {
 
     isQatarCustomerDirty() {
         const values = this.getQatarCustomerValues();
+
         const hasData = CUSTOMER_FIELDS.some((field) =>
             String(values[field] || "").trim()
         );
 
-        if (!hasData) return false;
+        if (!hasData) {
+            return false;
+        }
 
         const partner = this.currentOrder?.getPartner?.();
+
         if (
             partner
             && this.qatarCustomer.partnerId !== partner.id
@@ -202,7 +321,10 @@ patch(PaymentScreen.prototype, {
             return false;
         }
 
-        if (!this.qatarCustomer.originalSignature) return true;
+        if (!this.qatarCustomer.originalSignature) {
+            return true;
+        }
+
         return this.getQatarCustomerSignature()
             !== this.qatarCustomer.originalSignature;
     },
@@ -210,9 +332,12 @@ patch(PaymentScreen.prototype, {
     confirmQatarCustomerSave(onConfirm, onCancel = () => {}) {
         this.dialog.add(ConfirmationDialog, {
             title: _t("Save customer changes?"),
-            body: _t("Customer details have changed. Do you want to save these changes to the customer record?"),
+            body: _t(
+                "Customer details have changed. Do you want to save these changes to the customer record?"
+            ),
             confirmLabel: _t("Save changes"),
             cancelLabel: _t("Don't save"),
+
             confirm: async () => {
                 try {
                     await onConfirm();
@@ -225,6 +350,7 @@ patch(PaymentScreen.prototype, {
                     );
                 }
             },
+
             cancel: async () => {
                 await onCancel();
             },
@@ -232,6 +358,10 @@ patch(PaymentScreen.prototype, {
     },
 
     async resolveQatarAddress() {
+        if (!this.isQatarOnlinePaymentSelected()) {
+            return false;
+        }
+
         const values = this.getQatarCustomerValues();
 
         if (!values.zone_no || !values.street_no || !values.building_no) {
@@ -245,7 +375,6 @@ patch(PaymentScreen.prototype, {
         this.qatarCustomer.resolvingAddress = true;
 
         try {
-            // Step 1: Get the verified building coordinates from QNAS.
             const result = await this.orm.call(
                 "res.partner",
                 "pos_qatar_geocode_address",
@@ -271,23 +400,20 @@ patch(PaymentScreen.prototype, {
                     _t("العنوان غير معرف: راجع أرقام المنطقة والشارع والمبنى."),
                     { type: "info" }
                 );
+
                 return false;
             }
 
-            // Save the QNAS coordinates immediately. Arabic reverse geocoding
-            // is an additional step and must not invalidate a valid QNAS pin.
             this.qatarCustomer.gps_latitude = String(result.latitude);
             this.qatarCustomer.gps_longitude = String(result.longitude);
+
             this.qatarCustomer.googleMapsUrl =
                 result.google_maps_url
                 || `https://www.google.com/maps?q=${result.latitude},${result.longitude}`;
 
-            // Step 2: Use structured Arabic address returned by the server.
             let address = result.address || {};
             let arabicAddress = formatArabicAddress(address);
 
-            // Compatibility fallback: call the reverse-geocode method
-            // separately if the QNAS response did not include address data.
             if (!arabicAddress) {
                 try {
                     const reverseResult = await this.orm.call(
@@ -297,11 +423,11 @@ patch(PaymentScreen.prototype, {
                     );
 
                     address = reverseResult || {};
+
                     arabicAddress =
                         reverseResult?.formatted_address
                         || formatArabicAddress(reverseResult);
                 } catch (reverseError) {
-                    // QNAS coordinates remain valid even if this service fails.
                     console.warn(
                         "Qatar Arabic reverse geocoding failed:",
                         reverseError
@@ -310,8 +436,6 @@ patch(PaymentScreen.prototype, {
             }
 
             if (arabicAddress) {
-                // Put the readable Arabic address in the existing street field.
-                // This avoids requiring additional database fields or XML fields.
                 this.qatarCustomer.street = arabicAddress;
                 this.qatarCustomer.location_description_ar = arabicAddress;
             } else {
@@ -322,19 +446,15 @@ patch(PaymentScreen.prototype, {
 
             this.qatarCustomer.savedSignature = "";
 
-            if (arabicAddress) {
-                this.notification.add(
-                    _t("تم تحديد الموقع وجلب المنطقة والشارع والمدينة بالعربي."),
-                    { type: "success" }
-                );
-            } else {
-                this.notification.add(
-                    _t("تم تحديد إحداثيات المبنى من QNAS، لكن تعذر جلب تفاصيل العنوان بالعربي."),
-                    { type: "warning" }
-                );
-            }
+            this.notification.add(
+                arabicAddress
+                    ? _t("تم تحديد الموقع وجلب المنطقة والشارع والمدينة بالعربي.")
+                    : _t("تم تحديد إحداثيات المبنى من QNAS، لكن تعذر جلب تفاصيل العنوان بالعربي."),
+                { type: arabicAddress ? "success" : "warning" }
+            );
 
             return true;
+
         } catch (error) {
             this.notification.add(
                 error?.data?.message
@@ -342,7 +462,9 @@ patch(PaymentScreen.prototype, {
                     || _t("Could not resolve this Qatar address."),
                 { type: "danger" }
             );
+
             return false;
+
         } finally {
             this.qatarCustomer.resolvingAddress = false;
         }
@@ -352,21 +474,30 @@ patch(PaymentScreen.prototype, {
         const partner = this.currentOrder?.getPartner?.();
         const partnerId = partner?.id || false;
 
+        // Delivery fields are locked unless Online is selected.
+        if (
+            !["name", "phone", "birthdate_date"].includes(field)
+            && !this.isQatarOnlinePaymentSelected()
+        ) {
+            return;
+        }
+
         if (this.qatarCustomer.partnerId !== partnerId) {
             for (const key of CUSTOMER_FIELDS) {
-                this.qatarCustomer[key] = String(
-                    partnerCustomerField(partner, key) || ""
-                );
+                this.qatarCustomer[key] = partnerCustomerField(partner, key);
             }
 
             this.qatarCustomer.partnerId = partnerId;
             this.qatarCustomer.savedSignature = "";
+
             this.qatarCustomer.originalSignature = partner
                 ? this.getQatarCustomerSignature(
                     Object.fromEntries(
                         CUSTOMER_FIELDS.map((key) => [
                             key,
-                            String(partnerCustomerField(partner, key) || "").trim(),
+                            String(
+                                partnerCustomerField(partner, key) || ""
+                            ).trim(),
                         ])
                     ),
                     partnerId
@@ -380,10 +511,12 @@ patch(PaymentScreen.prototype, {
             const oldPhone = normalizeQatarPhone(
                 partner.mobile || partner.phone || ""
             );
+
             const newPhone = normalizeQatarPhone(newValue);
 
             if (newPhone && newPhone !== oldPhone) {
                 this.currentOrder.setPartner(false);
+
                 this.qatarCustomer.partnerId = false;
                 this.qatarCustomer.originalSignature = "";
                 this.qatarCustomer.googleMapsUrl = "";
@@ -396,7 +529,10 @@ patch(PaymentScreen.prototype, {
             }
         }
 
-        this.qatarCustomer[field] = newValue;
+        this.qatarCustomer[field] = field === "birthdate_date"
+            ? normalizeDateForInput(newValue)
+            : newValue;
+
         this.qatarCustomer.savedSignature = "";
 
         if (["zone_no", "street_no", "building_no"].includes(field)) {
@@ -412,6 +548,7 @@ patch(PaymentScreen.prototype, {
             }
 
             const digits = normalizeQatarPhone(newValue);
+
             if (digits.length >= 8) {
                 this.qatarPhoneLookupTimer = setTimeout(() => {
                     this.lookupQatarCustomerByPhone();
@@ -435,20 +572,27 @@ patch(PaymentScreen.prototype, {
         ).trim();
 
         const digits = normalizeQatarPhone(phone);
-        if (digits.length < 8 || this.qatarCustomer.lookingUp) return;
+
+        if (digits.length < 8 || this.qatarCustomer.lookingUp) {
+            return;
+        }
 
         const currentPartner = this.currentOrder?.getPartner?.();
+
         const currentDigits = normalizeQatarPhone(
             currentPartner?.mobile || currentPartner?.phone || ""
         );
 
         if (currentPartner && currentDigits === digits) {
             this.qatarCustomer.partnerId = currentPartner.id;
+
             for (const field of CUSTOMER_FIELDS) {
-                this.qatarCustomer[field] = String(
-                    partnerCustomerField(currentPartner, field) || ""
+                this.qatarCustomer[field] = partnerCustomerField(
+                    currentPartner,
+                    field
                 );
             }
+
             return;
         }
 
@@ -474,21 +618,31 @@ patch(PaymentScreen.prototype, {
             }
 
             const partnerModel = this.pos?.models?.["res.partner"];
-            const partner = applyServerCustomerToPos(partnerModel, result);
+
+            const partner = applyServerCustomerToPos(
+                partnerModel,
+                result
+            );
+
             this.currentOrder.setPartner(partner);
             this.qatarCustomer.partnerId = result.id;
 
             for (const field of CUSTOMER_FIELDS) {
-                this.qatarCustomer[field] = result[field] || "";
+                this.qatarCustomer[field] = field === "birthdate_date"
+                    ? normalizeDateForInput(result[field])
+                    : result[field] || "";
             }
 
             this.qatarCustomer.savedSignature = "";
+
             this.qatarCustomer.originalSignature =
                 this.getQatarCustomerSignature(
                     Object.fromEntries(
                         CUSTOMER_FIELDS.map((field) => [
                             field,
-                            String(result[field] || "").trim(),
+                            field === "birthdate_date"
+                                ? normalizeDateForInput(result[field])
+                                : String(result[field] || "").trim(),
                         ])
                     ),
                     result.id
@@ -503,6 +657,7 @@ patch(PaymentScreen.prototype, {
                 _t("Customer data loaded automatically."),
                 { type: "success" }
             );
+
         } catch (error) {
             this.notification.add(
                 error?.data?.message
@@ -510,6 +665,7 @@ patch(PaymentScreen.prototype, {
                     || _t("Could not search by phone number."),
                 { type: "danger" }
             );
+
         } finally {
             this.qatarCustomer.lookingUp = false;
 
@@ -526,18 +682,30 @@ patch(PaymentScreen.prototype, {
     },
 
     async saveQatarCustomer(showMessage = true) {
+        const onlineSelected = this.isQatarOnlinePaymentSelected();
+
         const values = this.getQatarCustomerValues();
-        const missing = REQUIRED_FIELDS.filter((field) => !values[field]);
+
+        const fieldsToValidate = onlineSelected
+            ? REQUIRED_FIELDS
+            : ["name", "phone"];
+
+        const missing = fieldsToValidate.filter(
+            (field) => !values[field]
+        );
 
         if (missing.length) {
             this.notification.add(
-                _t("Required: customer name, phone, Zone No, Street No and Building No. GPS is optional."),
+                onlineSelected
+                    ? _t("Required: customer name, phone, Zone No, Street No and Building No.")
+                    : _t("Customer name and phone are required."),
                 { type: "warning" }
             );
             return false;
         }
 
         const currentPartner = this.currentOrder.getPartner();
+
         const signature = JSON.stringify({
             partner_id: currentPartner?.id || false,
             values,
@@ -565,18 +733,26 @@ patch(PaymentScreen.prototype, {
             );
 
             const partnerModel = this.pos?.models?.["res.partner"];
-            const partner = applyServerCustomerToPos(partnerModel, result);
+
+            const partner = applyServerCustomerToPos(
+                partnerModel,
+                result
+            );
+
             this.currentOrder.setPartner(partner);
             this.qatarCustomer.partnerId = result.id;
 
             for (const field of CUSTOMER_FIELDS) {
-                this.qatarCustomer[field] = result[field] || "";
+                this.qatarCustomer[field] = field === "birthdate_date"
+                    ? normalizeDateForInput(result[field])
+                    : result[field] || "";
             }
 
             this.qatarCustomer.savedSignature = JSON.stringify({
                 partner_id: result.id,
                 values: this.getQatarCustomerValues(),
             });
+
             this.qatarCustomer.originalSignature =
                 this.qatarCustomer.savedSignature;
 
@@ -595,6 +771,7 @@ patch(PaymentScreen.prototype, {
             }
 
             return true;
+
         } catch (error) {
             this.notification.add(
                 error?.data?.message
@@ -602,7 +779,9 @@ patch(PaymentScreen.prototype, {
                     || _t("Could not save customer."),
                 { type: "danger" }
             );
+
             return false;
+
         } finally {
             this.qatarCustomer.saving = false;
         }
@@ -628,7 +807,10 @@ patch(PaymentScreen.prototype, {
 
         const saveAndValidate = async () => {
             const saved = await this.saveQatarCustomer(true);
-            if (saved) return await validateOrder();
+
+            if (saved) {
+                return await validateOrder();
+            }
         };
 
         if (this.isQatarCustomerDirty()) {
@@ -647,7 +829,10 @@ patch(PaymentScreen.prototype, {
         }
 
         const saved = await this.saveQatarCustomer(true);
-        if (saved) return await validateOrder();
+
+        if (saved) {
+            return await validateOrder();
+        }
     },
 
     async onClickSaveQatarCustomer() {
