@@ -21,10 +21,11 @@ function hasDeliveryProduct(order) {
         const product = line.product_id;
 
         return (
-            product &&
-            (
-                Number(product.id) === DELIVERY_PRODUCT_ID ||
-                String(product.barcode || "").trim() === DELIVERY_PRODUCT_BARCODE
+            product
+            && (
+                Number(product.id) === DELIVERY_PRODUCT_ID
+                || String(product.barcode || "").trim()
+                    === DELIVERY_PRODUCT_BARCODE
             )
         );
     });
@@ -35,21 +36,24 @@ function requiresDelivery(paymentMethod) {
         return false;
     }
 
-    const name = String(paymentMethod.name || "").trim().toLowerCase();
+    const name = String(paymentMethod.name || "")
+        .trim()
+        .toLowerCase();
 
     const isCustomerPayment =
-        paymentMethod.type === "pay_later" ||
-        name.includes("customer payment") ||
-        name.includes("customer account") ||
-        name.includes("customer_account") ||
-        name.includes("حساب العميل") ||
-        name.includes("دفع العميل");
+        paymentMethod.type === "pay_later"
+        || name.includes("customer payment")
+        || name.includes("customer account")
+        || name.includes("customer_account")
+        || name.includes("حساب العميل")
+        || name.includes("دفع العميل");
 
     const isOnlinePayment =
-        name.includes("online") ||
-        Boolean(paymentMethod.payment_provider) ||
-        Boolean(paymentMethod.payment_interface) ||
-        Boolean(paymentMethod.useBankQrCode);
+        paymentMethod.type === "online"
+        || name.includes("online")
+        || Boolean(paymentMethod.payment_provider)
+        || Boolean(paymentMethod.payment_interface)
+        || Boolean(paymentMethod.useBankQrCode);
 
     return isCustomerPayment || isOnlinePayment;
 }
@@ -76,24 +80,18 @@ patch(PosStore.prototype, {
 });
 
 patch(PaymentScreen.prototype, {
-    /**
-     * Payment methods having a non-zero payment line.
-     */
     getQ9SelectedPaymentMethodIds() {
         return new Set(
             this.paymentLines
                 .filter(
                     (line) =>
-                        line.payment_method_id &&
-                        Number(line.getAmount()) !== 0
+                        line.payment_method_id
+                        && Number(line.getAmount()) !== 0
                 )
                 .map((line) => line.payment_method_id.id)
         );
     },
 
-    /**
-     * XML uses this method to apply the selected CSS class.
-     */
     isQ9PaymentMethodSelected(paymentMethod) {
         if (!paymentMethod) {
             return false;
@@ -104,9 +102,6 @@ patch(PaymentScreen.prototype, {
         );
     },
 
-    /**
-     * Combine amounts belonging to the same payment method.
-     */
     getSplitAmount(paymentMethod) {
         const amount = this.paymentLines
             .filter(
@@ -122,16 +117,10 @@ patch(PaymentScreen.prototype, {
         return amount ? String(amount) : "";
     },
 
-    /**
-     * Only completed native payment lines count as Paid.
-     */
     getSplitPaidTotal() {
         return this.currentOrder.amountPaid || 0;
     },
 
-    /**
-     * Update a native POS payment line from the textbox.
-     */
     async setSplitAmount(paymentMethod, event) {
         const input = event.currentTarget;
         const rawValue = String(input.value ?? "").trim();
@@ -193,12 +182,10 @@ patch(PaymentScreen.prototype, {
             );
         }
 
-        // Remove duplicate legacy payment lines.
         for (const duplicate of lines.slice(1)) {
             this.deletePaymentLine(duplicate.uuid);
         }
 
-        // Never create a zero payment line.
         if (amount <= 0 || maximum <= 0) {
             if (line) {
                 this.deletePaymentLine(line.uuid);
