@@ -397,169 +397,206 @@ class ResPartner(models.Model):
         return self._pos_qatar_customer_payload(partner) if partner else False
 
     @api.model
-    def pos_create_or_update_qatar_customer(self, values):
-        if not self.env.user.has_group("point_of_sale.group_pos_user"):
-            raise AccessError(_(
+    def pos_create_or_update_qatar_customer(self , values) :
+        if not self.env.user.has_group ( "point_of_sale.group_pos_user" ) :
+            raise AccessError ( _ (
                 "You are not allowed to create POS customers."
-            ))
+            ) )
 
         values = values or {}
-        name = (values.get("name") or "").strip()
-        phone = (values.get("phone") or "").strip()
+
+        name = (values.get ( "name" ) or "").strip ()
+        phone = (values.get ( "phone" ) or "").strip ()
+
         address_text = (
-            values.get("street") or values.get("address") or ""
-        ).strip()
-        zone_no = (values.get("zone_no") or "").strip()
-        street_no = (values.get("street_no") or "").strip()
-        building_no = (values.get("building_no") or "").strip()
-        latitude = (values.get("gps_latitude") or "").strip()
-        longitude = (values.get("gps_longitude") or "").strip()
-        birthdate_date = (values.get("birthdate_date") or "").strip()
+                values.get ( "street" ) or values.get ( "address" ) or ""
+        ).strip ()
+
+        zone_no = (values.get ( "zone_no" ) or "").strip ()
+        street_no = (values.get ( "street_no" ) or "").strip ()
+        building_no = (values.get ( "building_no" ) or "").strip ()
+
+        latitude = (values.get ( "gps_latitude" ) or "").strip ()
+        longitude = (values.get ( "gps_longitude" ) or "").strip ()
+
+        birthdate_date = (values.get ( "birthdate_date" ) or "").strip ()
+
         location_description_ar = (
-            values.get("location_description_ar") or ""
-        ).strip()
+                values.get ( "location_description_ar" ) or ""
+        ).strip ()
 
-        required = {
-            "name": name, "phone": phone, "zone_no": zone_no,
-            "street_no": street_no, "building_no": building_no,
-        }
-        if any(not value for value in required.values()):
-            raise ValidationError(_(
-                "Please complete customer name, phone, Zone No, "
-                "Street No and Building No."
-            ))
+        # Only name and phone are mandatory at server level.
+        if not name or not phone :
+            raise ValidationError ( _ (
+                "Customer name and phone are required."
+            ) )
 
-        if len(self._pos_qatar_normalize_phone(phone)) < 8:
-            raise ValidationError(_(
+        if len ( self._pos_qatar_normalize_phone ( phone ) ) < 8 :
+            raise ValidationError ( _ (
                 "Enter a valid Qatar phone number with at least 8 digits."
-            ))
-        if any(len(value) > 30 for value in (
-            zone_no, street_no, building_no
-        )):
-            raise ValidationError(_(
+            ) )
+
+        if any ( len ( value ) > 30 for value in (
+                zone_no , street_no , building_no
+        ) ) :
+            raise ValidationError ( _ (
                 "Zone, Street and Building numbers must not exceed 30 characters."
-            ))
+            ) )
 
         lat = lon = False
-        if latitude or longitude:
-            if not latitude or not longitude:
-                raise ValidationError(_(
+
+        if latitude or longitude :
+            if not latitude or not longitude :
+                raise ValidationError ( _ (
                     "Enter both GPS latitude and longitude, or leave both empty."
-                ))
-            try:
-                lat, lon = float(latitude), float(longitude)
-            except (TypeError, ValueError):
-                raise ValidationError(_(
+                ) )
+
+            try :
+                lat , lon = float ( latitude ) , float ( longitude )
+            except (TypeError , ValueError) :
+                raise ValidationError ( _ (
                     "GPS coordinates must be valid numbers."
-                ))
-            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-                raise ValidationError(_(
+                ) )
+
+            if not (-90 <= lat <= 90 and -180 <= lon <= 180) :
+                raise ValidationError ( _ (
                     "GPS coordinates are outside the valid range."
-                ))
+                ) )
 
-        if birthdate_date:
-            try:
-                birthdate_date = fields.Date.to_string(
-                    fields.Date.from_string(birthdate_date)
+        if birthdate_date :
+            try :
+                birthdate_date = fields.Date.to_string (
+                    fields.Date.from_string ( birthdate_date )
                 )
-            except (TypeError, ValueError):
-                raise ValidationError(_(
+            except (TypeError , ValueError) :
+                raise ValidationError ( _ (
                     "Customer date of birth must be a valid date."
-                ))
+                ) )
 
-        def is_zero_number(value):
-            digits = re.sub(r"\D", "", str(value or ""))
-            return bool(digits) and int(digits) == 0
+        def is_zero_number(value) :
+            digits = re.sub ( r"\D" , "" , str ( value or "" ) )
+            return bool ( digits ) and int ( digits ) == 0
 
-        if any(is_zero_number(value) for value in (
-            zone_no, street_no, building_no
-        )):
-            location_description_ar = _("غير معرف")
+        if any ( is_zero_number ( value ) for value in (
+                zone_no , street_no , building_no
+        ) ) :
+            location_description_ar = _ ( "غير معرف" )
             latitude = longitude = ""
             lat = lon = False
-        elif lat is not False and lon is not False:
-            # Fill the Arabic location automatically if not already supplied.
-            if not location_description_ar:
-                geo = self._pos_qatar_reverse_geocode(lat, lon) or {}
+
+        elif lat is not False and lon is not False :
+            if not location_description_ar :
+                geo = self._pos_qatar_reverse_geocode ( lat , lon ) or {}
+
                 location_description_ar = (
-                    self._pos_qatar_address_text(geo) or ""
+                        self._pos_qatar_address_text ( geo ) or ""
                 )
-            # If no manually entered street, use the Arabic reverse-geocoded
-            # address as the contact street.
-            if not address_text:
+
+            if not address_text :
                 address_text = location_description_ar
 
         company = self.env.company
-        Partner = self.sudo().with_company(company).with_context(
+
+        Partner = self.sudo ().with_company ( company ).with_context (
             active_test=False
         )
+
         partner = (
-            Partner.browse(int(values.get("partner_id"))).exists()
-            if values.get("partner_id") else Partner.browse()
+            Partner.browse ( int ( values.get ( "partner_id" ) ) ).exists ()
+            if values.get ( "partner_id" )
+            else Partner.browse ()
         )
 
-        if partner and partner.company_id and partner.company_id != company:
-            raise AccessError(_(
+        if partner and partner.company_id and partner.company_id != company :
+            raise AccessError ( _ (
                 "This customer belongs to another company."
-            ))
-        if not partner:
-            partner = self._pos_qatar_partner_by_phone(
-                phone
-            ).with_company(company)
+            ) )
 
-        country = self.env["res.country"].sudo().search(
-            [("code", "=", "QA")], limit=1
+        if not partner :
+            partner = self._pos_qatar_partner_by_phone (
+                phone
+            ).with_company ( company )
+
+        country = self.env["res.country"].sudo ().search (
+            [("code" , "=" , "QA")] ,
+            limit=1
         )
-        if not country:
-            raise UserError(_(
+
+        if not country :
+            raise UserError ( _ (
                 "Qatar country is not configured in the database."
-            ))
+            ) )
+
+        # Build address only when address information exists.
+        fallback_street = ""
+
+        if zone_no or street_no or building_no :
+            fallback_street = (
+                    "Zone %s, Street %s, Building %s"
+                    % (zone_no , street_no , building_no)
+            )
+
+        fallback_street2 = ""
+
+        if zone_no or street_no or building_no :
+            fallback_street2 = (
+                    "المنطقة %s، الشارع %s، المبنى %s"
+                    % (zone_no , street_no , building_no)
+            )
 
         partner_values = {
-            "name": name,
-            "phone": phone,
-            "customer_rank": 1,
-            "type": "contact",
-            "country_id": country.id,
-            "zone_no": zone_no,
-            "street_no": street_no,
-            "building_no": building_no,
-            "gps_latitude": latitude,
-            "gps_longitude": longitude,
-            "birthdate_date": birthdate_date or False,
-            "location_description_ar": location_description_ar or False,
-            "street": address_text or (
-                "Zone %s, Street %s, Building %s"
-                % (zone_no, street_no, building_no)
-            ),
-            "street2": (
-                "المنطقة %s، الشارع %s، المبنى %s"
-                % (zone_no, street_no, building_no)
-            ),
-            "company_id": False,
-            "active": True,
-        }
-        if "mobile" in Partner._fields:
-            partner_values["mobile"] = phone
-        if lat is not False and lon is not False:
-            partner_values.update({
-                "partner_latitude": lat,
-                "partner_longitude": lon,
-            })
+            "name" : name ,
+            "phone" : phone ,
+            "customer_rank" : 1 ,
+            "type" : "contact" ,
+            "country_id" : country.id ,
 
-        if partner:
-            partner.write(partner_values)
+            "zone_no" : zone_no or False ,
+            "street_no" : street_no or False ,
+            "building_no" : building_no or False ,
+
+            "gps_latitude" : latitude or False ,
+            "gps_longitude" : longitude or False ,
+
+            "birthdate_date" : birthdate_date or False ,
+
+            "location_description_ar" : (
+                    location_description_ar or False
+            ) ,
+
+            "street" : address_text or fallback_street or False ,
+            "street2" : fallback_street2 or False ,
+
+            "company_id" : False ,
+            "active" : True ,
+        }
+
+        if "mobile" in Partner._fields :
+            partner_values["mobile"] = phone
+
+        if lat is not False and lon is not False :
+            partner_values.update ( {
+                "partner_latitude" : lat ,
+                "partner_longitude" : lon ,
+            } )
+
+        if partner :
+            partner.write ( partner_values )
             created = False
-        else:
-            partner = Partner.create(partner_values)
+        else :
+            partner = Partner.create ( partner_values )
             created = True
 
         return {
-            **self._pos_qatar_customer_payload(partner),
-            "country_id": partner.country_id.id or False,
-            "created": created,
-            "message": (
-                _("Customer created successfully") if created
-                else _("Customer details updated successfully")
-            ),
+            **self._pos_qatar_customer_payload ( partner ) ,
+
+            "country_id" : partner.country_id.id or False ,
+
+            "created" : created ,
+
+            "message" : (
+                _ ( "Customer created successfully" )
+                if created
+                else _ ( "Customer details updated successfully" )
+            ) ,
         }
