@@ -120,11 +120,11 @@ class HrEmployee(models.Model):
     # DELIVERY STATISTICS
     # =====================================================
 
-    @api.depends(
-        "delivery_order_ids",
-        "delivery_order_ids.delivery_status",
-        "delivery_order_ids.is_delivery_order",
-    )
+    # @api.depends(
+    #     "delivery_order_ids",
+    #     "delivery_order_ids.delivery_status",
+    #     "delivery_order_ids.is_delivery_order",
+    # )
     def _compute_delivery_statistics(self):
         for employee in self:
             orders = employee.delivery_order_ids.filtered(
