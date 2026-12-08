@@ -15,6 +15,7 @@
                         <span class="o_qatar_inline_icon">
                             <i class="fa fa-user" aria-hidden="true"/>
                         </span>
+
                         <div>
                             <strong>
                                 Customer &amp; Delivery Information
@@ -22,21 +23,27 @@
                                     Customer &amp; Delivery
                                 </span>
                             </strong>
+
                             <small>
                                 Enter the phone number first to automatically load customer details.
                             </small>
                         </div>
                     </div>
-                    <span class="o_qatar_required_hint">* Required</span>
+
+                    <span class="o_qatar_required_hint">
+                        * Required
+                    </span>
                 </div>
 
                 <div class="o_qatar_inline_grid">
 
+                    <!-- PHONE: Always editable -->
                     <label class="o_qatar_field">
                         <span>
                             <i class="fa fa-phone"/>
                             Phone <b>*</b>
                         </span>
+
                         <input type="tel"
                                autocomplete="tel"
                                placeholder="+974 XXXXXXXX"
@@ -46,11 +53,13 @@
                                t-on-keydown="(ev) => this.onQatarPhoneKeydown(ev)"/>
                     </label>
 
+                    <!-- NAME: Always editable -->
                     <label class="o_qatar_field">
                         <span>
                             <i class="fa fa-user"/>
                             Customer Name <b>*</b>
                         </span>
+
                         <input type="text"
                                autocomplete="name"
                                placeholder="Customer Name"
@@ -58,64 +67,88 @@
                                t-on-input="(ev) => this.onQatarCustomerInput('name', ev)"/>
                     </label>
 
-           
-
+                    <!-- BIRTHDATE: Always editable -->
                     <label class="o_qatar_field">
                         <span>
                             <i class="fa fa-calendar"/>
                             Date of Birth
                         </span>
+
                         <input type="date"
                                autocomplete="bday"
                                t-att-value="this.getQatarCustomerValue('birthdate_date')"
                                t-on-input="(ev) => this.onQatarCustomerInput('birthdate_date', ev)"/>
                     </label>
 
+                    <!-- ZONE -->
                     <label class="o_qatar_field">
                         <span>
                             <i class="fa fa-map"/>
-                            Zone No <b>*</b>
+                            Zone No
+
+                            <b t-if="this.isQatarOnlinePaymentSelected()">*</b>
+                            <b t-else=""
+                               class="o_qatar_locked_x">✕</b>
                         </span>
+
                         <input type="text"
                                inputmode="numeric"
                                placeholder="Zone No"
+                               t-att-readonly="!this.isQatarOnlinePaymentSelected()"
                                t-att-value="this.getQatarCustomerValue('zone_no')"
                                t-on-input="(ev) => this.onQatarCustomerInput('zone_no', ev)"/>
                     </label>
 
+                    <!-- STREET NO -->
                     <label class="o_qatar_field">
                         <span>
                             <i class="fa fa-road"/>
-                            Street No <b>*</b>
+                            Street No
+
+                            <b t-if="this.isQatarOnlinePaymentSelected()">*</b>
+                            <b t-else=""
+                               class="o_qatar_locked_x">✕</b>
                         </span>
+
                         <input type="text"
                                inputmode="numeric"
                                placeholder="Street No"
+                               t-att-readonly="!this.isQatarOnlinePaymentSelected()"
                                t-att-value="this.getQatarCustomerValue('street_no')"
                                t-on-input="(ev) => this.onQatarCustomerInput('street_no', ev)"/>
                     </label>
-                            <label class="o_qatar_field">
+
+                    <!-- BUILDING NO -->
+                    <label class="o_qatar_field">
                         <span>
                             <i class="fa fa-building"/>
-                            Building No <b>*</b>
+                            Building No
+
+                            <b t-if="this.isQatarOnlinePaymentSelected()">*</b>
+                            <b t-else=""
+                               class="o_qatar_locked_x">✕</b>
                         </span>
+
                         <input type="text"
                                inputmode="numeric"
                                placeholder="Building No"
+                               t-att-readonly="!this.isQatarOnlinePaymentSelected()"
                                t-att-value="this.getQatarCustomerValue('building_no')"
                                t-on-input="(ev) => this.onQatarCustomerInput('building_no', ev)"/>
                     </label>
 
-   
-
                 </div>
 
+                <!-- GPS -->
                 <div class="o_qatar_inline_gps">
 
                     <div class="o_qatar_inline_gps_text">
                         <strong>
                             <i class="fa fa-map-marker"/>
                             GPS Location
+
+                            <b t-if="!this.isQatarOnlinePaymentSelected()"
+                               class="o_qatar_locked_x">✕</b>
                         </strong>
 
                         <small class="o_qatar_arabic_location"
@@ -138,7 +171,7 @@
                         <button type="button"
                                 class="o_qatar_inline_gps_button o_qatar_resolve_address_button"
                                 t-on-click="() => this.resolveQatarAddress()"
-                                t-att-disabled="this.qatarCustomer.resolvingAddress">
+                                t-att-disabled="this.qatarCustomer.resolvingAddress || !this.isQatarOnlinePaymentSelected()">
 
                             <i class="fa fa-location-arrow"/>
 
@@ -152,9 +185,9 @@
 
                         </button>
 
-                        <a t-attf-class="o_qatar_inline_map_button {{ (!this.getQatarCustomerValue('gps_latitude') || !this.getQatarCustomerValue('gps_longitude')) ? 'o_qatar_map_disabled' : '' }}"
-                           t-att-href="this.getQatarMapSearchUrl()"
-                           t-att-aria-disabled="!this.getQatarCustomerValue('gps_latitude') || !this.getQatarCustomerValue('gps_longitude')"
+                        <a t-attf-class="o_qatar_inline_map_button {{ (!this.isQatarOnlinePaymentSelected() || !this.getQatarCustomerValue('gps_latitude') || !this.getQatarCustomerValue('gps_longitude')) ? 'o_qatar_map_disabled' : '' }}"
+                           t-att-href="this.isQatarOnlinePaymentSelected() ? this.getQatarMapSearchUrl() : '#'"
+                           t-att-aria-disabled="!this.isQatarOnlinePaymentSelected() || !this.getQatarCustomerValue('gps_latitude') || !this.getQatarCustomerValue('gps_longitude')"
                            target="_blank"
                            rel="noopener noreferrer">
 
@@ -165,21 +198,27 @@
 
                     </div>
                 </div>
-                         
-                             <label class="o_qatar_field o_qatar_address_field">
-                        <span>
-                            <i class="fa fa-map-marker"/>
-                            Address
-                        </span>
-                        <input type="text"
-                               autocomplete="street-address"
-                               placeholder="Enter Address"
-                               dir="auto"
-                             
-                               t-att-value="this.getQatarCustomerValue('street')"
-                               t-on-input="(ev) => this.onQatarCustomerInput('street', ev)"/>
-                    </label>
 
+                <!-- ADDRESS -->
+                <label class="o_qatar_field o_qatar_address_field">
+                    <span>
+                        <i class="fa fa-map-marker"/>
+                        Address
+
+                        <b t-if="!this.isQatarOnlinePaymentSelected()"
+                           class="o_qatar_locked_x">✕</b>
+                    </span>
+
+                    <input type="text"
+                           autocomplete="street-address"
+                           placeholder="Enter Address"
+                           dir="auto"
+                           t-att-readonly="!this.isQatarOnlinePaymentSelected()"
+                           t-att-value="this.getQatarCustomerValue('street')"
+                           t-on-input="(ev) => this.onQatarCustomerInput('street', ev)"/>
+                </label>
+
+                <!-- SAVE -->
                 <button type="button"
                         class="o_qatar_inline_save"
                         t-on-click="() => this.onClickSaveQatarCustomer()"
