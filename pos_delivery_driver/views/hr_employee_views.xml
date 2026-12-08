@@ -1,45 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
     <record id="view_employee_form_delivery_driver" model="ir.ui.view">
         <field name="name">hr.employee.form.delivery.driver</field>
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
+
+            <!-- ========================================= -->
+            <!-- EMPLOYEE POS & DELIVERY SETTINGS -->
+            <!-- ========================================= -->
+
             <xpath expr="//sheet" position="inside">
-                <group string="POS Delivery Settings">
-                    <field name="is_delivery_driver"/>
+
+                <group string="Q9SPORT POS &amp; Delivery Settings">
+
+                    <!-- POS CASHIER SETTINGS -->
+                    <group string="POS Cashier">
+
+                        <field name="is_pos_cashier"
+                               widget="boolean_toggle"/>
+
+                        <field name="pos_config_id"
+                               string="Assigned Point of Sale"
+                               widget="many2one"
+                               domain="[('company_id', '=', company_id)]"
+                               invisible="not is_pos_cashier"
+                               required="is_pos_cashier"
+                               options="{'no_create': True, 'no_open': True}"/>
+
+                    </group>
+
+                    <!-- DELIVERY DRIVER SETTINGS -->
+                    <group string="Delivery Driver">
+
+                        <field name="is_delivery_driver"
+                               widget="boolean_toggle"/>
+
+                    </group>
+
                 </group>
+
             </xpath>
+
+            <!-- ========================================= -->
+            <!-- EMPLOYEE SMART BUTTONS -->
+            <!-- ========================================= -->
+
             <xpath expr="//div[@name='button_box']" position="inside">
+
+                <!-- ===================================== -->
+                <!-- POS CASHIER STATISTICS -->
+                <!-- ===================================== -->
+
+                <button name="action_view_pos_sales_orders"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shopping-cart"
+                        invisible="not is_pos_cashier">
+
+                    <field name="pos_order_count"
+                           widget="statinfo"
+                           string="Sales Orders"/>
+
+                </button>
+
+                <button name="action_view_pos_paid_orders"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-check-circle"
+                        invisible="not is_pos_cashier">
+
+                    <field name="pos_paid_order_count"
+                           widget="statinfo"
+                           string="Paid Orders"/>
+
+                </button>
+
+                <button name="action_view_pos_sales_orders"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-money"
+                        invisible="not is_pos_cashier">
+
+                    <field name="pos_sales_total"
+                           widget="monetary"
+                           options="{'currency_field': 'currency_id'}"
+                           string="Total Sales"/>
+
+                </button>
+
+                <!-- ===================================== -->
+                <!-- DELIVERY DRIVER STATISTICS -->
+                <!-- ===================================== -->
+
                 <button name="action_view_delivery_orders"
                         type="object"
                         class="oe_stat_button"
                         icon="fa-motorcycle"
                         invisible="not is_delivery_driver">
-                    <field name="delivery_order_count" widget="statinfo" string="Delivery Orders"/>
+
+                    <field name="delivery_order_count"
+                           widget="statinfo"
+                           string="Delivery Orders"/>
+
                 </button>
+
                 <button name="action_view_open_delivery_orders"
                         type="object"
                         class="oe_stat_button"
                         icon="fa-clock-o"
                         invisible="not is_delivery_driver">
-                    <field name="delivery_pending_count" widget="statinfo" string="Open Orders"/>
+
+                    <field name="delivery_pending_count"
+                           widget="statinfo"
+                           string="Open Orders"/>
+
                 </button>
+
                 <button name="action_view_delivered_delivery_orders"
                         type="object"
                         class="oe_stat_button"
                         icon="fa-check-circle"
                         invisible="not is_delivery_driver">
-                    <field name="delivery_delivered_count" widget="statinfo" string="Delivered"/>
+
+                    <field name="delivery_delivered_count"
+                           widget="statinfo"
+                           string="Delivered"/>
+
                 </button>
+
                 <button name="action_view_failed_delivery_orders"
                         type="object"
                         class="oe_stat_button"
                         icon="fa-exclamation-triangle"
                         invisible="not is_delivery_driver">
-                    <field name="delivery_failed_count" widget="statinfo" string="Failed"/>
+
+                    <field name="delivery_failed_count"
+                           widget="statinfo"
+                           string="Failed"/>
+
                 </button>
+
             </xpath>
+
         </field>
     </record>
+
 </odoo>

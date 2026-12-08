@@ -16,7 +16,6 @@ PAYMENT_JOURNAL_ANALYTIC_MAPPING = {
     69 : 6 ,
 }
 
-
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
