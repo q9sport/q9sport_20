@@ -1182,3 +1182,81 @@
 }
 
 
+/* =========================================================
+   Q9SPORT V20 - FULL WIDTH ADDRESS + REQUIRED FIELD BADGES
+   ========================================================= */
+
+/* Force the customer panel to occupy the full available width. */
+.payment-screen .center-content .o_qatar_inline_customer {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    align-self: stretch !important;
+}
+
+/* Address field: full row, not a narrow inline field. */
+.payment-screen .o_qatar_inline_customer .o_qatar_address_field {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin: 9px 0 0 !important;
+}
+
+.payment-screen .o_qatar_inline_customer .o_qatar_address_field input,
+.payment-screen .o_qatar_inline_customer .o_qatar_address_field textarea {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+}
+
+/* Required / Not Required badges. */
+.payment-screen .o_qatar_required_badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: fit-content !important;
+    margin-inline-start: 5px !important;
+    padding: 2px 7px !important;
+    border-radius: 5px !important;
+    font-size: 9px !important;
+    font-weight: 850 !important;
+    line-height: 1.5 !important;
+    white-space: nowrap !important;
+}
+
+.payment-screen .o_qatar_required_badge.is-required {
+    color: #a33b28 !important;
+    background: #fff0eb !important;
+    border: 1px solid #f2c5b9 !important;
+}
+
+.payment-screen .o_qatar_required_badge.is-not-required {
+    color: #087b59 !important;
+    background: #e8f7ef !important;
+    border: 1px solid #b9dfca !important;
+}
+
+/* Make readonly address-number inputs visibly disabled. */
+.payment-screen .o_qatar_inline_customer input[readonly] {
+    background: #f0f3f2 !important;
+    color: #7a8581 !important;
+    border-color: #dce5e1 !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+}
+
+@media (max-width: 767.98px) {
+    .payment-screen .o_qatar_inline_customer .o_qatar_address_field {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
