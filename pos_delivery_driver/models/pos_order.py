@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, _
-from odoo.exceptions import UserError, ValidationError
-
+from odoo import api , fields , models , _
+from odoo.exceptions import UserError , ValidationError
 
 DELIVERY_PRODUCT_ID = 38
 DELIVERY_PRODUCT_BARCODE = "10002"
@@ -11,35 +10,114 @@ VISA_COLLECTION_ACCOUNT_ID = 1664
 
 # Journal ID -> Analytic Account ID
 PAYMENT_JOURNAL_ANALYTIC_MAPPING = {
-    65: 2,
-    67: 3,
-    68: 5,
-    69: 6,
+    65 : 2 ,
+    67 : 3 ,
+    68 : 5 ,
+    69 : 6 ,
 }
 
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
+    # =====================================================
+    # EMPLOYEE ROLES
+    # =====================================================
+
     is_delivery_driver = fields.Boolean(
-        string="Delivery Driver", default=False, index=True,
+        string="Delivery Driver",
+        default=False,
+        index=True,
     )
+
+    is_pos_cashier = fields.Boolean(
+        string="POS Cashier",
+        default=False,
+        index=True,
+    )
+
+    # =====================================================
+    # DELIVERY ORDERS
+    # =====================================================
+
     delivery_order_ids = fields.One2many(
-        "pos.order", "delivery_employee_id",
-        string="Delivery Orders", readonly=True,
+        "pos.order",
+        "delivery_employee_id",
+        string="Delivery Orders",
+        readonly=True,
     )
+
     delivery_order_count = fields.Integer(
-        string="Total Delivery Orders", compute="_compute_delivery_statistics",
+        string="Total Delivery Orders",
+        compute="_compute_delivery_statistics",
     )
+
     delivery_pending_count = fields.Integer(
-        string="Open Deliveries", compute="_compute_delivery_statistics",
+        string="Open Deliveries",
+        compute="_compute_delivery_statistics",
     )
+
     delivery_delivered_count = fields.Integer(
-        string="Delivered Orders", compute="_compute_delivery_statistics",
+        string="Delivered Orders",
+        compute="_compute_delivery_statistics",
     )
+
     delivery_failed_count = fields.Integer(
-        string="Failed Orders", compute="_compute_delivery_statistics",
+        string="Failed Orders",
+        compute="_compute_delivery_statistics",
     )
+
+    # =====================================================
+    # POS SALES ORDERS
+    # Requires pos_hr (employee_id on pos.order)
+    # =====================================================
+
+    pos_order_ids = fields.One2many(
+        "pos.order",
+        "employee_id",
+        string="POS Sales Orders",
+        readonly=True,
+    )
+
+    pos_order_count = fields.Integer(
+        string="Total Sales Orders",
+        compute="_compute_pos_sales_statistics",
+    )
+
+    pos_paid_order_count = fields.Integer(
+        string="Paid Orders",
+        compute="_compute_pos_sales_statistics",
+    )
+
+    pos_cancelled_order_count = fields.Integer(
+        string="Cancelled Orders",
+        compute="_compute_pos_sales_statistics",
+    )
+
+    pos_sales_total = fields.Monetary(
+        string="Total Sales",
+        currency_field="currency_id",
+        compute="_compute_pos_sales_statistics",
+    )
+
+    currency_id = fields.Many2one(
+        "res.currency",
+        related="company_id.currency_id",
+        string="Currency",
+        readonly=True,
+    )
+
+    pos_config_id = fields.Many2one (
+        "pos.config" ,
+        string="Assigned Point of Sale" ,
+        domain="[('company_id', '=', company_id)]" ,
+        index=True ,
+        help="Point of Sale assigned to this cashier." ,
+    )
+
+    # =====================================================
+    # DELIVERY STATISTICS
+    # =====================================================
 
     @api.depends(
         "delivery_order_ids",
@@ -51,400 +129,515 @@ class HrEmployee(models.Model):
             orders = employee.delivery_order_ids.filtered(
                 lambda order: order.is_delivery_order
             )
+
             employee.delivery_order_count = len(orders)
+
             employee.delivery_pending_count = len(
-                orders.filtered(lambda order: order.delivery_status in (
-                    "pending", "assigned", "in_delivery"
-                ))
+                orders.filtered(
+                    lambda order: order.delivery_status in (
+                        "pending",
+                        "assigned",
+                        "in_delivery",
+                    )
+                )
             )
+
             employee.delivery_delivered_count = len(
-                orders.filtered(lambda order: order.delivery_status == "delivered")
+                orders.filtered(
+                    lambda order: order.delivery_status == "delivered"
+                )
             )
+
             employee.delivery_failed_count = len(
-                orders.filtered(lambda order: order.delivery_status == "failed")
+                orders.filtered(
+                    lambda order: order.delivery_status == "failed"
+                )
             )
+
+    # =====================================================
+    # POS SALES STATISTICS
+    # =====================================================
+
+    @api.depends(
+        "pos_order_ids",
+        "pos_order_ids.state",
+        "pos_order_ids.amount_total",
+    )
+    def _compute_pos_sales_statistics(self):
+        for employee in self:
+
+            orders = employee.pos_order_ids
+
+            valid_orders = orders.filtered(
+                lambda order: order.state in (
+                    "paid",
+                    "done",
+                    "invoiced",
+                )
+            )
+
+            employee.pos_order_count = len(valid_orders)
+
+            employee.pos_paid_order_count = len(
+                valid_orders.filtered(
+                    lambda order: order.state in ("paid", "done", "invoiced")
+                )
+            )
+
+            employee.pos_cancelled_order_count = len(
+                orders.filtered(
+                    lambda order: order.state == "cancel"
+                )
+            )
+
+            employee.pos_sales_total = sum(
+                valid_orders.mapped("amount_total")
+            )
+
+    # =====================================================
+    # DELIVERY ACTIONS
+    # =====================================================
 
     def _get_delivery_action(self, title, extra_domain=None):
         self.ensure_one()
+
         domain = [
             ("is_delivery_order", "=", True),
             ("delivery_employee_id", "=", self.id),
         ]
+
         if extra_domain:
             domain += extra_domain
+
         return {
             "type": "ir.actions.act_window",
             "name": title,
             "res_model": "pos.order",
             "view_mode": "kanban,list,form",
             "domain": domain,
-            "context": {"group_by": ["delivery_employee_id", "delivery_status"]},
+            "context": {
+                "group_by": [
+                    "delivery_employee_id",
+                    "delivery_status",
+                ],
+            },
         }
 
     def action_view_delivery_orders(self):
         self.ensure_one()
-        return self._get_delivery_action(_("Delivery Orders - %s") % self.name)
+        return self._get_delivery_action(
+            _("Delivery Orders - %s") % self.name
+        )
 
     def action_view_open_delivery_orders(self):
         self.ensure_one()
         return self._get_delivery_action(
             _("Open Delivery Orders"),
-            [("delivery_status", "in", ["pending", "assigned", "in_delivery"])],
+            [
+                (
+                    "delivery_status",
+                    "in",
+                    ["pending", "assigned", "in_delivery"],
+                )
+            ],
         )
 
     def action_view_delivered_delivery_orders(self):
         self.ensure_one()
         return self._get_delivery_action(
-            _("Delivered Orders"), [("delivery_status", "=", "delivered")]
+            _("Delivered Orders"),
+            [("delivery_status", "=", "delivered")],
         )
 
     def action_view_failed_delivery_orders(self):
         self.ensure_one()
         return self._get_delivery_action(
-            _("Failed Orders"), [("delivery_status", "=", "failed")]
+            _("Failed Orders"),
+            [("delivery_status", "=", "failed")],
+        )
+
+    # =====================================================
+    # POS SALES ACTIONS
+    # =====================================================
+
+    def _get_pos_sales_action(self, title, extra_domain=None):
+        self.ensure_one()
+
+        domain = [
+            ("employee_id", "=", self.id),
+            ("state", "in", ["paid", "done", "invoiced"]),
+        ]
+
+        if extra_domain:
+            domain += extra_domain
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": title,
+            "res_model": "pos.order",
+            "view_mode": "list,form",
+            "domain": domain,
+            "context": {
+                "group_by": ["employee_id"],
+            },
+        }
+
+    def action_view_pos_sales_orders(self):
+        self.ensure_one()
+
+        return self._get_pos_sales_action(
+            _("POS Sales Orders - %s") % self.name
+        )
+
+    def action_view_pos_paid_orders(self):
+        self.ensure_one()
+
+        return self._get_pos_sales_action(
+            _("Paid POS Orders"),
+            [("state", "in", ["paid", "done", "invoiced"])],
         )
 
 
-class PosOrder(models.Model):
+class PosOrder ( models.Model ) :
     _inherit = "pos.order"
 
-    is_delivery_order = fields.Boolean(
-        string="Delivery Order",
-        compute="_compute_is_delivery_order",
-        store=True,
-        index=True,
-        copy=False,
+    is_delivery_order = fields.Boolean (
+        string="Delivery Order" ,
+        compute="_compute_is_delivery_order" ,
+        store=True ,
+        index=True ,
+        copy=False ,
     )
-    delivery_employee_id = fields.Many2one(
-        "hr.employee",
-        string="Delivery Driver",
-        index=True,
-        copy=False,
-        ondelete="restrict",
+    delivery_employee_id = fields.Many2one (
+        "hr.employee" ,
+        string="Delivery Driver" ,
+        index=True ,
+        copy=False ,
+        ondelete="restrict" ,
         domain=[
-            ("active", "=", True),
-            ("is_delivery_driver", "=", True),
-        ],
+            ("active" , "=" , True) ,
+            ("is_delivery_driver" , "=" , True) ,
+        ] ,
     )
-    delivery_status = fields.Selection(
+    delivery_status = fields.Selection (
         [
-            ("pending", "Created"),
-            ("assigned", "Dispatched"),
-            ("in_delivery", "Driver Enroute"),
-            ("delivered", "Delivered"),
-            ("failed", "Failed"),
-            ("cancelled", "Cancelled"),
-        ],
-        string="Delivery Status",
-        default="pending",
-        index=True,
-        copy=False,
+            ("pending" , "Created") ,
+            ("assigned" , "Dispatched") ,
+            ("in_delivery" , "Driver Enroute") ,
+            ("delivered" , "Delivered") ,
+            ("failed" , "Failed") ,
+            ("cancelled" , "Cancelled") ,
+        ] ,
+        string="Delivery Status" ,
+        default="pending" ,
+        index=True ,
+        copy=False ,
     )
-    delivery_failure_reason = fields.Text(
-        string="Delivery Failure Reason",
-        copy=False,
-        readonly=False,
+    delivery_failure_reason = fields.Text (
+        string="Delivery Failure Reason" ,
+        copy=False ,
+        readonly=False ,
     )
-    delivery_assigned_date = fields.Datetime(
-        string="Assigned Date", readonly=True, copy=False,
+    delivery_assigned_date = fields.Datetime (
+        string="Assigned Date" , readonly=True , copy=False ,
     )
-    delivery_date = fields.Datetime(
-        string="Delivered Date", readonly=True, copy=False,
+    delivery_date = fields.Datetime (
+        string="Delivered Date" , readonly=True , copy=False ,
     )
-    is_cash_on_delivery = fields.Boolean(
-        string="Cash on Delivery", default=True, copy=False,
+    is_cash_on_delivery = fields.Boolean (
+        string="Cash on Delivery" , default=True , copy=False ,
     )
-    delivery_collected = fields.Boolean(
-        string="Collected by Driver", default=False, copy=False,
+    delivery_collected = fields.Boolean (
+        string="Collected by Driver" , default=False , copy=False ,
     )
-    delivery_collected_amount = fields.Monetary(
-        string="Collected Amount",
-        currency_field="currency_id",
-        default=0.0,
-        copy=False,
+    delivery_collected_amount = fields.Monetary (
+        string="Collected Amount" ,
+        currency_field="currency_id" ,
+        default=0.0 ,
+        copy=False ,
     )
-    delivery_payment_status = fields.Selection(
+    delivery_payment_status = fields.Selection (
         [
-            ("unpaid", "Unpaid"),
-            ("partial", "Partially Paid"),
-            ("paid", "Paid"),
-        ],
-        string="Payment Status",
-        compute="_compute_delivery_payment_status",
-        store=True,
+            ("unpaid" , "Unpaid") ,
+            ("partial" , "Partially Paid") ,
+            ("paid" , "Paid") ,
+        ] ,
+        string="Payment Status" ,
+        compute="_compute_delivery_payment_status" ,
+        store=True ,
     )
-    delivery_customer_address = fields.Char(
-        string="Customer Address",
-        related="partner_id.contact_address",
-        readonly=True,
+    delivery_customer_address = fields.Char (
+        string="Customer Address" ,
+        related="partner_id.contact_address" ,
+        readonly=True ,
     )
-    delivery_latitude = fields.Float(
-        string="Customer Latitude",
-        related="partner_id.partner_latitude",
-        readonly=True,
+    delivery_latitude = fields.Float (
+        string="Customer Latitude" ,
+        related="partner_id.partner_latitude" ,
+        readonly=True ,
     )
-    delivery_longitude = fields.Float(
-        string="Customer Longitude",
-        related="partner_id.partner_longitude",
-        readonly=True,
+    delivery_longitude = fields.Float (
+        string="Customer Longitude" ,
+        related="partner_id.partner_longitude" ,
+        readonly=True ,
     )
-    delivery_location_url = fields.Char(
-        string="Customer Map",
-        compute="_compute_delivery_location_url",
+    delivery_location_url = fields.Char (
+        string="Customer Map" ,
+        compute="_compute_delivery_location_url" ,
     )
-    account_move_payment_state = fields.Selection(
-        related="account_move.payment_state",
-        string="Invoice Payment Status",
-        readonly=True,
+    account_move_payment_state = fields.Selection (
+        related="account_move.payment_state" ,
+        string="Invoice Payment Status" ,
+        readonly=True ,
     )
-    delivery_details_visible = fields.Boolean(
-        string="Delivery Details Visible", default=False, copy=False,
+    delivery_details_visible = fields.Boolean (
+        string="Delivery Details Visible" , default=False , copy=False ,
     )
 
-    def action_toggle_delivery_details(self):
-        self.ensure_one()
-        self.write({
-            "delivery_details_visible": not self.delivery_details_visible
-        })
-        return {"type": "ir.actions.client", "tag": "reload"}
+    def action_toggle_delivery_details(self) :
+        self.ensure_one ()
+        self.write ( {
+            "delivery_details_visible" : not self.delivery_details_visible
+        } )
+        return {"type" : "ir.actions.client" , "tag" : "reload"}
 
-    @api.depends("lines", "lines.product_id", "lines.product_id.barcode")
-    def _compute_is_delivery_order(self):
-        for order in self:
-            order.is_delivery_order = any(
+    @api.depends ( "lines" , "lines.product_id" , "lines.product_id.barcode" )
+    def _compute_is_delivery_order(self) :
+        for order in self :
+            order.is_delivery_order = any (
                 line.product_id and (
-                    line.product_id.id == DELIVERY_PRODUCT_ID
-                    or (line.product_id.barcode or "").strip()
-                    == DELIVERY_PRODUCT_BARCODE
+                        line.product_id.id == DELIVERY_PRODUCT_ID
+                        or (line.product_id.barcode or "").strip ()
+                        == DELIVERY_PRODUCT_BARCODE
                 )
                 for line in order.lines
             )
 
-    @api.depends("amount_paid", "amount_total")
-    def _compute_delivery_payment_status(self):
-        for order in self:
+    @api.depends ( "amount_paid" , "amount_total" )
+    def _compute_delivery_payment_status(self) :
+        for order in self :
             paid = order.amount_paid or 0.0
             total = order.amount_total or 0.0
-            if paid <= 0 or total <= 0:
+            if paid <= 0 or total <= 0 :
                 order.delivery_payment_status = "unpaid"
-            elif paid >= total:
+            elif paid >= total :
                 order.delivery_payment_status = "paid"
-            else:
+            else :
                 order.delivery_payment_status = "partial"
 
-    @api.depends("delivery_latitude", "delivery_longitude")
-    def _compute_delivery_location_url(self):
-        for order in self:
-            if order.delivery_latitude and order.delivery_longitude:
+    @api.depends ( "delivery_latitude" , "delivery_longitude" )
+    def _compute_delivery_location_url(self) :
+        for order in self :
+            if order.delivery_latitude and order.delivery_longitude :
                 order.delivery_location_url = (
-                    "https://www.google.com/maps?q=%s,%s"
-                    % (order.delivery_latitude, order.delivery_longitude)
+                        "https://www.google.com/maps?q=%s,%s"
+                        % (order.delivery_latitude , order.delivery_longitude)
                 )
-            else:
+            else :
                 order.delivery_location_url = False
 
     @api.model
-    def get_active_delivery_employees(self):
-        employees = self.env["hr.employee"].sudo().search(
+    def get_active_delivery_employees(self) :
+        employees = self.env["hr.employee"].sudo ().search (
             [
-                ("active", "=", True),
-                ("is_delivery_driver", "=", True),
-            ],
-            order="name asc",
+                ("active" , "=" , True) ,
+                ("is_delivery_driver" , "=" , True) ,
+            ] ,
+            order="name asc" ,
         )
         result = []
-        for employee in employees:
-            orders = self.sudo().search([
-                ("is_delivery_order", "=", True),
-                ("delivery_employee_id", "=", employee.id),
-            ])
-            open_orders = orders.filtered(
-                lambda order: order.delivery_status in (
-                    "pending", "assigned", "in_delivery"
+        for employee in employees :
+            orders = self.sudo ().search ( [
+                ("is_delivery_order" , "=" , True) ,
+                ("delivery_employee_id" , "=" , employee.id) ,
+            ] )
+            open_orders = orders.filtered (
+                lambda order : order.delivery_status in (
+                    "pending" , "assigned" , "in_delivery"
                 )
             )
-            result.append({
-                "id": employee.id,
-                "name": employee.name,
-                "order_count": len(orders),
-                "open_count": len(open_orders),
-                "delivered_count": len(orders.filtered(
-                    lambda order: order.delivery_status == "delivered"
-                )),
-                "failed_count": len(orders.filtered(
-                    lambda order: order.delivery_status == "failed"
-                )),
-            })
+            result.append ( {
+                "id" : employee.id ,
+                "name" : employee.name ,
+                "order_count" : len ( orders ) ,
+                "open_count" : len ( open_orders ) ,
+                "delivered_count" : len ( orders.filtered (
+                    lambda order : order.delivery_status == "delivered"
+                ) ) ,
+                "failed_count" : len ( orders.filtered (
+                    lambda order : order.delivery_status == "failed"
+                ) ) ,
+            } )
         return result
 
     @api.model
-    def q9_assign_delivery_driver_from_pos(self, order_id, driver_id=False):
-        try:
-            order_id = int(order_id)
-        except (TypeError, ValueError):
-            raise UserError(_("Invalid POS order."))
+    def q9_assign_delivery_driver_from_pos(self , order_id , driver_id=False) :
+        try :
+            order_id = int ( order_id )
+        except (TypeError , ValueError) :
+            raise UserError ( _ ( "Invalid POS order." ) )
 
-        order = self.sudo().browse(order_id).exists()
-        if not order:
-            raise UserError(_("The POS order could not be found."))
-        if not order.is_delivery_order:
-            raise UserError(_("This is not a delivery order."))
-        if order.delivery_status in ("delivered", "cancelled"):
-            raise UserError(
-                _("A delivered or cancelled order cannot be reassigned.")
+        order = self.sudo ().browse ( order_id ).exists ()
+        if not order :
+            raise UserError ( _ ( "The POS order could not be found." ) )
+        if not order.is_delivery_order :
+            raise UserError ( _ ( "This is not a delivery order." ) )
+        if order.delivery_status in ("delivered" , "cancelled") :
+            raise UserError (
+                _ ( "A delivered or cancelled order cannot be reassigned." )
             )
 
         employee = False
-        if driver_id:
-            try:
-                driver_id = int(driver_id)
-            except (TypeError, ValueError):
-                raise UserError(_("Invalid delivery driver."))
-            employee = self.env["hr.employee"].sudo().browse(driver_id).exists()
+        if driver_id :
+            try :
+                driver_id = int ( driver_id )
+            except (TypeError , ValueError) :
+                raise UserError ( _ ( "Invalid delivery driver." ) )
+            employee = self.env["hr.employee"].sudo ().browse ( driver_id ).exists ()
             if (
-                not employee
-                or not employee.active
-                or not employee.is_delivery_driver
-            ):
-                raise UserError(
-                    _("Select an active employee marked as a Delivery Driver.")
+                    not employee
+                    or not employee.active
+                    or not employee.is_delivery_driver
+            ) :
+                raise UserError (
+                    _ ( "Select an active employee marked as a Delivery Driver." )
                 )
 
-        order.write({
-            "delivery_employee_id": employee.id if employee else False,
-        })
-        order.invalidate_recordset([
-            "delivery_employee_id",
-            "delivery_status",
-            "delivery_assigned_date",
-        ])
+        order.write ( {
+            "delivery_employee_id" : employee.id if employee else False ,
+        } )
+        order.invalidate_recordset ( [
+            "delivery_employee_id" ,
+            "delivery_status" ,
+            "delivery_assigned_date" ,
+        ] )
         return {
-            "success": True,
-            "order_id": order.id,
-            "driver_id": employee.id if employee else False,
-            "driver_name": employee.name if employee else "",
-            "delivery_status": order.delivery_status,
+            "success" : True ,
+            "order_id" : order.id ,
+            "driver_id" : employee.id if employee else False ,
+            "driver_name" : employee.name if employee else "" ,
+            "delivery_status" : order.delivery_status ,
         }
 
     @api.model
-    def _order_fields(self, ui_order):
-        result = super()._order_fields(ui_order)
-        driver_id = ui_order.get("delivery_employee_id") or False
-        result.update({
-            "delivery_employee_id": driver_id,
-            "delivery_status": (
-                ui_order.get("delivery_status")
-                or ("assigned" if driver_id else "pending")
-            ),
-            "is_cash_on_delivery": bool(
-                ui_order.get("is_cash_on_delivery", True)
-            ),
-        })
-        if driver_id:
-            result["delivery_assigned_date"] = fields.Datetime.now()
+    def _order_fields(self , ui_order) :
+        result = super ()._order_fields ( ui_order )
+        driver_id = ui_order.get ( "delivery_employee_id" ) or False
+        result.update ( {
+            "delivery_employee_id" : driver_id ,
+            "delivery_status" : (
+                    ui_order.get ( "delivery_status" )
+                    or ("assigned" if driver_id else "pending")
+            ) ,
+            "is_cash_on_delivery" : bool (
+                ui_order.get ( "is_cash_on_delivery" , True )
+            ) ,
+        } )
+        if driver_id :
+            result["delivery_assigned_date"] = fields.Datetime.now ()
         return result
 
-    @api.constrains("delivery_employee_id")
-    def _check_delivery_employee(self):
-        for order in self:
+    @api.constrains ( "delivery_employee_id" )
+    def _check_delivery_employee(self) :
+        for order in self :
             employee = order.delivery_employee_id
             if employee and (
-                not employee.active or not employee.is_delivery_driver
-            ):
-                raise ValidationError(
-                    _("The selected employee is not an active delivery driver.")
+                    not employee.active or not employee.is_delivery_driver
+            ) :
+                raise ValidationError (
+                    _ ( "The selected employee is not an active delivery driver." )
                 )
 
-    def write(self, vals):
-        vals = dict(vals)
-        if vals.get("delivery_employee_id"):
-            employee = self.env["hr.employee"].sudo().browse(
+    def write(self , vals) :
+        vals = dict ( vals )
+        if vals.get ( "delivery_employee_id" ) :
+            employee = self.env["hr.employee"].sudo ().browse (
                 vals["delivery_employee_id"]
-            ).exists()
+            ).exists ()
             if (
-                not employee
-                or not employee.active
-                or not employee.is_delivery_driver
-            ):
-                raise UserError(
-                    _("Select an active employee marked as a Delivery Driver.")
+                    not employee
+                    or not employee.active
+                    or not employee.is_delivery_driver
+            ) :
+                raise UserError (
+                    _ ( "Select an active employee marked as a Delivery Driver." )
                 )
-            vals.setdefault("delivery_assigned_date", fields.Datetime.now())
-            vals.setdefault("delivery_status", "assigned")
-        elif "delivery_employee_id" in vals:
-            vals.setdefault("delivery_status", "pending")
-            vals.setdefault("delivery_assigned_date", False)
+            vals.setdefault ( "delivery_assigned_date" , fields.Datetime.now () )
+            vals.setdefault ( "delivery_status" , "assigned" )
+        elif "delivery_employee_id" in vals :
+            vals.setdefault ( "delivery_status" , "pending" )
+            vals.setdefault ( "delivery_assigned_date" , False )
 
-        if vals.get("delivery_status") == "delivered":
-            vals.setdefault("delivery_date", fields.Datetime.now())
-        elif "delivery_status" in vals:
-            vals.setdefault("delivery_date", False)
-        return super().write(vals)
+        if vals.get ( "delivery_status" ) == "delivered" :
+            vals.setdefault ( "delivery_date" , fields.Datetime.now () )
+        elif "delivery_status" in vals :
+            vals.setdefault ( "delivery_date" , False )
+        return super ().write ( vals )
 
-    def action_open_delivery_driver_wizard(self):
-        self.ensure_one()
-        if not self.is_delivery_order:
-            raise UserError(_("This is not a delivery order."))
-        if self.delivery_status in ("delivered", "cancelled"):
-            raise UserError(
-                _("A completed or cancelled order cannot be reassigned.")
+    def action_open_delivery_driver_wizard(self) :
+        self.ensure_one ()
+        if not self.is_delivery_order :
+            raise UserError ( _ ( "This is not a delivery order." ) )
+        if self.delivery_status in ("delivered" , "cancelled") :
+            raise UserError (
+                _ ( "A completed or cancelled order cannot be reassigned." )
             )
-        view = self.env.ref(
+        view = self.env.ref (
             "pos_delivery_driver.view_pos_delivery_driver_assign_wizard_form"
         )
-        wizard = self.env["pos.delivery.driver.assign.wizard"].sudo().create({
-            "pos_order_id": self.id,
-            "delivery_employee_id": self.delivery_employee_id.id or False,
-        })
+        wizard = self.env["pos.delivery.driver.assign.wizard"].sudo ().create ( {
+            "pos_order_id" : self.id ,
+            "delivery_employee_id" : self.delivery_employee_id.id or False ,
+        } )
         return {
-            "type": "ir.actions.act_window",
-            "name": _("Assign Delivery Driver"),
-            "res_model": "pos.delivery.driver.assign.wizard",
-            "res_id": wizard.id,
-            "view_mode": "form",
-            "views": [(view.id, "form")],
-            "target": "new",
+            "type" : "ir.actions.act_window" ,
+            "name" : _ ( "Assign Delivery Driver" ) ,
+            "res_model" : "pos.delivery.driver.assign.wizard" ,
+            "res_id" : wizard.id ,
+            "view_mode" : "form" ,
+            "views" : [(view.id , "form")] ,
+            "target" : "new" ,
         }
 
-    def action_delivery_start(self):
-        for order in self:
-            if not order.is_delivery_order:
-                raise UserError(_("This is not a delivery order."))
-            if not order.delivery_employee_id:
-                raise UserError(_("Assign a delivery driver first."))
-            if order.delivery_status in ("delivered", "cancelled"):
-                raise UserError(_("This order can no longer be started."))
-            order.write({"delivery_status": "in_delivery"})
+    def action_delivery_start(self) :
+        for order in self :
+            if not order.is_delivery_order :
+                raise UserError ( _ ( "This is not a delivery order." ) )
+            if not order.delivery_employee_id :
+                raise UserError ( _ ( "Assign a delivery driver first." ) )
+            if order.delivery_status in ("delivered" , "cancelled") :
+                raise UserError ( _ ( "This order can no longer be started." ) )
+            order.write ( {"delivery_status" : "in_delivery"} )
         return True
 
-    def action_delivery_mark_delivered(self):
-        for order in self:
-            if not order.is_delivery_order:
-                raise UserError(_("This is not a delivery order."))
-            if not order.delivery_employee_id:
-                raise UserError(_("Assign a delivery driver first."))
-            if order.delivery_status in ("cancelled", "failed"):
-                raise UserError(
-                    _("This order cannot be marked as delivered.")
+    def action_delivery_mark_delivered(self) :
+        for order in self :
+            if not order.is_delivery_order :
+                raise UserError ( _ ( "This is not a delivery order." ) )
+            if not order.delivery_employee_id :
+                raise UserError ( _ ( "Assign a delivery driver first." ) )
+            if order.delivery_status in ("cancelled" , "failed") :
+                raise UserError (
+                    _ ( "This order cannot be marked as delivered." )
                 )
-            order.write({"delivery_status": "delivered"})
+            order.write ( {"delivery_status" : "delivered"} )
         return True
 
-    #def action_delivery_mark_failed(self) :
+    # def action_delivery_mark_failed(self) :
 
-    def action_delivery_mark_failed(self):
+    def action_delivery_mark_failed(self) :
 
-       self.ensure_one()
+        self.ensure_one ()
 
-       self.sudo().write({ 'delivery_status': 'failed',  })
+        self.sudo ().write ( {'delivery_status' : 'failed' , } )
 
-       return True    
+        return True
         #   self.ensure_one ()
 
         # wizard = self.env['pos.delivery.failure.wizard'].sudo ().create ( {
         #     'pos_order_id' : self.id ,
         # } )
-        
+
         # return {
         #     'type' : 'ir.actions.act_window' ,
         #     'name' : 'Delivery Failure Reason' ,
@@ -469,110 +662,109 @@ class PosOrder(models.Model):
         #     'target' : 'new' ,
         # }
 
-
-    def action_delivery_record_collection(self):
-        for order in self:
-            if not order.is_delivery_order:
-                raise UserError(_("This is not a delivery order."))
-            if order.delivery_collected:
-                raise UserError(_("Collection has already been confirmed."))
-            if order.delivery_collected_amount <= 0:
-                raise UserError(_("Enter the collected amount first."))
-            if order.delivery_collected_amount > order.amount_total:
-                raise UserError(
-                    _("Collected amount cannot exceed the order total.")
+    def action_delivery_record_collection(self) :
+        for order in self :
+            if not order.is_delivery_order :
+                raise UserError ( _ ( "This is not a delivery order." ) )
+            if order.delivery_collected :
+                raise UserError ( _ ( "Collection has already been confirmed." ) )
+            if order.delivery_collected_amount <= 0 :
+                raise UserError ( _ ( "Enter the collected amount first." ) )
+            if order.delivery_collected_amount > order.amount_total :
+                raise UserError (
+                    _ ( "Collected amount cannot exceed the order total." )
                 )
-            order.write({"delivery_collected": True})
+            order.write ( {"delivery_collected" : True} )
         return True
 
-    def action_register_payment(self):
-        self.ensure_one()
+    def action_register_payment(self) :
+        self.ensure_one ()
         invoice = self.account_move
-        if not invoice:
-            raise UserError(_("There is no invoice linked to this POS order."))
-        if invoice.state != "posted":
-            raise UserError(
-                _("You can only register payment for a posted invoice.")
+        if not invoice :
+            raise UserError ( _ ( "There is no invoice linked to this POS order." ) )
+        if invoice.state != "posted" :
+            raise UserError (
+                _ ( "You can only register payment for a posted invoice." )
             )
-        if invoice.payment_state == "paid":
-            raise UserError(_("This invoice is already fully paid."))
-        return invoice.action_register_payment()
+        if invoice.payment_state == "paid" :
+            raise UserError ( _ ( "This invoice is already fully paid." ) )
+        return invoice.action_register_payment ()
 
-    def action_view_delivery_payments(self):
-        self.ensure_one()
+    def action_view_delivery_payments(self) :
+        self.ensure_one ()
         return {
-            "type": "ir.actions.act_window",
-            "name": _("POS Payments"),
-            "res_model": "pos.payment",
-            "view_mode": "list,form",
-            "domain": [("pos_order_id", "=", self.id)],
-            "target": "current",
+            "type" : "ir.actions.act_window" ,
+            "name" : _ ( "POS Payments" ) ,
+            "res_model" : "pos.payment" ,
+            "view_mode" : "list,form" ,
+            "domain" : [("pos_order_id" , "=" , self.id)] ,
+            "target" : "current" ,
         }
 
-    def action_view_delivery_location(self):
-        self.ensure_one()
-        if not self.delivery_location_url:
-            raise UserError(
-                _("No GPS coordinates are available for this customer.")
+    def action_view_delivery_location(self) :
+        self.ensure_one ()
+        if not self.delivery_location_url :
+            raise UserError (
+                _ ( "No GPS coordinates are available for this customer." )
             )
         return {
-            "type": "ir.actions.act_url",
-            "url": self.delivery_location_url,
-            "target": "new",
+            "type" : "ir.actions.act_url" ,
+            "url" : self.delivery_location_url ,
+            "target" : "new" ,
         }
 
 
-class PosDeliveryDriverAssignWizard(models.TransientModel):
+class PosDeliveryDriverAssignWizard ( models.TransientModel ) :
     _name = "pos.delivery.driver.assign.wizard"
     _description = "Assign POS Delivery Driver"
 
-    pos_order_id = fields.Many2one(
-        "pos.order", string="Delivery Order", required=True, readonly=True,
+    pos_order_id = fields.Many2one (
+        "pos.order" , string="Delivery Order" , required=True , readonly=True ,
     )
-    delivery_employee_id = fields.Many2one(
-        "hr.employee",
-        string="Delivery Driver",
-        required=True,
+    delivery_employee_id = fields.Many2one (
+        "hr.employee" ,
+        string="Delivery Driver" ,
+        required=True ,
         domain=[
-            ("active", "=", True),
-            ("is_delivery_driver", "=", True),
-        ],
-        default=lambda self: self.env["pos.order"].browse(
-            self.env.context.get("default_pos_order_id")
-        ).delivery_employee_id.id,
+            ("active" , "=" , True) ,
+            ("is_delivery_driver" , "=" , True) ,
+        ] ,
+        default=lambda self : self.env["pos.order"].browse (
+            self.env.context.get ( "default_pos_order_id" )
+        ).delivery_employee_id.id ,
     )
 
-    def action_assign_driver(self):
-        self.ensure_one()
-        order = self.pos_order_id.sudo().exists()
-        driver = self.delivery_employee_id.sudo()
-        if not order or not order.is_delivery_order:
-            raise UserError(_("The delivery order could not be found."))
-        if order.delivery_status in ("delivered", "cancelled"):
-            raise UserError(
-                _("A completed or cancelled order cannot be reassigned.")
+    def action_assign_driver(self) :
+        self.ensure_one ()
+        order = self.pos_order_id.sudo ().exists ()
+        driver = self.delivery_employee_id.sudo ()
+        if not order or not order.is_delivery_order :
+            raise UserError ( _ ( "The delivery order could not be found." ) )
+        if order.delivery_status in ("delivered" , "cancelled") :
+            raise UserError (
+                _ ( "A completed or cancelled order cannot be reassigned." )
             )
-        if not driver or not driver.active or not driver.is_delivery_driver:
-            raise UserError(
-                _("Select an active employee marked as a Delivery Driver.")
+        if not driver or not driver.active or not driver.is_delivery_driver :
+            raise UserError (
+                _ ( "Select an active employee marked as a Delivery Driver." )
             )
-        order.write({"delivery_employee_id": driver.id})
-        return {"type": "ir.actions.act_window_close"}
+        order.write ( {"delivery_employee_id" : driver.id} )
+        return {"type" : "ir.actions.act_window_close"}
 
 
-class PosDeliveryFailureWizard(models.TransientModel):
+class PosDeliveryFailureWizard ( models.TransientModel ) :
     _name = "pos.delivery.failure.wizard"
     _description = "POS Delivery Failure Reason"
 
-    pos_order_id = fields.Many2one(
-        "pos.order",
-        string="Delivery Order",
-        required=True,
-        readonly=True,
+    pos_order_id = fields.Many2one (
+        "pos.order" ,
+        string="Delivery Order" ,
+        required=True ,
+        readonly=True ,
     )
-    failure_reason = fields.Text(
-        string="Failure Reason",
-        required=False,
+    failure_reason = fields.Text (
+        string="Failure Reason" ,
+        required=False ,
     )
 
     def action_confirm_failure(self) :
@@ -620,81 +812,81 @@ class PosDeliveryFailureWizard(models.TransientModel):
 # PAYMENT REGISTER - PAYMENT METHOD AND COLLECTION ACCOUNT
 # =============================================================
 
-class AccountPaymentRegister(models.TransientModel):
+class AccountPaymentRegister ( models.TransientModel ) :
     _inherit = "account.payment.register"
 
-    payment_method_type = fields.Selection(
+    payment_method_type = fields.Selection (
         selection=[
-            ("cash", "Cash"),
-            ("visa", "Visa"),
-            ("dibsy", "Dibsy"),
-            ("fawrn", "Fawrn - Mr. Sherif"),
-            ("split", "VISA-CASH Payment"),
-        ],
-        string="Payment Method",
-        default=False,
+            ("cash" , "Cash") ,
+            ("visa" , "Visa") ,
+            ("dibsy" , "Dibsy") ,
+            ("fawrn" , "Fawrn - Mr. Sherif") ,
+            ("split" , "VISA-CASH Payment") ,
+        ] ,
+        string="Payment Method" ,
+        default=False ,
     )
 
-    collection_account_id = fields.Many2one(
-        comodel_name="account.account",
-        string="Collection Account",
-        compute="_compute_collection_account_id",
-        readonly=True,
-        check_company=True,
+    collection_account_id = fields.Many2one (
+        comodel_name="account.account" ,
+        string="Collection Account" ,
+        compute="_compute_collection_account_id" ,
+        readonly=True ,
+        check_company=True ,
     )
 
-    split_cash_amount = fields.Monetary(
-        string="Cash Amount",
-        currency_field="currency_id",
-        default=0.0,
+    split_cash_amount = fields.Monetary (
+        string="Cash Amount" ,
+        currency_field="currency_id" ,
+        default=0.0 ,
     )
-    split_visa_amount = fields.Monetary(
-        string="Visa Amount",
-        currency_field="currency_id",
-        default=0.0,
+    split_visa_amount = fields.Monetary (
+        string="Visa Amount" ,
+        currency_field="currency_id" ,
+        default=0.0 ,
     )
 
-    def _get_collection_account_mapping(self):
+    def _get_collection_account_mapping(self) :
         return {
-            "cash": 1769,
-            "visa": 1664,
-            "dibsy": 1789,
-            "fawrn": 1790,
+            "cash" : 1769 ,
+            "visa" : 1664 ,
+            "dibsy" : 1789 ,
+            "fawrn" : 1790 ,
         }
 
-    @api.depends(
-        "payment_method_type",
-        "journal_id",
-        "payment_method_line_id",
+    @api.depends (
+        "payment_method_type" ,
+        "journal_id" ,
+        "payment_method_line_id" ,
     )
-    def _compute_collection_account_id(self):
+    def _compute_collection_account_id(self) :
         Account = self.env["account.account"]
-        for wizard in self:
+        for wizard in self :
             account = False
-            if wizard.payment_method_type == "split":
+            if wizard.payment_method_type == "split" :
                 wizard.collection_account_id = False
                 continue
 
-            if wizard.payment_method_type:
-                account_id = wizard._get_collection_account_mapping().get(
+            if wizard.payment_method_type :
+                account_id = wizard._get_collection_account_mapping ().get (
                     wizard.payment_method_type
                 )
-                if account_id:
-                    account = Account.browse(account_id).exists()
-                    if account and wizard.company_id not in account.company_ids:
+                if account_id :
+                    account = Account.browse ( account_id ).exists ()
+                    if account and wizard.company_id not in account.company_ids :
                         account = False
-            else:
+            else :
                 payment_method_line = wizard.payment_method_line_id
-                if payment_method_line:
+                if payment_method_line :
                     account = payment_method_line.payment_account_id
-                if not account and wizard.journal_id:
+                if not account and wizard.journal_id :
                     account = wizard.journal_id.default_account_id
             wizard.collection_account_id = account
 
-    @api.onchange("payment_method_type")
-    def _onchange_payment_method_type(self):
-        for wizard in self:
-            if wizard.payment_method_type == "split":
+    @api.onchange ( "payment_method_type" )
+    def _onchange_payment_method_type(self) :
+        for wizard in self :
+            if wizard.payment_method_type == "split" :
                 wizard.split_cash_amount = wizard.amount
                 wizard.split_visa_amount = 0.0
                 wizard.collection_account_id = False
@@ -703,35 +895,35 @@ class AccountPaymentRegister(models.TransientModel):
             wizard.split_cash_amount = 0.0
             wizard.split_visa_amount = 0.0
 
-            account_id = wizard._get_collection_account_mapping().get(
+            account_id = wizard._get_collection_account_mapping ().get (
                 wizard.payment_method_type
             )
-            if account_id:
-                account = self.env["account.account"].browse(account_id).exists()
-                if not account:
+            if account_id :
+                account = self.env["account.account"].browse ( account_id ).exists ()
+                if not account :
                     return {
-                        "warning": {
-                            "title": _("Invalid Collection Account"),
-                            "message": _(
+                        "warning" : {
+                            "title" : _ ( "Invalid Collection Account" ) ,
+                            "message" : _ (
                                 "The configured collection account does not exist."
-                            ),
+                            ) ,
                         }
                     }
-                if wizard.company_id not in account.company_ids:
+                if wizard.company_id not in account.company_ids :
                     return {
-                        "warning": {
-                            "title": _("Invalid Company"),
-                            "message": _(
+                        "warning" : {
+                            "title" : _ ( "Invalid Company" ) ,
+                            "message" : _ (
                                 "The selected collection account does not belong "
                                 "to the current company."
-                            ),
+                            ) ,
                         }
                     }
                 wizard.collection_account_id = account
 
-    def _validate_split_payment(self):
-        self.ensure_one()
-        if self.payment_method_type != "split":
+    def _validate_split_payment(self) :
+        self.ensure_one ()
+        if self.payment_method_type != "split" :
             return
 
         currency = self.currency_id
@@ -739,132 +931,132 @@ class AccountPaymentRegister(models.TransientModel):
         visa_amount = self.split_visa_amount or 0.0
         total = self.amount or 0.0
 
-        if cash_amount < 0 or visa_amount < 0:
-            raise UserError(_("Cash and Visa amounts cannot be negative."))
+        if cash_amount < 0 or visa_amount < 0 :
+            raise UserError ( _ ( "Cash and Visa amounts cannot be negative." ) )
 
-        if currency.is_zero(cash_amount + visa_amount):
-            raise UserError(
-                _("Enter a Cash Amount or a Visa Amount for the split payment.")
+        if currency.is_zero ( cash_amount + visa_amount ) :
+            raise UserError (
+                _ ( "Enter a Cash Amount or a Visa Amount for the split payment." )
             )
 
-        if not currency.is_zero((cash_amount + visa_amount) - total):
-            raise UserError(_(
+        if not currency.is_zero ( (cash_amount + visa_amount) - total ) :
+            raise UserError ( _ (
                 "Cash Amount plus Visa Amount must equal the payment amount."
-            ))
+            ) )
 
-        batches = self._get_batches()
+        batches = self._get_batches ()
         if (
-            not self.can_edit_wizard
-            or len(batches) != 1
-            or (
-                len(batches[0]["lines"]) != 1
+                not self.can_edit_wizard
+                or len ( batches ) != 1
+                or (
+                len ( batches[0]["lines"] ) != 1
                 and not self.group_payment
-            )
-        ):
-            raise UserError(_(
+        )
+        ) :
+            raise UserError ( _ (
                 "VISA-CASH Payment can only be used when Odoo creates "
                 "one payment for the selected invoice lines. Select one "
                 "invoice/payment batch or enable grouped payment."
-            ))
+            ) )
 
         Account = self.env["account.account"]
-        for account_id, label in (
-            (CASH_COLLECTION_ACCOUNT_ID, _("Cash")),
-            (VISA_COLLECTION_ACCOUNT_ID, _("Visa")),
-        ):
-            account = Account.browse(account_id).exists()
-            if not account:
-                raise UserError(_(
+        for account_id , label in (
+                (CASH_COLLECTION_ACCOUNT_ID , _ ( "Cash" )) ,
+                (VISA_COLLECTION_ACCOUNT_ID , _ ( "Visa" )) ,
+        ) :
+            account = Account.browse ( account_id ).exists ()
+            if not account :
+                raise UserError ( _ (
                     "%(method)s collection account (ID %(account)s) "
-                    "does not exist.",
-                    method=label,
-                    account=account_id,
-                ))
-            if self.company_id not in account.company_ids:
-                raise UserError(_(
+                    "does not exist." ,
+                    method=label ,
+                    account=account_id ,
+                ) )
+            if self.company_id not in account.company_ids :
+                raise UserError ( _ (
                     "%(method)s collection account does not belong "
-                    "to the current company.",
-                    method=label,
-                ))
+                    "to the current company." ,
+                    method=label ,
+                ) )
 
-    def _get_split_payment_vals(self):
-        if self.payment_method_type != "split":
+    def _get_split_payment_vals(self) :
+        if self.payment_method_type != "split" :
             return {}
         return {
-            "is_split_collection": True,
-            "split_cash_amount": self.split_cash_amount,
-            "split_visa_amount": self.split_visa_amount,
+            "is_split_collection" : True ,
+            "split_cash_amount" : self.split_cash_amount ,
+            "split_visa_amount" : self.split_visa_amount ,
         }
 
-    def _create_payment_vals_from_wizard(self, batch_result):
-        if self.payment_method_type == "split":
-            self._validate_split_payment()
+    def _create_payment_vals_from_wizard(self , batch_result) :
+        if self.payment_method_type == "split" :
+            self._validate_split_payment ()
 
-        vals = super()._create_payment_vals_from_wizard(batch_result)
+        vals = super ()._create_payment_vals_from_wizard ( batch_result )
 
-        if self.payment_method_type == "split":
-            vals.update(self._get_split_payment_vals())
-        elif self.collection_account_id:
+        if self.payment_method_type == "split" :
+            vals.update ( self._get_split_payment_vals () )
+        elif self.collection_account_id :
             vals["collection_account_id"] = self.collection_account_id.id
 
         return vals
 
-    def _create_payment_vals_from_batch(self, batch_result):
-        if self.payment_method_type == "split":
-            self._validate_split_payment()
+    def _create_payment_vals_from_batch(self , batch_result) :
+        if self.payment_method_type == "split" :
+            self._validate_split_payment ()
 
-        vals = super()._create_payment_vals_from_batch(batch_result)
+        vals = super ()._create_payment_vals_from_batch ( batch_result )
 
-        if self.payment_method_type == "split":
-            vals.update(self._get_split_payment_vals())
-        elif self.collection_account_id:
+        if self.payment_method_type == "split" :
+            vals.update ( self._get_split_payment_vals () )
+        elif self.collection_account_id :
             vals["collection_account_id"] = self.collection_account_id.id
 
         return vals
 
-    def _create_payments(self):
-        self.ensure_one()
-        self._validate_split_payment()
-        return super()._create_payments()
+    def _create_payments(self) :
+        self.ensure_one ()
+        self._validate_split_payment ()
+        return super ()._create_payments ()
 
 
 # =============================================================
 # ACCOUNT PAYMENT - COLLECTION ACCOUNT / SPLIT / ANALYTIC
 # =============================================================
 
-class AccountPayment(models.Model):
+class AccountPayment ( models.Model ) :
     _inherit = "account.payment"
 
-    collection_account_id = fields.Many2one(
-        comodel_name="account.account",
-        string="Collection Account",
-        check_company=True,
-        copy=False,
+    collection_account_id = fields.Many2one (
+        comodel_name="account.account" ,
+        string="Collection Account" ,
+        check_company=True ,
+        copy=False ,
     )
 
-    is_split_collection = fields.Boolean(
-        string="Split Cash and Visa Collection",
-        default=False,
-        copy=False,
+    is_split_collection = fields.Boolean (
+        string="Split Cash and Visa Collection" ,
+        default=False ,
+        copy=False ,
     )
-    split_cash_amount = fields.Monetary(
-        string="Cash Amount",
-        currency_field="currency_id",
-        default=0.0,
-        copy=False,
+    split_cash_amount = fields.Monetary (
+        string="Cash Amount" ,
+        currency_field="currency_id" ,
+        default=0.0 ,
+        copy=False ,
     )
-    split_visa_amount = fields.Monetary(
-        string="Visa Amount",
-        currency_field="currency_id",
-        default=0.0,
-        copy=False,
+    split_visa_amount = fields.Monetary (
+        string="Visa Amount" ,
+        currency_field="currency_id" ,
+        default=0.0 ,
+        copy=False ,
     )
 
     # ---------------------------------------------------------
     # ANALYTIC ACCOUNT BY JOURNAL
     # ---------------------------------------------------------
 
-    def _get_journal_analytic_distribution(self):
+    def _get_journal_analytic_distribution(self) :
         """
         Return the analytic distribution configured for the payment journal.
 
@@ -873,59 +1065,59 @@ class AccountPayment(models.Model):
         Journal 68 -> Analytic Account 5
         Journal 69 -> Analytic Account 6
         """
-        self.ensure_one()
+        self.ensure_one ()
 
-        analytic_account_id = PAYMENT_JOURNAL_ANALYTIC_MAPPING.get(
+        analytic_account_id = PAYMENT_JOURNAL_ANALYTIC_MAPPING.get (
             self.journal_id.id
         )
 
-        if not analytic_account_id:
+        if not analytic_account_id :
             return {}
 
-        analytic_account = self.env["account.analytic.account"].browse(
+        analytic_account = self.env["account.analytic.account"].browse (
             analytic_account_id
-        ).exists()
+        ).exists ()
 
-        if not analytic_account:
-            raise UserError(_(
+        if not analytic_account :
+            raise UserError ( _ (
                 "The analytic account with ID %(account_id)s configured "
-                "for journal %(journal_id)s does not exist.",
-                account_id=analytic_account_id,
-                journal_id=self.journal_id.id,
-            ))
+                "for journal %(journal_id)s does not exist." ,
+                account_id=analytic_account_id ,
+                journal_id=self.journal_id.id ,
+            ) )
 
         if (
-            analytic_account.company_id
-            and analytic_account.company_id != self.company_id
-        ):
-            raise UserError(_(
+                analytic_account.company_id
+                and analytic_account.company_id != self.company_id
+        ) :
+            raise UserError ( _ (
                 "The analytic account %(account)s does not belong "
-                "to the payment company.",
-                account=analytic_account.display_name,
-            ))
+                "to the payment company." ,
+                account=analytic_account.display_name ,
+            ) )
 
         return {
-            str(analytic_account.id): 100.0,
+            str ( analytic_account.id ) : 100.0 ,
         }
 
     # ---------------------------------------------------------
     # LIQUIDITY ACCOUNTS
     # ---------------------------------------------------------
 
-    def _get_valid_liquidity_accounts(self):
-        accounts = super()._get_valid_liquidity_accounts()
-        self.ensure_one()
+    def _get_valid_liquidity_accounts(self) :
+        accounts = super ()._get_valid_liquidity_accounts ()
+        self.ensure_one ()
 
-        if self.collection_account_id:
+        if self.collection_account_id :
             accounts |= self.collection_account_id
 
-        if self.is_split_collection:
-            split_accounts = self.env["account.account"].browse([
-                CASH_COLLECTION_ACCOUNT_ID,
-                VISA_COLLECTION_ACCOUNT_ID,
-            ]).exists()
-            split_accounts = split_accounts.filtered(
-                lambda account: self.company_id in account.company_ids
+        if self.is_split_collection :
+            split_accounts = self.env["account.account"].browse ( [
+                CASH_COLLECTION_ACCOUNT_ID ,
+                VISA_COLLECTION_ACCOUNT_ID ,
+            ] ).exists ()
+            split_accounts = split_accounts.filtered (
+                lambda account : self.company_id in account.company_ids
             )
             accounts |= split_accounts
 
@@ -935,73 +1127,73 @@ class AccountPayment(models.Model):
     # SPLIT PAYMENT LIQUIDITY LINES
     # ---------------------------------------------------------
 
-    def _prepare_move_liquidity_lines(self, default_values):
-        self.ensure_one()
+    def _prepare_move_liquidity_lines(self , default_values) :
+        self.ensure_one ()
 
-        normal_lines = super()._prepare_move_liquidity_lines(default_values)
+        normal_lines = super ()._prepare_move_liquidity_lines ( default_values )
 
-        if not self.is_split_collection:
+        if not self.is_split_collection :
             return normal_lines
 
         cash_amount = self.split_cash_amount or 0.0
         visa_amount = self.split_visa_amount or 0.0
         total_amount = self.amount or 0.0
 
-        if not self.currency_id.is_zero(
-            cash_amount + visa_amount - total_amount
-        ):
-            raise UserError(_(
+        if not self.currency_id.is_zero (
+                cash_amount + visa_amount - total_amount
+        ) :
+            raise UserError ( _ (
                 "Cash Amount plus Visa Amount must equal the payment amount."
-            ))
+            ) )
 
-        if not normal_lines:
-            raise UserError(_("Odoo did not prepare a liquidity line."))
+        if not normal_lines :
+            raise UserError ( _ ( "Odoo did not prepare a liquidity line." ) )
 
         template = normal_lines[0]
         sign = 1.0 if self.payment_type == "inbound" else -1.0
 
         cash_amount_currency = sign * cash_amount
         visa_amount_currency = (
-            default_values["amount_currency"] - cash_amount_currency
+                default_values["amount_currency"] - cash_amount_currency
         )
 
-        cash_balance = self.currency_id._convert(
-            cash_amount_currency,
-            self.company_id.currency_id,
-            self.company_id,
-            self.date,
+        cash_balance = self.currency_id._convert (
+            cash_amount_currency ,
+            self.company_id.currency_id ,
+            self.company_id ,
+            self.date ,
         )
         visa_balance = default_values["balance"] - cash_balance
 
         # Apply analytic account based on the payment journal.
-        analytic_distribution = self._get_journal_analytic_distribution()
+        analytic_distribution = self._get_journal_analytic_distribution ()
 
         result = []
 
-        if not self.currency_id.is_zero(cash_amount):
-            cash_line = dict(template)
-            cash_line.update({
-                "account_id": CASH_COLLECTION_ACCOUNT_ID,
-                "amount_currency": cash_amount_currency,
-                "balance": cash_balance,
-            })
-            if analytic_distribution:
+        if not self.currency_id.is_zero ( cash_amount ) :
+            cash_line = dict ( template )
+            cash_line.update ( {
+                "account_id" : CASH_COLLECTION_ACCOUNT_ID ,
+                "amount_currency" : cash_amount_currency ,
+                "balance" : cash_balance ,
+            } )
+            if analytic_distribution :
                 cash_line["analytic_distribution"] = analytic_distribution
-            result.append(cash_line)
+            result.append ( cash_line )
 
-        if not self.currency_id.is_zero(visa_amount):
-            visa_line = dict(template)
-            visa_line.update({
-                "account_id": VISA_COLLECTION_ACCOUNT_ID,
-                "amount_currency": visa_amount_currency,
-                "balance": visa_balance,
-            })
-            if analytic_distribution:
+        if not self.currency_id.is_zero ( visa_amount ) :
+            visa_line = dict ( template )
+            visa_line.update ( {
+                "account_id" : VISA_COLLECTION_ACCOUNT_ID ,
+                "amount_currency" : visa_amount_currency ,
+                "balance" : visa_balance ,
+            } )
+            if analytic_distribution :
                 visa_line["analytic_distribution"] = analytic_distribution
-            result.append(visa_line)
+            result.append ( visa_line )
 
-        if not result:
-            raise UserError(_("The split payment amounts cannot both be zero."))
+        if not result :
+            raise UserError ( _ ( "The split payment amounts cannot both be zero." ) )
 
         return result
 
@@ -1010,39 +1202,39 @@ class AccountPayment(models.Model):
     # ---------------------------------------------------------
 
     def _prepare_move_line_default_vals(
-        self,
-        write_off_line_vals=None,
-        force_balance=None,
-    ):
-        self.ensure_one()
+            self ,
+            write_off_line_vals=None ,
+            force_balance=None ,
+    ) :
+        self.ensure_one ()
 
-        line_vals_list = super()._prepare_move_line_default_vals(
-            write_off_line_vals=write_off_line_vals,
-            force_balance=force_balance,
+        line_vals_list = super ()._prepare_move_line_default_vals (
+            write_off_line_vals=write_off_line_vals ,
+            force_balance=force_balance ,
         )
 
         # Split payments already have their destination accounts
         # and analytic distribution assigned in _prepare_move_liquidity_lines.
-        if self.is_split_collection:
+        if self.is_split_collection :
             return line_vals_list
 
         original_liquidity_account = (
-            self.outstanding_account_id
-            or self.journal_id.default_account_id
+                self.outstanding_account_id
+                or self.journal_id.default_account_id
         )
 
-        analytic_distribution = self._get_journal_analytic_distribution()
+        analytic_distribution = self._get_journal_analytic_distribution ()
 
         # Apply the collection account and analytic distribution
         # to the payment liquidity line.
-        if original_liquidity_account:
-            for line_vals in line_vals_list:
-                if line_vals.get("account_id") == original_liquidity_account.id:
+        if original_liquidity_account :
+            for line_vals in line_vals_list :
+                if line_vals.get ( "account_id" ) == original_liquidity_account.id :
 
-                    if self.collection_account_id:
+                    if self.collection_account_id :
                         line_vals["account_id"] = self.collection_account_id.id
 
-                    if analytic_distribution:
+                    if analytic_distribution :
                         line_vals["analytic_distribution"] = (
                             analytic_distribution
                         )
