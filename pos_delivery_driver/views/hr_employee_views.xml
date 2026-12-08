@@ -21,13 +21,13 @@
                         <field name="is_pos_cashier"
                                widget="boolean_toggle"/>
 
-                        <field name="pos_config_id"
+                        <!-- <field name="pos_config_id"
                                string="Assigned Point of Sale"
                                widget="many2one"
                                domain="[('company_id', '=', company_id)]"
                                invisible="not is_pos_cashier"
                                required="is_pos_cashier"
-                               options="{'no_create': True, 'no_open': True}"/>
+                               options="{'no_create': True, 'no_open': True}"/> -->
 
                     </group>
 
