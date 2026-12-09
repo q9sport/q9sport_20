@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- =====================================================
+             Q9SPORT - RECEIPT STYLE
+             ODOO 20 ENTERPRISE
+        ====================================================== -->
+
+        <template id="q9_pos_receipt_style"
+                  inherit_id="point_of_sale.pos_order_receipt_style">
+
+            <xpath expr="//style" position="inside">
+
+                #pos-receipt {
+                    direction: ltr !important;
+                    text-align: center !important;
+                    background: #fff !important;
+                    color: #202b3b !important;
+                    font-family: Arial, "Noto Sans Arabic",
+                        "DejaVu Sans", sans-serif !important;
+                }
+
+                #pos-receipt .q9-ar {
+                    direction: rtl !important;
+                    unicode-bidi: isolate !important;
+                    text-align: right !important;
+                    font-family: "Noto Sans Arabic",
+                        "DejaVu Sans", Arial, sans-serif !important;
+                }
+
+                #pos-receipt .q9-en {
+                    direction: ltr !important;
+                    unicode-bidi: isolate !important;
+                    text-align: left !important;
+                }
+
+                /* PRODUCT TABLE */
+
+                #pos-receipt .q9-product-table {
+                    width: 100% !important;
+                    table-layout: fixed !important;
+                    border-collapse: collapse !important;
+                    margin: 10px 0 !important;
+                }
+
+                #pos-receipt .q9-product-table th {
+                    background: #344f70 !important;
+                    color: #fff !important;
+                    padding: 10px 3px !important;
+                    text-align: center !important;
+                    font-size: 12px !important;
+                    font-weight: 900 !important;
+                    border: 0 !important;
+                }
+
+                #pos-receipt .q9-product-table td {
+                    padding: 10px 4px !important;
+                    border: 0 !important;
+                    border-bottom: 1px solid #dce3eb !important;
+                    vertical-align: middle !important;
+                    text-align: center !important;
+                }
+
+                #pos-receipt .q9-product-table th:nth-child(1),
+                #pos-receipt .q9-product-table td:nth-child(1) {
+                    width: 40% !important;
+                    text-align: left !important;
+                }
+
+                #pos-receipt .q9-product-table th:nth-child(2),
+                #pos-receipt .q9-product-table td:nth-child(2) {
+                    width: 20% !important;
+                }
+
+                #pos-receipt .q9-product-table th:nth-child(3),
+                #pos-receipt .q9-product-table td:nth-child(3) {
+                    width: 13% !important;
+                }
+
+                #pos-receipt .q9-product-table th:nth-child(4),
+                #pos-receipt .q9-product-table td:nth-child(4) {
+                    width: 27% !important;
+                    text-align: right !important;
+                }
+
+                #pos-receipt .q9-product-name {
+                    display: block !important;
+                    color: #263e5b !important;
+                    font-size: 14px !important;
+                    font-weight: 900 !important;
+                    line-height: 1.6 !important;
+                    overflow-wrap: anywhere !important;
+                }
+
+                #pos-receipt .q9-product-unit {
+                    display: block !important;
+                    color: #657386 !important;
+                    font-size: 11px !important;
+                    line-height: 1.5 !important;
+                }
+
+                #pos-receipt .q9-product-number {
+                    direction: ltr !important;
+                    unicode-bidi: isolate !important;
+                    white-space: nowrap !important;
+                    font-size: 13px !important;
+                    font-weight: 900 !important;
+                    font-variant-numeric: tabular-nums !important;
+                }
+
+                #pos-receipt .q9-product-total {
+                    color: #344f70 !important;
+                    font-size: 14px !important;
+                    font-weight: 900 !important;
+                }
+
+                #pos-receipt .q9-product-discount {
+                    display: block !important;
+                    background: #fff8eb !important;
+                    color: #755722 !important;
+                    padding: 5px 4px !important;
+                    margin-top: 6px !important;
+                    border-top: 1px dashed #b08b4d !important;
+                    font-size: 10.5px !important;
+                    line-height: 1.8 !important;
+                    text-align: left !important;
+                }
+
+                /* =================================================
+                   CUSTOMER INFORMATION - THREE COLUMN TABLE
+                   ARABIC | VALUE | ENGLISH
+                ================================================= */
+
+                #pos-receipt .q9-customer-box {
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    margin: 14px 0 !important;
+                    padding: 12px 9px !important;
+                    background: #f5f7fa !important;
+                    border: 1px solid #dce3eb !important;
+                    border-right: 4px solid #b08b4d !important;
+                    border-radius: 7px !important;
+                    direction: ltr !important;
+                    text-align: center !important;
+                    font-family: Arial, "Noto Sans Arabic",
+                        "DejaVu Sans", sans-serif !important;
+                }
+
+                /* CUSTOMER HEADER */
+
+                #pos-receipt .q9-customer-heading {
+                    display: block !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    color: #344f70 !important;
+                    font-size: 14px !important;
+                    font-weight: 900 !important;
+                    text-align: center !important;
+                    direction: rtl !important;
+                    padding: 4px 0 10px !important;
+                    margin-bottom: 10px !important;
+                    border-bottom: 1px solid #d5dce5 !important;
+                }
+
+                /* CUSTOMER TABLE */
+
+                #pos-receipt .q9-customer-table {
+                    width: 100% !important;
+                    table-layout: fixed !important;
+                    border-collapse: separate !important;
+                    border-spacing: 5px 7px !important;
+                    margin: 0 !important;
+                    direction: ltr !important;
+                }
+
+                #pos-receipt .q9-customer-table td {
+                    width: 33.333% !important;
+                    box-sizing: border-box !important;
+                    padding: 9px 3px !important;
+                    text-align: center !important;
+                    vertical-align: middle !important;
+                    border-radius: 5px !important;
+                    overflow-wrap: anywhere !important;
+                    word-break: normal !important;
+                    line-height: 1.7 !important;
+                    font-size: 11px !important;
+                }
+
+                /* ARABIC COLUMN */
+
+                #pos-receipt .q9-ar-cell {
+                    direction: rtl !important;
+                    unicode-bidi: isolate !important;
+                    background: #e9eef4 !important;
+                    color: #344f70 !important;
+                    font-size: 11px !important;
+                    font-weight: 900 !important;
+                }
+
+                /* VALUE COLUMN */
+
+                #pos-receipt .q9-value-cell {
+                    direction: auto !important;
+                    unicode-bidi: isolate !important;
+                    background: #ffffff !important;
+                    border: 1px solid #dce3eb !important;
+                    color: #263e5b !important;
+                    font-size: 12px !important;
+                    font-weight: 900 !important;
+                }
+
+                /* ENGLISH COLUMN */
+
+                #pos-receipt .q9-en-cell {
+                    direction: ltr !important;
+                    unicode-bidi: isolate !important;
+                    background: #f0eee8 !important;
+                    color: #755f3e !important;
+                    font-size: 10px !important;
+                    font-weight: 800 !important;
+                }
+
+                /* =================================================
+                   UNIFIED FOOTER
+                ================================================= */
+
+                #pos-receipt .q9-footer-card {
+                    direction: rtl !important;
+                    text-align: center !important;
+                    margin: 15px 0 5px !important;
+                    padding: 13px 9px !important;
+                    background: #f7f9fc !important;
+                    border: 1.5px solid #344f70 !important;
+                    border-radius: 10px !important;
+                    color: #263e5b !important;
+                    font-family: "Noto Sans Arabic",
+                        "DejaVu Sans", Arial, sans-serif !important;
+                    font-size: 11px !important;
+                    line-height: 1.9 !important;
+                }
+
+                #pos-receipt .q9-footer-thanks {
+                    padding: 5px 0 9px !important;
+                }
+
+                #pos-receipt .q9-footer-emoji {
+                    font-size: 23px !important;
+                    line-height: 1.5 !important;
+                }
+
+                #pos-receipt .q9-footer-main-ar {
+                    color: #344f70 !important;
+                    font-size: 16px !important;
+                    font-weight: 900 !important;
+                }
+
+                #pos-receipt .q9-footer-sub-ar {
+                    color: #657386 !important;
+                    font-size: 11px !important;
+                }
+
+                #pos-receipt .q9-footer-divider {
+                    display: block !important;
+                    height: 1px !important;
+                    margin: 8px 5px !important;
+                    background: #d8e0e9 !important;
+                    border: 0 !important;
+                }
+
+                #pos-receipt .q9-policy-heading {
+                    color: #9b783d !important;
+                    font-size: 13px !important;
+                    font-weight: 900 !important;
+                    margin-bottom: 5px !important;
+                }
+
+                #pos-receipt .q9-policy-line {
+                    color: #4d5b6c !important;
+                    font-size: 10.5px !important;
+                    line-height: 1.9 !important;
+                }
+
+                #pos-receipt .q9-contact-label {
+                    color: #344f70 !important;
+                    font-weight: 800 !important;
+                    font-size: 11px !important;
+                }
+
+                #pos-receipt .q9-contact-number {
+                    direction: ltr !important;
+                    unicode-bidi: isolate !important;
+                    color: #344f70 !important;
+                    font-size: 21px !important;
+                    font-weight: 900 !important;
+                    letter-spacing: 1px !important;
+                }
+
+                #pos-receipt .q9-footer-final {
+                    color: #344f70 !important;
+                    font-weight: 900 !important;
+                    font-size: 12px !important;
+                }
+
+                #pos-receipt .q9-footer-brand {
+                    direction: ltr !important;
+                    color: #b08b4d !important;
+                    font-size: 18px !important;
+                    font-weight: 900 !important;
+                    letter-spacing: 3px !important;
+                    margin-top: 5px !important;
+                }
+
+            </xpath>
+        </template>
+
+
+        <!-- =====================================================
+             Q9SPORT - CUSTOMER SECTION
+        ====================================================== -->
+
+        <template id="q9_pos_receipt_customer"
+                  inherit_id="point_of_sale.pos_order_receipt_header">
+
+            <xpath expr="//div[@name='partner_info']"
+                   position="replace">
+
+                <div name="partner_info">
+
+                    <div class="q9-customer-box"
+                         t-if="partner or order.get('mobile')">
+
+                        <div class="q9-customer-heading">
+                            👤 العميل / Customer
+                        </div>
+
+                        <table class="q9-customer-table">
+                            <tbody>
+
+                                <!-- NAME -->
+
+                                <tr t-if="partner and partner.get('name')">
+                                    <td class="q9-ar-cell">الاسم</td>
+                                    <td class="q9-value-cell">
+                                        <t t-out="partner['name']"/>
+                                    </td>
+                                    <td class="q9-en-cell">Name</td>
+                                </tr>
+
+                                <!-- PHONE -->
+
+                                <tr t-if="order.get('mobile') or (partner and partner.get('phone'))">
+                                    <td class="q9-ar-cell">الهاتف</td>
+                                    <td class="q9-value-cell">
+                                        <t t-if="order.get('mobile')"
+                                           t-out="order['mobile']"/>
+                                        <t t-else=""
+                                           t-out="partner['phone']"/>
+                                    </td>
+                                    <td class="q9-en-cell">Phone</td>
+                                </tr>
+
+                                <!-- ADDRESS -->
+
+                                <tr t-if="partner and partner.get('street')">
+                                    <td class="q9-ar-cell">العنوان</td>
+                                    <td class="q9-value-cell">
+                                        <t t-out="partner['street']"/>
+                                    </td>
+                                    <td class="q9-en-cell">Address</td>
+                                </tr>
+
+                                <!-- ADDRESS DETAILS -->
+
+                                <tr t-if="partner and partner.get('street2')">
+                                    <td class="q9-ar-cell">تفاصيل العنوان</td>
+                                    <td class="q9-value-cell">
+                                        <t t-out="partner['street2']"/>
+                                    </td>
+                                    <td class="q9-en-cell">Address Details</td>
+                                </tr>
+
+                                <!-- CITY -->
+
+                                <tr t-if="partner and (partner.get('city') or partner.get('zip'))">
+                                    <td class="q9-ar-cell">المدينة</td>
+                                    <td class="q9-value-cell">
+                                        <t t-out="partner.get('city') or ''"/>
+                                        <t t-if="partner.get('zip')">
+                                            - <t t-out="partner['zip']"/>
+                                        </t>
+                                    </td>
+                                    <td class="q9-en-cell">City</td>
+                                </tr>
+
+                                <!-- VAT -->
+
+                                <tr t-if="partner and partner.get('vat')">
+                                    <td class="q9-ar-cell">الرقم الضريبي</td>
+                                    <td class="q9-value-cell">
+                                        <t t-out="partner['vat']"/>
+                                    </td>
+                                    <td class="q9-en-cell">VAT</td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </xpath>
+
+        </template>
+
+
+        <!-- =====================================================
+             Q9SPORT - MAIN PRODUCT TABLE
+             Product | Unit Price | Quantity | Total
+        ====================================================== -->
+
+        <template id="q9_pos_receipt_product_table"
+                  inherit_id="point_of_sale.pos_order_receipt">
+
+            <xpath expr="//table[@t-foreach='lines']"
+                   position="replace">
+
+                <table class="q9-product-table"
+                       t-if="not conditions.get('simplified_receipt')">
+
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>سعر الوحدة</th>
+                            <th>الكمية</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <t t-foreach="lines" t-as="line">
+                            <tr>
+
+                                <!-- PRODUCT NAME -->
+
+                                <td>
+                                    <span class="q9-product-name">
+                                        <t t-out="line['product_data']['display_name']"/>
+                                    </span>
+
+                                    <span class="q9-product-unit"
+                                          t-if="not conditions['basic_receipt']
+                                                and not line['is_service_fee_line']">
+                                        <t t-out="line['product_uom_name']"/>
+                                    </span>
+
+                                    <!-- DISCOUNT -->
+
+                                    <div class="q9-product-discount"
+                                         t-if="line['discount']
+                                               and not conditions['basic_receipt']
+                                               and not line['combo_parent_id']">
+
+                                        <div>
+                                            🏷️  الخصم:
+                                            <!-- <strong>
+                                                <t t-out="'%.2f' % line['discount']"/>%
+                                            </strong> -->
+                                        </div>
+
+                                        <div>
+                                            السعر قبل الخصم:
+                                            <strong>
+                                                <t t-out="line['no_discount_price']"/>
+                                            </strong>
+                                        </div>
+
+                                        <div>
+                                            السعر بعد الخصم:
+                                            <strong>
+                                                <t t-out="line['unit_price']"/>
+                                            </strong>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- CUSTOMER NOTE -->
+
+                                    <div t-if="line['customer_note']"
+                                         class="q9-product-unit">
+
+                                        <strong>ملاحظة:</strong>
+                                        <t t-out="line['customer_note']"/>
+
+                                    </div>
+                                </td>
+
+                                <!-- UNIT PRICE -->
+
+                                <td>
+                                    <span class="q9-product-number">
+                                        <t t-if="line['unit_price']">
+                                            <t t-out="line['unit_price']"/>
+                                        </t>
+                                        <t t-else="">-</t>
+                                    </span>
+                                </td>
+
+                                <!-- QUANTITY -->
+
+                                <td>
+                                    <span class="q9-product-number">
+                                        <t t-out="line['qty']"/>
+                                    </span>
+                                </td>
+
+                                <!-- TOTAL -->
+
+                                <td>
+                                    <span class="q9-product-number q9-product-total">
+                                        <t t-out="line['price_subtotal_incl']"/>
+                                    </span>
+                                </td>
+
+                            </tr>
+                        </t>
+                    </tbody>
+
+                </table>
+
+            </xpath>
+        </template>
+
+
+        <!-- =====================================================
+             Q9SPORT - PRODUCT INFORMATION
+        ====================================================== -->
+
+        <template id="q9_pos_orderline_information"
+                  inherit_id="point_of_sale.pos_orderline_receipt_information">
+
+            <xpath expr="//div[@name='product-name']"
+                   position="attributes">
+
+                <attribute name="class"
+                           add="q9-product q9-en"
+                           separator=" "/>
+
+            </xpath>
+
+            <xpath expr="//span[@name='standard-unit-price']"
+                   position="attributes">
+
+                <attribute name="class"
+                           add="q9-unit-price q9-en"
+                           separator=" "/>
+
+            </xpath>
+
+        </template>
+
+
+        <!-- =====================================================
+             Q9SPORT - COMPLETE UNIFIED FOOTER
+        ====================================================== -->
+
+        <template id="q9_pos_receipt_footer"
+                  inherit_id="point_of_sale.pos_order_receipt">
+
+            <xpath expr="//t[@t-call='point_of_sale.pos_order_receipt_footer']"
+                   position="replace">
+
+                <div class="q9-footer-card">
+
+                    <!-- THANK YOU -->
+
+                    <div class="q9-footer-thanks">
+
+                        <div class="q9-footer-emoji">
+                            💙 🛍️ ⭐
+                        </div>
+
+                        <div class="q9-footer-main-ar">
+                            شكراً لتسوقكم معنا
+                        </div>
+
+                        <div class="q9-footer-sub-ar">
+                            يسعدنا خدمتكم دائماً
+                        </div>
+
+                    </div>
+
+                    <div class="q9-footer-divider"/>
+
+                    <!-- COMPANY INFORMATION -->
+
+                    <div class="q9-company-footer">
+
+                        <div name="footer"/>
+
+                        <t t-call="point_of_sale.company_info_receipt"/>
+
+                        <div t-if="config['receipt_footer']"
+                             class="q9-config-footer"
+                             style="white-space:pre-line"
+                             t-out="config['receipt_footer']"/>
+
+                    </div>
+
+                    <div class="q9-footer-divider"/>
+
+                    <!-- RETURN POLICY -->
+
+                    <div class="q9-policy">
+
+                        <div class="q9-policy-heading">
+                            🔄 سياسة الاستبدال والاسترجاع
+                        </div>
+
+                        <div class="q9-policy-line">
+                            👕 يمكن استبدال الملابس خلال 7 أيام فقط
+                        </div>
+
+                        <div class="q9-policy-line">
+                            🧾 مع أصل الفاتورة وفي حالتها الأصلية
+                        </div>
+
+                        <div class="q9-policy-line">
+                            🚫 لا يمكن إرجاع أو تبديل الإكسسوارات
+                        </div>
+
+                        <div class="q9-policy-line">
+                            🏷️ وقت العروض يمكن الاستبدال خلال 3 أيام فقط
+                        </div>
+
+                        <div class="q9-policy-line">
+                            💵 لا يوجد استرجاع نقدي
+                        </div>
+
+                    </div>
+
+                    <div class="q9-footer-divider"/>
+
+                    <!-- CONTACT -->
+
+                    <div class="q9-contact-footer">
+
+                        <div class="q9-contact-label">
+                            📞 للتواصل معنا يرجى الاتصال على
+                        </div>
+
+                        <div class="q9-contact-number">
+                            70704858
+                        </div>
+
+                    </div>
+
+                    <div class="q9-footer-divider"/>
+
+                    <!-- FINAL MESSAGE -->
+
+                    <div class="q9-footer-final">
+                        ⭐ نتمنى زيارتكم مرة أخرى ⭐
+                    </div>
+
+                    <div class="q9-footer-brand">
+                        Q9SPORT
+                    </div>
+
+                </div>
+
+            </xpath>
+
+        </template>
+
+    </data>
+</odoo>

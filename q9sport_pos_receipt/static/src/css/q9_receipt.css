@@ -1,0 +1,383 @@
+/* ==========================================================
+   Q9SPORT ROYAL PROFESSIONAL RECEIPT
+   ODOO 20 ENTERPRISE
+   NAVY / GOLD
+========================================================== */
+
+/* ==========================================================
+   PRODUCT TABLE
+========================================================== */
+
+#pos-receipt .q9-product-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    margin: 10px 0 !important;
+    font-size: 12px !important;
+}
+
+#pos-receipt .q9-product-table thead {
+    display: table-header-group !important;
+}
+
+#pos-receipt .q9-product-table thead tr {
+    background: #344f70 !important;
+}
+
+#pos-receipt .q9-product-table th {
+    padding: 10px 3px !important;
+    background: #344f70 !important;
+    color: #fff !important;
+    border: 0 !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    line-height: 1.6 !important;
+}
+
+#pos-receipt .q9-product-table tbody tr {
+    border-bottom: 1px solid #dce3eb !important;
+    break-inside: avoid !important;
+}
+
+#pos-receipt .q9-product-table tbody td {
+    padding: 10px 4px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #dce3eb !important;
+    font-size: 13px !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+}
+
+#pos-receipt .q9-product-table th:nth-child(1),
+#pos-receipt .q9-product-table td:nth-child(1) {
+    width: 40% !important;
+    text-align: left !important;
+}
+
+#pos-receipt .q9-product-table th:nth-child(2),
+#pos-receipt .q9-product-table td:nth-child(2) {
+    width: 20% !important;
+}
+
+#pos-receipt .q9-product-table th:nth-child(3),
+#pos-receipt .q9-product-table td:nth-child(3) {
+    width: 13% !important;
+}
+
+#pos-receipt .q9-product-table th:nth-child(4),
+#pos-receipt .q9-product-table td:nth-child(4) {
+    width: 27% !important;
+    text-align: right !important;
+}
+
+/* PRODUCT NAME */
+
+#pos-receipt .q9-product-name {
+    display: block !important;
+    color: #263e5b !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    line-height: 1.6 !important;
+    overflow-wrap: anywhere !important;
+}
+
+/* PRODUCT UNIT */
+
+#pos-receipt .q9-product-unit {
+    display: block !important;
+    color: #657386 !important;
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+}
+
+/* NUMBERS */
+
+#pos-receipt .q9-product-number {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+}
+
+#pos-receipt .q9-product-total {
+    color: #344f70 !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+}
+
+/* DISCOUNT */
+
+#pos-receipt .q9-product-discount {
+    display: block !important;
+    margin-top: 6px !important;
+    padding: 5px 4px !important;
+    background: #fff8eb !important;
+    border-top: 1px dashed #b08b4d !important;
+    color: #755722 !important;
+    font-size: 10.5px !important;
+    line-height: 1.8 !important;
+    text-align: left !important;
+}
+
+/* ==========================================================
+   CUSTOMER INFORMATION
+   THREE COLUMNS:
+   ARABIC | VALUE | ENGLISH
+========================================================== */
+
+#pos-receipt .q9-customer-box {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 14px 0 !important;
+    padding: 12px 9px !important;
+    background: #f5f7fa !important;
+    border: 1px solid #dce3eb !important;
+    border-right: 4px solid #b08b4d !important;
+    border-radius: 7px !important;
+    direction: ltr !important;
+    text-align: center !important;
+    font-family: Arial, "Noto Sans Arabic",
+        "DejaVu Sans", sans-serif !important;
+}
+
+/* CUSTOMER HEADER - CENTERED */
+
+#pos-receipt .q9-customer-heading {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    color: #344f70 !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+    direction: rtl !important;
+    padding: 4px 0 10px !important;
+    margin-bottom: 10px !important;
+    border-bottom: 1px solid #d5dce5 !important;
+}
+
+/* CUSTOMER TABLE */
+
+#pos-receipt .q9-customer-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 5px 7px !important;
+    margin: 0 !important;
+    direction: ltr !important;
+}
+
+/* TABLE CELLS */
+
+#pos-receipt .q9-customer-table td {
+    width: 33.333% !important;
+    box-sizing: border-box !important;
+    padding: 9px 3px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    border-radius: 5px !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    line-height: 1.7 !important;
+    font-size: 11px !important;
+}
+
+/* ARABIC COLUMN */
+
+#pos-receipt .q9-ar-cell {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    background: #e9eef4 !important;
+    color: #344f70 !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+}
+
+/* VALUE COLUMN */
+
+#pos-receipt .q9-value-cell {
+    direction: auto !important;
+    unicode-bidi: isolate !important;
+    background: #ffffff !important;
+    border: 1px solid #dce3eb !important;
+    color: #263e5b !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+}
+
+/* ENGLISH COLUMN */
+
+#pos-receipt .q9-en-cell {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    background: #f0eee8 !important;
+    color: #755f3e !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+}
+
+/* ==========================================================
+   UNIFIED FOOTER CARD
+========================================================== */
+
+#pos-receipt .q9-footer-card {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    direction: rtl !important;
+    text-align: center !important;
+    margin: 15px 0 5px !important;
+    padding: 13px 9px !important;
+    background: #f7f9fc !important;
+    border: 1.5px solid #344f70 !important;
+    border-radius: 10px !important;
+    color: #263e5b !important;
+    font-family: "Noto Sans Arabic",
+        "DejaVu Sans", Arial, sans-serif !important;
+    font-size: 11px !important;
+    line-height: 1.9 !important;
+    overflow: hidden !important;
+}
+
+/* THANK YOU */
+
+#pos-receipt .q9-footer-thanks {
+    padding: 5px 0 9px !important;
+}
+
+#pos-receipt .q9-footer-emoji {
+    font-size: 23px !important;
+    line-height: 1.5 !important;
+}
+
+#pos-receipt .q9-footer-main-ar {
+    color: #344f70 !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+}
+
+#pos-receipt .q9-footer-sub-ar {
+    color: #657386 !important;
+    font-size: 11px !important;
+}
+
+/* INTERNAL DIVIDERS */
+
+#pos-receipt .q9-footer-divider {
+    display: block !important;
+    width: 100% !important;
+    height: 1px !important;
+    margin: 8px 5px !important;
+    background: #d8e0e9 !important;
+    border: 0 !important;
+}
+
+/* COMPANY INFORMATION */
+
+#pos-receipt .q9-company-footer {
+    text-align: center !important;
+    direction: rtl !important;
+    line-height: 1.8 !important;
+}
+
+/* RETURN POLICY */
+
+#pos-receipt .q9-policy-heading {
+    color: #9b783d !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    margin-bottom: 5px !important;
+}
+
+#pos-receipt .q9-policy-line {
+    color: #4d5b6c !important;
+    font-size: 10.5px !important;
+    line-height: 1.9 !important;
+}
+
+/* CONTACT */
+
+#pos-receipt .q9-contact-label {
+    color: #344f70 !important;
+    font-weight: 800 !important;
+    font-size: 11px !important;
+}
+
+#pos-receipt .q9-contact-number {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    color: #344f70 !important;
+    font-size: 21px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1px !important;
+}
+
+/* FINAL MESSAGE */
+
+#pos-receipt .q9-footer-final {
+    color: #344f70 !important;
+    font-weight: 900 !important;
+    font-size: 12px !important;
+}
+
+/* BRAND */
+
+#pos-receipt .q9-footer-brand {
+    direction: ltr !important;
+    color: #b08b4d !important;
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    letter-spacing: 3px !important;
+    margin-top: 5px !important;
+}
+
+/* ==========================================================
+   PRINT
+========================================================== */
+
+@media print {
+
+    #pos-receipt .q9-product-table thead {
+        display: table-header-group !important;
+    }
+
+    #pos-receipt .q9-product-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #pos-receipt .q9-customer-table {
+        border-spacing: 5px 7px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #pos-receipt .q9-customer-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #pos-receipt .q9-footer-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #pos-receipt .q9-customer-box {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    #pos-receipt .q9-product-table th,
+    #pos-receipt .q9-product-table td {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
