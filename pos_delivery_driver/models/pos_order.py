@@ -20,14 +20,7 @@ PAYMENT_JOURNAL_ANALYTIC_MAPPING = {
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
-    # =====================================================
-    # EMPLOYEE inventory
-    # =====================================================
-    assigned_warehouse_id = fields.Many2one(
-        'stock.warehouse',
-        string='Assigned Warehouse',
-        index=True,
-    )
+   
 
     # =====================================================
     # EMPLOYEE ROLES
