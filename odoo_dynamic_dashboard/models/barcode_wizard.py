@@ -13,7 +13,7 @@ def _get_product_field_val(product, fname, env, purchase_line=None):
     """
     Retrieve formatted product value.
     Supports Arabic name, barcode, QR, currency, category,
-    purchase price and normal product fields.
+    sales price and normal product fields.
     """
 
     if not product:
@@ -46,37 +46,15 @@ def _get_product_field_val(product, fname, env, purchase_line=None):
             or str(product.id)
         )
 
-    # Currency
+    # Currency: Sales Price is stored/displayed in the company's currency.
     elif fname == 'currency_id':
-        currency = (
-            purchase_line.currency_id
-            if purchase_line and purchase_line.currency_id
-            else (
-                purchase_line.order_id.currency_id
-                if purchase_line and purchase_line.order_id
-                else env.company.currency_id
-            )
-        )
-        return currency.name or ''
+        return env.company.currency_id.name or ''
 
     elif fname == 'currency_symbol':
-        currency = (
-            purchase_line.currency_id
-            if purchase_line and purchase_line.currency_id
-            else (
-                purchase_line.order_id.currency_id
-                if purchase_line and purchase_line.order_id
-                else env.company.currency_id
-            )
-        )
-        return currency.symbol or ''
+        return env.company.currency_id.symbol or ''
 
-    # Purchase Price
+    # Sales Price (never use the Purchase Order unit price).
     elif fname == 'price_unit':
-        # Keep Purchase Order unit price unchanged. For the standalone
-        # Products list, show the product's configured Sales Price.
-        if purchase_line:
-            return str(purchase_line.price_unit)
         return str(product.list_price or 0.0)
 
     # Product Category
@@ -131,7 +109,7 @@ def _prepare_purchase_barcode_data(env, wizard):
     Prepare barcode report data using purchase order lines.
 
     Each product is converted into report data containing:
-    Arabic name, English name, barcode, QR, purchase price,
+    Arabic name, English name, barcode, QR, sales price,
     currency, quantity and dynamic field values.
     """
 
@@ -172,27 +150,12 @@ def _prepare_purchase_barcode_data(env, wizard):
             or ''
         )
 
-        # Purchase Price
-        # Price source:
-        # 1) Purchase Order flow: exact purchase.order.line price_unit.
-        # 2) Product list flow: product.template/product.product list_price.
-        # No fallback from a valid zero PO price to Sales Price.
-        if purchase_line:
-            purchase_price = purchase_line.price_unit
-            currency = (
-                purchase_line.currency_id
-                or purchase_line.order_id.currency_id
-                or env.company.currency_id
-            )
-        elif wizard.purchase_order_id:
-            purchase_price = wizard_line.price_unit or 0.0
-            currency = (
-                wizard.purchase_order_id.currency_id
-                or env.company.currency_id
-            )
-        else:
-            purchase_price = product.list_price or 0.0
-            currency = env.company.currency_id
+        # Sales Price
+        # Always use the product's configured Sales Price (list_price),
+        # including when the wizard was opened from a Purchase Order.
+        # Sales Price uses the company's currency, not the PO currency.
+        sales_price = product.list_price or 0.0
+        currency = env.company.currency_id
 
         # Quantity
         quantity = max(
@@ -251,7 +214,7 @@ def _prepare_purchase_barcode_data(env, wizard):
 
             'categ_name': category_name,
 
-            'price': str(currency.round(purchase_price or 0.0)),
+            'price': str(currency.round(sales_price)),
 
             'currency_id': currency.name or '',
             'currency_symbol': currency.symbol or '',
@@ -474,8 +437,8 @@ class PurchaseOrderBarcodeWizardLine(models.TransientModel):
     )
 
     price_unit = fields.Float(
-        string='Purchase Price',
-        related='purchase_line_id.price_unit',
+        string='Sales Price',
+        compute='_compute_display_price',
         readonly=True,
     )
 
@@ -494,24 +457,15 @@ class PurchaseOrderBarcodeWizardLine(models.TransientModel):
     @api.depends(
         'product_id',
         'product_id.list_price',
-        'purchase_line_id',
-        'purchase_line_id.price_unit',
-        'purchase_line_id.currency_id',
-        'purchase_line_id.order_id.currency_id',
     )
     def _compute_display_price(self):
         for line in self:
-            if line.purchase_line_id:
-                purchase_line = line.purchase_line_id
-                line.display_price = purchase_line.price_unit
-                line.display_currency_id = (
-                    purchase_line.currency_id
-                    or purchase_line.order_id.currency_id
-                    or line.env.company.currency_id
-                )
-            else:
-                line.display_price = line.product_id.list_price if line.product_id else 0.0
-                line.display_currency_id = line.env.company.currency_id
+            sales_price = line.product_id.list_price if line.product_id else 0.0
+
+            # Keep every displayed price consistent with the product Sales Price.
+            line.price_unit = sales_price
+            line.display_price = sales_price
+            line.display_currency_id = line.env.company.currency_id
 
     barcode = fields.Char(
         string='Barcode',
