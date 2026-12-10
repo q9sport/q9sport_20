@@ -4,10 +4,7 @@ from odoo import models, fields, api
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
-    # ==========================================
-    # RESPONSIBLE WAREHOUSE
-    # ==========================================
-
+    # Warehouse belonging to the selected operation type
     responsible_warehouse_id = fields.Many2one(
         comodel_name='stock.warehouse',
         string='Responsible Warehouse',
@@ -15,36 +12,40 @@ class StockPicking(models.Model):
         store=False,
     )
 
-    # ==========================================
-    # RESPONSIBLE EMPLOYEE
-    # ==========================================
-
+    # Responsible employee
     responsible_employee_id = fields.Many2one(
         comodel_name='hr.employee',
         string='Responsible Employee',
-        domain="[('assigned_warehouse_id', '=', responsible_warehouse_id)]",
+        domain="""
+            [
+                ('assigned_warehouse_ids', 'in',
+                    responsible_warehouse_id and [responsible_warehouse_id] or []
+                )
+            ]
+        """,
         tracking=True,
         index=True,
         ondelete='set null',
     )
 
-    # ==========================================
-    # COMPUTE WAREHOUSE
-    # ==========================================
-
-    @api.depends(
-        'picking_type_id',
-        'picking_type_id.warehouse_id',
-    )
+    @api.depends('picking_type_id', 'picking_type_id.warehouse_id')
     def _compute_responsible_warehouse(self):
         for picking in self:
             picking.responsible_warehouse_id = (
                 picking.picking_type_id.warehouse_id
             )
 
-    # ==========================================
-    # AUTO SET PARTNER
-    # ==========================================
+    @api.onchange('picking_type_id')
+    def _onchange_picking_type_id_responsible_employee(self):
+        for picking in self:
+            warehouse = picking.picking_type_id.warehouse_id
+
+            if (
+                picking.responsible_employee_id
+                and warehouse
+                and warehouse not in picking.responsible_employee_id.assigned_warehouse_ids
+            ):
+                picking.responsible_employee_id = False
 
     @api.onchange('responsible_employee_id')
     def _onchange_responsible_employee_id(self):
@@ -56,10 +57,6 @@ class StockPicking(models.Model):
             else:
                 picking.partner_id = False
 
-    # ==========================================
-    # CREATE
-    # ==========================================
-
     @api.model_create_multi
     def create(self, vals_list):
         employees = self.env['hr.employee']
@@ -68,14 +65,12 @@ class StockPicking(models.Model):
             employee_id = vals.get('responsible_employee_id')
 
             if employee_id:
-                employee = employees.browse(employee_id)
-                vals['partner_id'] = employee.work_contact_id.id or False
+                employee = employees.browse(employee_id).exists()
+                vals['partner_id'] = (
+                    employee.work_contact_id.id if employee else False
+                )
 
         return super().create(vals_list)
-
-    # ==========================================
-    # WRITE
-    # ==========================================
 
     def write(self, vals):
         vals = vals.copy()
@@ -84,8 +79,10 @@ class StockPicking(models.Model):
             employee_id = vals.get('responsible_employee_id')
 
             if employee_id:
-                employee = self.env['hr.employee'].browse(employee_id)
-                vals['partner_id'] = employee.work_contact_id.id or False
+                employee = self.env['hr.employee'].browse(employee_id).exists()
+                vals['partner_id'] = (
+                    employee.work_contact_id.id if employee else False
+                )
             else:
                 vals['partner_id'] = False
 
