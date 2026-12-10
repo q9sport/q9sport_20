@@ -21,6 +21,15 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     # =====================================================
+    # EMPLOYEE inventory
+    # =====================================================
+    assigned_warehouse_id = fields.Many2one(
+        'stock.warehouse',
+        string='Assigned Warehouse',
+        index=True,
+    )
+
+    # =====================================================
     # EMPLOYEE ROLES
     # =====================================================
 
@@ -333,6 +342,18 @@ class HrEmployee(models.Model):
         )
 
 
+#-----  internal  transfer responsible user  #
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    responsible_employee_id = fields.Many2one(
+        'hr.employee',
+        string='Responsible Employee',
+        domain="[('assigned_warehouse_id', '=', picking_type_id.warehouse_id)]",
+        tracking=True,
+        index=True,
+        
+#--------------  #    
 class PosOrder(models.Model):
     _inherit = "pos.order"
 
