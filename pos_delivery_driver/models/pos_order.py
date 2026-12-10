@@ -351,7 +351,7 @@ class StockPicking(models.Model):
         string='Responsible Employee',
         domain="[('assigned_warehouse_id', '=', picking_type_id.warehouse_id)]",
         tracking=True,
-        index=True,
+        index=True,)
         
 #--------------  #    
 class PosOrder(models.Model):
