@@ -40,14 +40,13 @@
                     </group>
 
                     <!-- INVENTORY SETTINGS -->
-                    <group string="Inventory">
-
-                        <field name="assigned_warehouse_id"
-                               string="Assigned Warehouse"
-                               domain="[('company_id', '=', company_id)]"
-                               options="{'no_create': True, 'no_open': True}"/>
-
-                    </group>
+<group string="Inventory">
+    <field name="assigned_warehouse_ids"
+           string="Assigned Warehouses"
+           widget="many2many_tags"
+           domain="[('company_id', '=', company_id)]"
+           options="{'no_create': True, 'no_create_edit': True}"/>
+</group>
 
                 </group>
 
