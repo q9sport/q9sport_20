@@ -115,7 +115,7 @@
                     }
 
                     /* ===================================== */
-                    /* GLOBAL */
+                    /* DYNAMIC PAGE */
                     /* ===================================== */
 
                     .purchase-dynamic-page {
@@ -146,7 +146,7 @@
                         box-sizing: border-box;
                         overflow: hidden;
 
-                        padding: 0.5mm 0.6mm 0.2mm 0.6mm;
+                        padding: 0.6mm 0.6mm 0.2mm 0.6mm;
 
                         background: #FFFFFF;
                         color: #000000;
@@ -162,9 +162,9 @@
 
                     .purchase-arabic-name {
                         width: 100%;
-                        height: 5.8mm;
-                        min-height: 5.8mm;
-                        max-height: 5.8mm;
+                        height: 5.2mm;
+                        min-height: 5.2mm;
+                        max-height: 5.2mm;
 
                         overflow: hidden;
 
@@ -174,17 +174,16 @@
                         font-family: 'DejaVu Sans', sans-serif;
                         font-size: 8px;
                         font-weight: bold;
-
-                        line-height: 2.8mm;
+                        line-height: 2.5mm;
 
                         white-space: normal;
-                        word-wrap: break-word;
                         overflow-wrap: anywhere;
+                        word-break: normal;
 
                         display: block;
 
                         margin: 0;
-                        padding: 0 0.4mm;
+                        padding: 0 0.3mm;
 
                         box-sizing: border-box;
                     }
@@ -199,7 +198,6 @@
                         height: 2.5mm;
 
                         overflow: hidden;
-
                         direction: ltr;
                         text-align: center;
 
@@ -219,10 +217,10 @@
 
                     .purchase-label-separator {
                         width: 100%;
-                        height: 0.25mm;
+                        height: 0.3mm;
 
                         background: #111111;
-                        margin: 0.2mm 0;
+                        margin: 0.3mm 0;
                     }
 
 
@@ -232,7 +230,7 @@
 
                     .purchase-label-table {
                         width: 100%;
-                        height: 12mm;
+                        height: 12.5mm;
 
                         table-layout: fixed;
                         border-collapse: collapse;
@@ -243,9 +241,10 @@
                     }
 
                     .purchase-label-table td {
-                        padding: 0.2mm;
+                        padding: 0;
                         vertical-align: middle;
                         text-align: center;
+                        overflow: hidden;
                     }
 
 
@@ -255,13 +254,13 @@
 
                     .purchase-qr-cell {
                         width: 48%;
-                        text-align: center;
-                        vertical-align: middle;
+                        border-right: 0.35mm solid #222222 !important;
+                        padding: 0.2mm 0.5mm !important;
                     }
 
                     .purchase-price-cell {
                         width: 52%;
-                        text-align: center;
+                        padding: 0.2mm 0.5mm !important;
                         vertical-align: middle;
                     }
 
@@ -275,21 +274,25 @@
                         height: 10.5mm;
 
                         text-align: center;
-                        overflow: visible;
+                        overflow: hidden;
 
-                        margin: 0;
+                        margin: 0 auto;
                         padding: 0;
                     }
 
                     .purchase-qr-image img {
-                        width: 10.5mm !important;
+                        width: 11.5mm !important;
                         height: 10.5mm !important;
-
-                        max-width: none !important;
+                        max-width: 100% !important;
 
                         display: block;
                         margin: 0 auto;
                     }
+
+
+                    /* ===================================== */
+                    /* PRODUCT NUMBER */
+                    /* ===================================== */
 
                     .purchase-qr-number {
                         width: 100%;
@@ -297,14 +300,14 @@
                         font-family: 'DejaVu Sans', sans-serif;
                         font-size: 6px;
                         font-weight: bold;
-                        line-height: 1.5mm;
+                        line-height: 7px;
 
                         white-space: nowrap;
                         overflow: hidden;
                         text-align: center;
 
-                        margin: 0;
-                        padding: 0;
+                        margin-top: 0.5mm;
+                        padding-bottom: 0.5mm;
                     }
 
 
@@ -314,18 +317,16 @@
 
                     .purchase-price-title {
                         font-family: 'DejaVu Sans', sans-serif;
-                        font-size: 8px;
+                        font-size: 7px;
                         font-weight: bold;
-                        line-height: 3mm;
-
-                        margin-bottom: 0.5mm;
+                        line-height: 8px;
                     }
 
                     .purchase-price-value {
                         font-family: 'DejaVu Sans', sans-serif;
-                        font-size: 12px;
+                        font-size: 11px;
                         font-weight: bold;
-                        line-height: 4mm;
+                        line-height: 13px;
 
                         white-space: nowrap;
                         overflow: hidden;
@@ -335,7 +336,7 @@
                         font-family: 'DejaVu Sans', sans-serif;
                         font-size: 6px;
                         font-weight: bold;
-                        line-height: 2mm;
+                        line-height: 7px;
                     }
 
 
@@ -345,7 +346,11 @@
 
                     .purchase-label-footer {
                         width: 100%;
-                        height: 3mm;
+                        height: 3.2mm;
+                        min-height: 3.2mm;
+                        max-height: 3.2mm;
+
+                        display: block;
 
                         overflow: hidden;
 
@@ -355,7 +360,7 @@
                         font-family: 'DejaVu Sans', sans-serif;
                         font-size: 6px;
                         font-weight: bold;
-                        line-height: 3mm;
+                        line-height: 3.2mm;
 
                         white-space: nowrap;
 
@@ -426,6 +431,8 @@
 
                                             <td class="purchase-qr-cell">
 
+                                                <!-- QR CODE -->
+
                                                 <div t-if="item_data.get('qr_code') or barcode_value"
                                                      class="purchase-qr-image"
                                                      t-out="item_data.get('qr_code') or barcode_value"
@@ -433,7 +440,7 @@
                                                          'widget': 'barcode',
                                                          'symbology': 'QR',
                                                          'quiet': 1,
-                                                         'img_style': 'width:10.5mm;height:10.5mm;'
+                                                         'img_style': 'width:11.5mm;height:10.5mm;'
                                                      }"/>
 
                                                 <!-- PRODUCT NUMBER -->
@@ -469,7 +476,7 @@
                                 </table>
 
 
-                                <!-- ENGLISH FOOTER -->
+                                <!-- FOOTER -->
 
                                 <div class="purchase-label-footer">
                                     Thanks for choosing our products
