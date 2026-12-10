@@ -3,6 +3,7 @@ import { Navbar } from "@point_of_sale/app/components/navbar/navbar";
 import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
 import { SearchBar } from "@point_of_sale/app/screens/ticket_screen/search_bar/search_bar";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
+import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { Component, onMounted, onWillUnmount } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -283,6 +284,38 @@ function isInvoicedAndNotPaid(order) {
 // =====================================================
 
 patch(Navbar.prototype, {
+    onQ9ToggleScreenWidth() {
+        const onlineMode = Boolean(this.pos?.deliveryOrdersMode);
+        const registerMode = !onlineMode && !this.pos?.allOrdersMode;
+        const button = document.querySelector(".q9-navbar-split-toggle");
+        let expanded = false;
+
+        if (onlineMode) {
+            // Toggle the POS root as well as the screen. The table is fixed to
+            // the viewport, so constrained Odoo ticket-screen columns cannot
+            // prevent it from occupying the available page width.
+            const posRoot = document.querySelector(".pos");
+            const screen = document.querySelector(".ticket-screen");
+            if (!posRoot || !screen) return;
+            expanded = posRoot.classList.toggle("q9-online-wide");
+            screen.classList.toggle("q9-online-wide", expanded);
+        } else if (registerMode) {
+            const screen = document.querySelector(".product-screen");
+            if (!screen) return;
+            expanded = screen.classList.toggle("q9-register-wide");
+        } else {
+            return;
+        }
+
+        if (button) {
+            button.setAttribute("aria-pressed", String(expanded));
+            button.title = expanded ? "Restore normal workspace" : "Expand workspace";
+            button.innerHTML = expanded
+                ? '<span class="q9-navbar-split-icon">↙</span>'
+                : '<span class="q9-navbar-split-icon">⛶</span>';
+        }
+    },
+
     onDeliveryOrdersClick() {
         this.pos.allOrdersMode = false;
         this.pos.deliveryOrdersMode = true;
@@ -309,11 +342,16 @@ patch(Navbar.prototype, {
 
     onClearProductSearch() {
         this.pos.searchProductWord = "";
-        if (this.inputRef) {
-            const input = this.inputRef();
-            if (input) {
-                input.focus();
-            }
+        // Clear the actual rendered input too; some Odoo POS builds keep the
+        // input value in the SearchBar component rather than on pos directly.
+        const input = document.querySelector(
+            ".product-search-container input, .search-bar input, input[placeholder*='Search']"
+        );
+        if (input) {
+            input.value = "";
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+            input.focus();
         }
     },
 
@@ -437,9 +475,7 @@ patch(OrderSummary.prototype, {
         }
     },
 
-    // =================================================
     // MAKE SELECTED ORDER LINE FREE
-    // =================================================
 
     setQ9LineFree(line) {
         const order =
@@ -596,6 +632,7 @@ patch(TicketScreen.prototype, {
         this.orm = useService("orm");
         this.q9Notification = useService("notification");
 
+        this.state.q9OnlineGroupBy = this.state.q9OnlineGroupBy || "zone_name";
         this.state.q9DeliveryDrivers = [];
         this.state.q9Assignments = {};
         this.q9DriversLoading = false;
@@ -627,9 +664,7 @@ patch(TicketScreen.prototype, {
         });
     },
 
-    // -------------------------------------------------
     // DRIVER HELPERS
-    // -------------------------------------------------
 
     get q9DeliveryDrivers() {
         return this.state?.q9DeliveryDrivers || [];
@@ -749,9 +784,7 @@ patch(TicketScreen.prototype, {
         return "";
     },
 
-    // -------------------------------------------------
     // LOAD ACTIVE DRIVERS + EXISTING ASSIGNMENTS
-    // -------------------------------------------------
 
     async loadQ9DeliveryDrivers() {
         if (
@@ -886,9 +919,7 @@ patch(TicketScreen.prototype, {
         }
     },
 
-    // -------------------------------------------------
     // SAVE DRIVER ASSIGNMENT
-    // -------------------------------------------------
 
     async onQ9DriverChange(order, event) {
         const selectElement =
@@ -1067,9 +1098,7 @@ patch(TicketScreen.prototype, {
         }
     },
 
-    // -------------------------------------------------
     // FILTER OPTIONS
-    // -------------------------------------------------
 
     _getFilterOptions() {
         const isQ9Mode = Boolean(
@@ -1109,9 +1138,7 @@ patch(TicketScreen.prototype, {
         ]);
     },
 
-    // -------------------------------------------------
     // SEARCH BAR CONFIGURATION
-    // -------------------------------------------------
 
     getSearchBarConfig() {
         const isQ9Mode = Boolean(
@@ -1180,9 +1207,7 @@ patch(TicketScreen.prototype, {
         };
     },
 
-    // -------------------------------------------------
     // SEARCH + ONLINE ORDER HELPERS
-    // -------------------------------------------------
 
     onClearTicketSearch() {
         if (this.state.search) {
@@ -1239,13 +1264,54 @@ patch(TicketScreen.prototype, {
         );
     },
 
+    onQ9OnlineGroupByChange(event) {
+        this.state.q9OnlineGroupBy = event?.target?.value || "zone_name";
+    },
+
+    getQ9OnlineGroupKey(order) {
+        const mode = this.state.q9OnlineGroupBy || "zone_name";
+        if (mode === "driver") {
+            return this.getQ9DriverName(order) || "Unassigned";
+        }
+        const zone = order?.delivery_zone_id || order?.zone_id || order?.zone;
+        const zoneName = Array.isArray(zone) ? zone[1] : (zone?.name || zone?.display_name || zone);
+        if (mode === "zone_name") {
+            // Group by the value explicitly following the Arabic "المنطقة"
+            // label, never by street or city. Supports both
+            // "المنطقة: أم لخبا، الشارع: الرحيات، المدينة: الدوحة" and
+            // "المنطقة ،31 الشارع ،978 المبنى".
+            const partner = order?.partner_id || {};
+            const addressText = String(
+                order?.delivery_customer_address || order?.delivery_address ||
+                partner?.contact_address || partner?.address || partner?.street || ""
+            ).trim();
+            const regionMatch = addressText.match(/(?:^|[،,\n])?\s*المنطقة\s*[:：،,]?\s*([^،,\n]+)/i);
+            const parsedRegion = regionMatch?.[1]
+                ?.replace(/\s*(?:الشارع|المبنى|المدينة|الرمز البريدي)\s*[:：،,]?.*$/i, "")
+                ?.trim();
+            const explicitRegion = order?.delivery_zone_name || order?.zone_name ||
+                (typeof order?.delivery_zone_id === "string" ? order.delivery_zone_id : null) ||
+                (typeof order?.zone_id === "string" ? order.zone_id : null);
+            return String(parsedRegion || explicitRegion || zoneName || "No Zone").trim();
+        }
+        return String(order?.delivery_zone_name || order?.zone_name || zoneName || "No Zone");
+    },
+
+    get q9OnlineOrderGroups() {
+        const groups = new Map();
+        for (const order of this._filteredOrderList || []) {
+            const label = this.getQ9OnlineGroupKey(order);
+            if (!groups.has(label)) groups.set(label, []);
+            groups.get(label).push(order);
+        }
+        return Array.from(groups, ([label, orders]) => ({ label, orders }));
+    },
+
     get _filteredOrderList() {
         return this.getFilteredOrderList();
     },
 
-    // -------------------------------------------------
     // FILTERED ORDER LIST
-    // -------------------------------------------------
 
     getFilteredOrderList() {
         if (
@@ -1386,9 +1452,7 @@ patch(TicketScreen.prototype, {
         );
     },
 
-    // -------------------------------------------------
     // SYNC ORDERS
-    // -------------------------------------------------
 
     async _updateSyncedOrders() {
         if (
@@ -1456,9 +1520,7 @@ patch(TicketScreen.prototype, {
         }
     },
 
-    // -------------------------------------------------
     // OPEN SELECTED ORDER IN CUSTOM BACKEND KANBAN
-    // -------------------------------------------------
 
     onOpenDeliveryOrderBackend(order) {
         if (!order) {
@@ -1489,7 +1551,6 @@ patch(TicketScreen.prototype, {
             window.location.origin
         );
 
-        // Apply exact selected order domain.
         const domain = [
             ["id", "=", orderId]
         ];
@@ -1499,7 +1560,6 @@ patch(TicketScreen.prototype, {
             JSON.stringify(domain)
         );
 
-        // Keep selected order available as active record.
         actionUrl.searchParams.set(
             "active_id",
             String(orderId)

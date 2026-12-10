@@ -336,6 +336,25 @@ class HrEmployee(models.Model):
 class PosOrder(models.Model):
     _inherit = "pos.order"
 
+    @api.model
+    def _load_pos_data_fields(self, config_id):
+        """Expose optional zone fields to the POS when another module defines them."""
+        fields_list = list(super()._load_pos_data_fields(config_id))
+        optional_zone_fields = (
+            "delivery_zone_no",
+            "delivery_zone_number",
+            "delivery_zone_name",
+            "delivery_zone_id",
+            "zone_no",
+            "zone_name",
+            "zone_id",
+            "zone",
+        )
+        for field_name in optional_zone_fields:
+            if field_name in self._fields and field_name not in fields_list:
+                fields_list.append(field_name)
+        return fields_list
+
     is_delivery_order = fields.Boolean(
         string="Delivery Order",
         compute="_compute_is_delivery_order",
