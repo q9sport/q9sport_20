@@ -487,6 +487,29 @@ class PosOrder(models.Model):
         copy=False,
     )
 
+    # Full cancellation audit trail. The original POS order is preserved;
+    # the linked POS refund order carries the accounting/stock reversal.
+    delivery_cancel_refund_order_id = fields.Many2one(
+        "pos.order",
+        string="Cancellation Refund Order",
+        readonly=True,
+        copy=False,
+        ondelete="restrict",
+    )
+
+    delivery_cancelled_at = fields.Datetime(
+        string="Delivery Cancelled At",
+        readonly=True,
+        copy=False,
+    )
+
+    delivery_cancelled_by = fields.Many2one(
+        "res.users",
+        string="Delivery Cancelled By",
+        readonly=True,
+        copy=False,
+    )
+
     def action_toggle_delivery_details(self):
         self.ensure_one()
 
@@ -503,10 +526,13 @@ class PosOrder(models.Model):
         "lines",
         "lines.product_id",
         "lines.product_id.barcode",
+        "is_refund",
     )
     def _compute_is_delivery_order(self):
         for order in self:
-            order.is_delivery_order = any(
+            # POS refund orders can contain the delivery-fee product too;
+            # they are accounting/stock reversals, not new delivery jobs.
+            order.is_delivery_order = not order.is_refund and any(
                 line.product_id and (
                     line.product_id.id == DELIVERY_PRODUCT_ID
                     or (
@@ -759,6 +785,146 @@ class PosOrder(models.Model):
             "view_mode": "form",
             "views": [(view.id, "form")],
             "target": "new",
+        }
+
+    # =====================================================
+    # CANCEL DELIVERY ORDER WITH POS / STOCK / ACCOUNTING REVERSAL
+    # =====================================================
+
+    def action_delivery_cancel_order(self):
+        """Cancel a COD delivery using Odoo's native POS refund workflow."""
+        self.ensure_one()
+        order = self
+
+        if not order.is_delivery_order:
+            raise UserError(_("This is not a delivery order."))
+
+        # Idempotency: never create a second refund on repeated clicks.
+        if order.delivery_status == "cancelled":
+            if order.delivery_cancel_refund_order_id:
+                return {
+                    "type": "ir.actions.act_window",
+                    "name": _("Cancellation Refund"),
+                    "res_model": "pos.order",
+                    "view_mode": "form",
+                    "res_id": order.delivery_cancel_refund_order_id.id,
+                    "target": "current",
+                }
+            return True
+
+        if order.state == "cancel":
+            order.write({
+                "delivery_status": "cancelled",
+                "delivery_cancelled_at": fields.Datetime.now(),
+                "delivery_cancelled_by": self.env.user.id,
+            })
+            return True
+
+        if order.delivery_status == "delivered":
+            raise UserError(_("A delivered order cannot be cancelled from Delivery Management."))
+
+        # Never refund money that the driver has already collected.
+        if order.delivery_collected or not order.currency_id.is_zero(order.delivery_collected_amount or 0.0):
+            raise UserError(_("The driver has a recorded collection. Reconcile it before cancelling this order."))
+
+        # Draft orders have no finalized sale to refund.
+        if order.state == "draft":
+            if not order.currency_id.is_zero(order.amount_paid or 0.0):
+                raise UserError(_("This draft order contains a recorded payment. Review it before cancelling."))
+            if order.account_move:
+                raise UserError(_("A draft order unexpectedly has an accounting move. Review it before cancelling."))
+
+            pickings = order.picking_ids if "picking_ids" in order._fields else self.env["stock.picking"]
+            if pickings.filtered(lambda picking: picking.state == "done"):
+                raise UserError(_("A completed stock transfer exists. It must be returned through the stock return workflow."))
+            open_pickings = pickings.filtered(lambda picking: picking.state not in ("cancel", "done"))
+            if open_pickings:
+                open_pickings.action_cancel()
+
+            order.with_context(active_ids=order.ids).cancel_order_from_pos()
+            order.write({
+                "delivery_status": "cancelled",
+                "delivery_cancelled_at": fields.Datetime.now(),
+                "delivery_cancelled_by": self.env.user.id,
+            })
+            return True
+
+        # POS 'paid' can mean Pay Later / customer receivable, not cash received.
+        if order.state not in ("paid", "done"):
+            raise UserError(_("Unsupported POS order status (%s). No cancellation was performed.") % order.state)
+        if not order.partner_id:
+            raise UserError(_("A customer is required to reverse the COD receivable."))
+        if not order.payment_ids:
+            raise UserError(_("No POS payment method is recorded. The receivable method cannot be identified safely."))
+
+        non_pay_later = order.payment_ids.filtered(lambda payment: payment.payment_method_id.type != "pay_later")
+        if non_pay_later:
+            methods = ", ".join(sorted(set(non_pay_later.mapped("payment_method_id.name"))))
+            raise UserError(_("This order contains an actual collection method (%s). Automatic cancellation will not issue a Cash or Visa refund.") % methods)
+
+        payment_methods = order.payment_ids.mapped("payment_method_id")
+        if len(payment_methods) != 1:
+            raise UserError(_("This COD order uses more than one Pay Later method. Review its payment allocation before cancelling."))
+        pay_later_method = payment_methods[0]
+
+        if order.account_move and order.account_move.state != "posted":
+            raise UserError(_("The linked invoice is not posted. Review it before creating a credit note."))
+        if not order.has_refundable_lines:
+            raise UserError(_("There are no remaining refundable quantities. A refund may already exist."))
+
+        # A stockable product needs the POS Stock integration so the refund
+        # lifecycle can create the proper return picking (not just adjust a number).
+        stockable_lines = order.lines.filtered(lambda line: line.product_id.is_storable)
+        if stockable_lines and "picking_ids" not in order._fields:
+            raise UserError(_("The POS Stock integration (pos_stock) is not installed. Install it before cancelling an order containing stockable products."))
+
+        # Odoo 20 _refund() creates a linked refund order in the current open
+        # session and marks its lines with refunded_orderline_id.
+        refund_orders = order._refund()
+        refund_order = refund_orders[:1]
+        if not refund_order:
+            raise UserError(_("Odoo could not create the POS refund order."))
+
+        # Negative Pay Later payment reverses the customer balance; it does not
+        # record a Cash / Visa payout to the customer.
+        refund_amount = refund_order.amount_total
+        if refund_order.currency_id.compare_amounts(refund_amount, 0.0) >= 0:
+            raise UserError(_("The generated refund is not negative. No cancellation was posted."))
+
+        refund_order.add_payment({
+            "name": pay_later_method.name,
+            "pos_order_id": refund_order.id,
+            "amount": refund_amount,
+            "payment_date": fields.Datetime.now(),
+            "payment_method_id": pay_later_method.id,
+        })
+
+        # Standard POS lifecycle; pos_stock overrides this method to create
+        # the return picking for the refunded quantities.
+        refund_order.action_pos_order_paid()
+        refund_order._set_product_qty_available()
+        refund_order._compute_total_cost_in_real_time()
+
+        # For an invoiced source order, Odoo's POS invoice preparation creates
+        # an out_refund credit note linked to the source invoice.
+        if refund_order.to_invoice:
+            refund_order._generate_order_invoice()
+
+        order.write({
+            "delivery_status": "cancelled",
+            "delivery_cancel_refund_order_id": refund_order.id,
+            "delivery_cancelled_at": fields.Datetime.now(),
+            "delivery_cancelled_by": self.env.user.id,
+        })
+        order.message_post(body=_("Delivery cancelled through POS refund workflow. Refund POS Order: %s") % refund_order.display_name)
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("POS Cancellation Refund"),
+            "res_model": "pos.order",
+            "view_mode": "form",
+            "res_id": refund_order.id,
+            "target": "current",
         }
 
     def action_delivery_start(self):
