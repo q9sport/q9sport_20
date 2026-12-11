@@ -25,6 +25,10 @@ const Q9_FILTER_ONGOING = "Q9_ONGOING";
 
 let q9ActiveDiscountContext = null;
 
+// =====================================================
+// GENERAL HELPERS
+// =====================================================
+
 function q9GetRecordId(record) {
     return record?.id ?? record?.resId ?? record?.res_id ?? null;
 }
@@ -33,6 +37,7 @@ function q9ToNumber(value) {
     if (value === null || value === undefined || value === "") {
         return 0;
     }
+
     const number = Number(value);
     return Number.isFinite(number) ? number : 0;
 }
@@ -41,18 +46,23 @@ function toOrderArray(source) {
     if (!source) {
         return [];
     }
+
     if (Array.isArray(source)) {
         return [...source];
     }
+
     if (source instanceof Map) {
         return [...source.values()];
     }
+
     if (Array.isArray(source.records)) {
         return [...source.records];
     }
+
     if (Array.isArray(source.models)) {
         return [...source.models];
     }
+
     if (typeof source.getAll === "function") {
         try {
             const records = source.getAll();
@@ -63,6 +73,7 @@ function toOrderArray(source) {
             console.warn("Q9SPORT: Could not read records", error);
         }
     }
+
     if (typeof source[Symbol.iterator] === "function") {
         try {
             return [...source];
@@ -70,24 +81,33 @@ function toOrderArray(source) {
             return [];
         }
     }
+
     return [];
 }
+
+// =====================================================
+// DISCOUNT HELPERS
+// =====================================================
 
 function q9GetOrderLines(order) {
     if (!order) {
         return [];
     }
+
     if (typeof order.get_orderlines === "function") {
         return toOrderArray(order.get_orderlines());
     }
+
     if (typeof order.getOrderlines === "function") {
         return toOrderArray(order.getOrderlines());
     }
+
     return toOrderArray(order.lines);
 }
 
 function q9GetLineQuantity(line) {
     let quantity;
+
     if (typeof line?.get_quantity === "function") {
         quantity = line.get_quantity();
     } else if (typeof line?.getQuantity === "function") {
@@ -99,11 +119,13 @@ function q9GetLineQuantity(line) {
             line?.product_uom_qty ??
             1;
     }
+
     return q9ToNumber(quantity);
 }
 
 function q9GetLineUnitPrice(line) {
     let price;
+
     if (typeof line?.get_unit_price === "function") {
         price = line.get_unit_price();
     } else if (typeof line?.getUnitPrice === "function") {
@@ -116,6 +138,7 @@ function q9GetLineUnitPrice(line) {
             line?.lst_price ??
             0;
     }
+
     return q9ToNumber(price);
 }
 
@@ -123,6 +146,7 @@ function q9GetLineBase(line) {
     if (!line) {
         return 0;
     }
+
     return Math.abs(
         q9GetLineQuantity(line) * q9GetLineUnitPrice(line)
     );
@@ -141,6 +165,7 @@ function q9CanSetLineDiscount(line) {
         line &&
         (
             typeof line.set_discount === "function" ||
+            typeof line.setDiscount === "function" ||
             typeof line.update === "function"
         )
     );
@@ -151,14 +176,21 @@ function q9SetLineDiscount(line, discountPercent) {
         line.set_discount(discountPercent);
         return;
     }
+
+    if (typeof line.setDiscount === "function") {
+        line.setDiscount(discountPercent);
+        return;
+    }
+
     if (typeof line.update === "function") {
         line.update({
             discount: discountPercent,
         });
         return;
     }
+
     throw new Error(
-        "This order line does not expose a discount update method."
+        "No supported discount method found on this POS order line."
     );
 }
 
@@ -182,14 +214,16 @@ function q9GetCurrencySymbol(pos) {
 function q9FormatDiscountAmount(amount, pos) {
     const symbol = q9GetCurrencySymbol(pos);
     const formatted = q9ToNumber(amount).toFixed(2);
+
     return symbol
         ? `${formatted} ${symbol}`
         : formatted;
 }
 
-/**
- * Detect an order containing the delivery service.
- */
+// =====================================================
+// DELIVERY ORDER DETECTION
+// =====================================================
+
 function isDeliveryOrder(order) {
     const lines = q9GetOrderLines(order);
 
@@ -238,6 +272,10 @@ function isRegularOrder(order) {
     return !isDeliveryOrder(order);
 }
 
+// =====================================================
+// ORDER STATUS HELPERS
+// =====================================================
+
 function isPaidOrder(order) {
     return order?.state === "paid" || order?.state === "done";
 }
@@ -273,6 +311,7 @@ function isInvoicedAndPaid(order) {
 
 function isInvoicedAndNotPaid(order) {
     const state = getInvoicePaymentState(order);
+
     return (
         isInvoicedOrder(order) &&
         ["not_paid", "partial", "in_payment"].includes(state)
@@ -284,32 +323,55 @@ function isInvoicedAndNotPaid(order) {
 // =====================================================
 
 patch(Navbar.prototype, {
+
     onQ9ToggleScreenWidth() {
         const onlineMode = Boolean(this.pos?.deliveryOrdersMode);
         const registerMode = !onlineMode && !this.pos?.allOrdersMode;
-        const button = document.querySelector(".q9-navbar-split-toggle");
+
+        const button = document.querySelector(
+            ".q9-navbar-split-toggle"
+        );
+
         let expanded = false;
 
         if (onlineMode) {
-            // Toggle the POS root as well as the screen. The table is fixed to
-            // the viewport, so constrained Odoo ticket-screen columns cannot
-            // prevent it from occupying the available page width.
             const posRoot = document.querySelector(".pos");
             const screen = document.querySelector(".ticket-screen");
-            if (!posRoot || !screen) return;
+
+            if (!posRoot || !screen) {
+                return;
+            }
+
             expanded = posRoot.classList.toggle("q9-online-wide");
-            screen.classList.toggle("q9-online-wide", expanded);
+
+            screen.classList.toggle(
+                "q9-online-wide",
+                expanded
+            );
+
         } else if (registerMode) {
             const screen = document.querySelector(".product-screen");
-            if (!screen) return;
+
+            if (!screen) {
+                return;
+            }
+
             expanded = screen.classList.toggle("q9-register-wide");
+
         } else {
             return;
         }
 
         if (button) {
-            button.setAttribute("aria-pressed", String(expanded));
-            button.title = expanded ? "Restore normal workspace" : "Expand workspace";
+            button.setAttribute(
+                "aria-pressed",
+                String(expanded)
+            );
+
+            button.title = expanded
+                ? "Restore normal workspace"
+                : "Expand workspace";
+
             button.innerHTML = expanded
                 ? '<span class="q9-navbar-split-icon">↙</span>'
                 : '<span class="q9-navbar-split-icon">⛶</span>';
@@ -342,11 +404,11 @@ patch(Navbar.prototype, {
 
     onClearProductSearch() {
         this.pos.searchProductWord = "";
-        // Clear the actual rendered input too; some Odoo POS builds keep the
-        // input value in the SearchBar component rather than on pos directly.
+
         const input = document.querySelector(
             ".product-search-container input, .search-bar input, input[placeholder*='Search']"
         );
+
         if (input) {
             input.value = "";
             input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -395,6 +457,7 @@ patch(Navbar.prototype, {
 // =====================================================
 
 patch(OrderSummary.prototype, {
+
     setup() {
         super.setup(...arguments);
         this.pos = usePos();
@@ -431,11 +494,10 @@ patch(OrderSummary.prototype, {
                 { type: "warning" }
             );
 
-            console.error("Q9SPORT: Missing discount order or line", {
-                order,
-                line,
-                pos: this.pos,
-            });
+            console.error(
+                "Q9SPORT: Missing discount order or line",
+                { order, line, pos: this.pos }
+            );
 
             return;
         }
@@ -455,11 +517,15 @@ patch(OrderSummary.prototype, {
                 pos: this.pos,
             };
 
-            this.env.services.dialog.add(Q9DiscountPopup, {
-                order,
-                line,
-                pos: this.pos,
-            });
+            this.env.services.dialog.add(
+                Q9DiscountPopup,
+                {
+                    order,
+                    line,
+                    pos: this.pos,
+                }
+            );
+
         } catch (error) {
             q9ActiveDiscountContext = null;
 
@@ -475,7 +541,9 @@ patch(OrderSummary.prototype, {
         }
     },
 
+    // =================================================
     // MAKE SELECTED ORDER LINE FREE
+    // =================================================
 
     setQ9LineFree(line) {
         const order =
@@ -509,9 +577,7 @@ patch(OrderSummary.prototype, {
             }
 
             if (typeof line.update === "function") {
-                line.update({
-                    price_unit: 0,
-                });
+                line.update({ price_unit: 0 });
             } else if (typeof line.setUnitPrice === "function") {
                 line.setUnitPrice(0);
             } else {
@@ -540,6 +606,10 @@ patch(OrderSummary.prototype, {
             );
         }
     },
+
+    // =================================================
+    // REMOVE ORDER LINE
+    // =================================================
 
     onRemoveOrderLine(line) {
         const order =
@@ -592,6 +662,7 @@ patch(OrderSummary.prototype, {
 // =====================================================
 
 patch(SearchBar.prototype, {
+
     setup() {
         super.setup(...arguments);
 
@@ -608,8 +679,7 @@ patch(SearchBar.prototype, {
             });
         }
 
-        const configuredDefault =
-            this.props?.config?.defaultFilter;
+        const configuredDefault = this.props?.config?.defaultFilter;
 
         const fallbackFilter = options.has(configuredDefault)
             ? configuredDefault
@@ -626,15 +696,19 @@ patch(SearchBar.prototype, {
 // =====================================================
 
 patch(TicketScreen.prototype, {
+
     setup() {
         super.setup(...arguments);
 
         this.orm = useService("orm");
         this.q9Notification = useService("notification");
 
-        this.state.q9OnlineGroupBy = this.state.q9OnlineGroupBy || "zone_name";
+        this.state.q9OnlineGroupBy =
+            this.state.q9OnlineGroupBy || "zone_name";
+
         this.state.q9DeliveryDrivers = [];
         this.state.q9Assignments = {};
+
         this.q9DriversLoading = false;
         this.__q9TicketScreenActive = true;
 
@@ -664,7 +738,9 @@ patch(TicketScreen.prototype, {
         });
     },
 
+    // =================================================
     // DRIVER HELPERS
+    // =================================================
 
     get q9DeliveryDrivers() {
         return this.state?.q9DeliveryDrivers || [];
@@ -672,10 +748,15 @@ patch(TicketScreen.prototype, {
 
     getQ9Assignment(order) {
         const orderId = Number(order?.id);
+
         if (!Number.isInteger(orderId) || orderId <= 0) {
             return null;
         }
-        return this.state?.q9Assignments?.[String(orderId)] || null;
+
+        return (
+            this.state?.q9Assignments?.[String(orderId)] ||
+            null
+        );
     },
 
     getQ9DriverId(order) {
@@ -711,6 +792,7 @@ patch(TicketScreen.prototype, {
 
     getQ9DeliveryStatusValue(order) {
         const assignment = this.getQ9Assignment(order);
+
         return (
             assignment?.deliveryStatus ||
             order?.delivery_status ||
@@ -726,7 +808,8 @@ patch(TicketScreen.prototype, {
         }
 
         return this.q9DeliveryDrivers.some(
-            (driver) => String(driver.id) === String(selectedDriverId)
+            (driver) =>
+                String(driver.id) === String(selectedDriverId)
         );
     },
 
@@ -784,7 +867,9 @@ patch(TicketScreen.prototype, {
         return "";
     },
 
+    // =================================================
     // LOAD ACTIVE DRIVERS + EXISTING ASSIGNMENTS
+    // =================================================
 
     async loadQ9DeliveryDrivers() {
         if (
@@ -822,7 +907,9 @@ patch(TicketScreen.prototype, {
 
             const backendOrderIds = currentOrders
                 .map((order) => Number(order?.id))
-                .filter((id) => Number.isInteger(id) && id > 0);
+                .filter(
+                    (id) => Number.isInteger(id) && id > 0
+                );
 
             const newAssignments = {
                 ...(this.state.q9Assignments || {}),
@@ -834,7 +921,10 @@ patch(TicketScreen.prototype, {
                     "read",
                     [
                         [...new Set(backendOrderIds)],
-                        ["delivery_employee_id", "delivery_status"],
+                        [
+                            "delivery_employee_id",
+                            "delivery_status",
+                        ],
                     ]
                 );
 
@@ -843,8 +933,14 @@ patch(TicketScreen.prototype, {
                 }
 
                 const backendById = new Map(
-                    (Array.isArray(backendOrders) ? backendOrders : [])
-                        .map((record) => [Number(record.id), record])
+                    (
+                        Array.isArray(backendOrders)
+                            ? backendOrders
+                            : []
+                    ).map((record) => [
+                        Number(record.id),
+                        record,
+                    ])
                 );
 
                 for (const order of currentOrders) {
@@ -896,6 +992,7 @@ patch(TicketScreen.prototype, {
             }
 
             this.state.q9Assignments = newAssignments;
+
             this.state.q9DeliveryDrivers.splice(
                 0,
                 this.state.q9DeliveryDrivers.length,
@@ -914,16 +1011,21 @@ patch(TicketScreen.prototype, {
                     { type: "warning" }
                 );
             }
+
         } finally {
             this.q9DriversLoading = false;
         }
     },
 
+    // =================================================
     // SAVE DRIVER ASSIGNMENT
+    // =================================================
 
     async onQ9DriverChange(order, event) {
         const selectElement =
-            event?.currentTarget || event?.target || null;
+            event?.currentTarget ||
+            event?.target ||
+            null;
 
         const selectedValue = String(
             selectElement?.value ?? ""
@@ -935,7 +1037,9 @@ patch(TicketScreen.prototype, {
 
         const orderId = Number(order?.id);
         const previousDriverId = this.getQ9DriverId(order);
-        const previousStatus = this.getQ9DeliveryStatusValue(order);
+
+        const previousStatus =
+            this.getQ9DeliveryStatusValue(order);
 
         const restoreSelection = () => {
             if (selectElement?.isConnected) {
@@ -944,11 +1048,16 @@ patch(TicketScreen.prototype, {
             }
         };
 
-        if (!order || !Number.isInteger(orderId) || orderId <= 0) {
+        if (
+            !order ||
+            !Number.isInteger(orderId) ||
+            orderId <= 0
+        ) {
             this.q9Notification.add(
                 "This order is not saved in Odoo yet, so a driver cannot be assigned.",
                 { type: "warning" }
             );
+
             restoreSelection();
             return;
         }
@@ -961,6 +1070,7 @@ patch(TicketScreen.prototype, {
                 "Please select a valid delivery driver.",
                 { type: "warning" }
             );
+
             restoreSelection();
             return;
         }
@@ -975,6 +1085,7 @@ patch(TicketScreen.prototype, {
                 "The selected driver is not in the active delivery driver list. Refresh the list and try again.",
                 { type: "warning" }
             );
+
             restoreSelection();
             return;
         }
@@ -984,6 +1095,7 @@ patch(TicketScreen.prototype, {
                 "A delivered or cancelled order cannot be reassigned.",
                 { type: "warning" }
             );
+
             restoreSelection();
             return;
         }
@@ -1053,7 +1165,9 @@ patch(TicketScreen.prototype, {
                 order.delivery_employee_id = savedDriverId
                     ? [savedDriverId, savedDriverName]
                     : false;
+
                 order.delivery_status = savedDeliveryStatus;
+
             } catch (recordUpdateError) {
                 console.debug(
                     "Q9SPORT: Order record is read-only; reactive assignment state was updated.",
@@ -1098,7 +1212,9 @@ patch(TicketScreen.prototype, {
         }
     },
 
+    // =================================================
     // FILTER OPTIONS
+    // =================================================
 
     _getFilterOptions() {
         const isQ9Mode = Boolean(
@@ -1111,34 +1227,36 @@ patch(TicketScreen.prototype, {
         }
 
         return new Map([
-            [Q9_FILTER_ALL, {
-                text: "🌐🫡 All",
-                indented: false,
-            }],
-            [Q9_FILTER_ONGOING, {
-                text: "📝 Ongoing / Draft",
-                indented: false,
-            }],
-            [Q9_FILTER_PAID, {
-                text: "💰🚫🧾 Paid - Not Invoiced",
-                indented: false,
-            }],
-            [Q9_FILTER_INVOICED_NOT_PAID, {
-                text: "🧾⏳ Invoiced - Not Paid",
-                indented: false,
-            }],
-            [Q9_FILTER_INVOICED_PAID, {
-                text: "💎✅ Invoiced - Paid",
-                indented: false,
-            }],
-            [Q9_FILTER_CANCELLED, {
-                text: "🚫 Cancelled",
-                indented: false,
-            }],
+            [
+                Q9_FILTER_ALL,
+                { text: "🌐🫡 All", indented: false },
+            ],
+            [
+                Q9_FILTER_ONGOING,
+                { text: "📝 Ongoing / Draft", indented: false },
+            ],
+            [
+                Q9_FILTER_PAID,
+                { text: "💰🚫🧾 Paid - Not Invoiced", indented: false },
+            ],
+            [
+                Q9_FILTER_INVOICED_NOT_PAID,
+                { text: "🧾⏳ Invoiced - Not Paid", indented: false },
+            ],
+            [
+                Q9_FILTER_INVOICED_PAID,
+                { text: "💎✅ Invoiced - Paid", indented: false },
+            ],
+            [
+                Q9_FILTER_CANCELLED,
+                { text: "🚫 Cancelled", indented: false },
+            ],
         ]);
     },
 
+    // =================================================
     // SEARCH BAR CONFIGURATION
+    // =================================================
 
     getSearchBarConfig() {
         const isQ9Mode = Boolean(
@@ -1146,9 +1264,7 @@ patch(TicketScreen.prototype, {
             this.pos.allOrdersMode
         );
 
-        const filterOptions = new Map(
-            this._getFilterOptions()
-        );
+        const filterOptions = new Map(this._getFilterOptions());
 
         let defaultFilter = this.state.filter;
 
@@ -1183,14 +1299,12 @@ patch(TicketScreen.prototype, {
             !defaultSearchDetails?.fieldName ||
             !searchFields.has(defaultSearchDetails.fieldName)
         ) {
-            const firstFieldName =
-                searchFields.keys().next().value;
+            const firstFieldName = searchFields.keys().next().value;
 
             defaultSearchDetails = {
                 ...(defaultSearchDetails || {}),
                 fieldName: firstFieldName,
-                searchTerm:
-                    defaultSearchDetails?.searchTerm || "",
+                searchTerm: defaultSearchDetails?.searchTerm || "",
             };
 
             this.state.search = defaultSearchDetails;
@@ -1207,7 +1321,9 @@ patch(TicketScreen.prototype, {
         };
     },
 
+    // =================================================
     // SEARCH + ONLINE ORDER HELPERS
+    // =================================================
 
     onClearTicketSearch() {
         if (this.state.search) {
@@ -1239,11 +1355,15 @@ patch(TicketScreen.prototype, {
             cancelled: "Cancelled",
         };
 
-        return statuses[this.getQ9DeliveryStatusValue(order)] || "Created";
+        return (
+            statuses[this.getQ9DeliveryStatusValue(order)] ||
+            "Created"
+        );
     },
 
     onOpenCustomer(order) {
         const partner = order?.partner_id;
+
         const partnerId = Number(
             typeof partner === "object"
                 ? q9GetRecordId(partner)
@@ -1264,54 +1384,115 @@ patch(TicketScreen.prototype, {
         );
     },
 
+    // =================================================
+    // GROUP BY
+    // =================================================
+
     onQ9OnlineGroupByChange(event) {
-        this.state.q9OnlineGroupBy = event?.target?.value || "zone_name";
+        this.state.q9OnlineGroupBy =
+            event?.target?.value || "zone_name";
     },
 
     getQ9OnlineGroupKey(order) {
-        const mode = this.state.q9OnlineGroupBy || "zone_name";
+        const mode =
+            this.state.q9OnlineGroupBy || "zone_name";
+
         if (mode === "driver") {
             return this.getQ9DriverName(order) || "Unassigned";
         }
-        const zone = order?.delivery_zone_id || order?.zone_id || order?.zone;
-        const zoneName = Array.isArray(zone) ? zone[1] : (zone?.name || zone?.display_name || zone);
+
+        const zone =
+            order?.delivery_zone_id ||
+            order?.zone_id ||
+            order?.zone;
+
+        const zoneName = Array.isArray(zone)
+            ? zone[1]
+            : (
+                zone?.name ||
+                zone?.display_name ||
+                zone
+            );
+
         if (mode === "zone_name") {
-            // Group by the value explicitly following the Arabic "المنطقة"
-            // label, never by street or city. Supports both
-            // "المنطقة: أم لخبا، الشارع: الرحيات، المدينة: الدوحة" and
-            // "المنطقة ،31 الشارع ،978 المبنى".
             const partner = order?.partner_id || {};
+
             const addressText = String(
-                order?.delivery_customer_address || order?.delivery_address ||
-                partner?.contact_address || partner?.address || partner?.street || ""
+                order?.delivery_customer_address ||
+                order?.delivery_address ||
+                partner?.contact_address ||
+                partner?.address ||
+                partner?.street ||
+                ""
             ).trim();
-            const regionMatch = addressText.match(/(?:^|[،,\n])?\s*المنطقة\s*[:：،,]?\s*([^،,\n]+)/i);
+
+            const regionMatch = addressText.match(
+                /(?:^|[،,\n])?\s*المنطقة\s*[:：،,]?\s*([^،,\n]+)/i
+            );
+
             const parsedRegion = regionMatch?.[1]
-                ?.replace(/\s*(?:الشارع|المبنى|المدينة|الرمز البريدي)\s*[:：،,]?.*$/i, "")
+                ?.replace(
+                    /\s*(?:الشارع|المبنى|المدينة|الرمز البريدي)\s*[:：،,]?.*$/i,
+                    ""
+                )
                 ?.trim();
-            const explicitRegion = order?.delivery_zone_name || order?.zone_name ||
-                (typeof order?.delivery_zone_id === "string" ? order.delivery_zone_id : null) ||
-                (typeof order?.zone_id === "string" ? order.zone_id : null);
-            return String(parsedRegion || explicitRegion || zoneName || "No Zone").trim();
+
+            const explicitRegion =
+                order?.delivery_zone_name ||
+                order?.zone_name ||
+                (
+                    typeof order?.delivery_zone_id === "string"
+                        ? order.delivery_zone_id
+                        : null
+                ) ||
+                (
+                    typeof order?.zone_id === "string"
+                        ? order.zone_id
+                        : null
+                );
+
+            return String(
+                parsedRegion ||
+                explicitRegion ||
+                zoneName ||
+                "No Zone"
+            ).trim();
         }
-        return String(order?.delivery_zone_name || order?.zone_name || zoneName || "No Zone");
+
+        return String(
+            order?.delivery_zone_name ||
+            order?.zone_name ||
+            zoneName ||
+            "No Zone"
+        );
     },
 
     get q9OnlineOrderGroups() {
         const groups = new Map();
+
         for (const order of this._filteredOrderList || []) {
             const label = this.getQ9OnlineGroupKey(order);
-            if (!groups.has(label)) groups.set(label, []);
+
+            if (!groups.has(label)) {
+                groups.set(label, []);
+            }
+
             groups.get(label).push(order);
         }
-        return Array.from(groups, ([label, orders]) => ({ label, orders }));
+
+        return Array.from(
+            groups,
+            ([label, orders]) => ({ label, orders })
+        );
     },
 
     get _filteredOrderList() {
         return this.getFilteredOrderList();
     },
 
+    // =================================================
     // FILTERED ORDER LIST
+    // =================================================
 
     getFilteredOrderList() {
         if (
@@ -1323,10 +1504,13 @@ patch(TicketScreen.prototype, {
 
         const filterOptions = this._getFilterOptions();
         const currentFilter = this.state.filter;
-        const isInternalSyncedFilter = currentFilter === "SYNCED";
+
+        const isInternalSyncedFilter =
+            currentFilter === "SYNCED";
 
         const filter =
-            filterOptions.has(currentFilter) || isInternalSyncedFilter
+            filterOptions.has(currentFilter) ||
+            isInternalSyncedFilter
                 ? currentFilter
                 : Q9_FILTER_ALL;
 
@@ -1344,18 +1528,23 @@ patch(TicketScreen.prototype, {
                     isPaidOrder(order) &&
                     !isInvoicedOrder(order)
             );
+
         } else if (filter === Q9_FILTER_INVOICED_NOT_PAID) {
             orders = orders.filter(isInvoicedAndNotPaid);
+
         } else if (filter === Q9_FILTER_INVOICED_PAID) {
             orders = orders.filter(isInvoicedAndPaid);
+
         } else if (filter === Q9_FILTER_CANCELLED) {
             orders = orders.filter(isCancelledOrder);
+
         } else if (filter === Q9_FILTER_ONGOING) {
             orders = orders.filter(
                 (order) =>
                     !isPaidOrder(order) &&
                     !isCancelledOrder(order)
             );
+
         } else if (filter === "SYNCED") {
             orders = orders.filter(isPaidOrder);
         }
@@ -1444,7 +1633,9 @@ patch(TicketScreen.prototype, {
         const page = Math.max(1, this.state.page || 1);
 
         const pageSize =
-            this.state.nbrByPage || orders.length || 1;
+            this.state.nbrByPage ||
+            orders.length ||
+            1;
 
         return orders.slice(
             (page - 1) * pageSize,
@@ -1452,7 +1643,9 @@ patch(TicketScreen.prototype, {
         );
     },
 
+    // =================================================
     // SYNC ORDERS
+    // =================================================
 
     async _updateSyncedOrders() {
         if (
@@ -1501,7 +1694,6 @@ patch(TicketScreen.prototype, {
         if (originalFilter === Q9_FILTER_ALL) {
             try {
                 this.state.filter = "SYNCED";
-
                 await super._updateSyncedOrders(...arguments);
 
                 if (!this.__q9TicketScreenActive) {
@@ -1509,7 +1701,6 @@ patch(TicketScreen.prototype, {
                 }
 
                 this.state.filter = "CANCELLED";
-
                 await super._updateSyncedOrders(...arguments);
 
             } finally {
@@ -1520,7 +1711,9 @@ patch(TicketScreen.prototype, {
         }
     },
 
+    // =================================================
     // OPEN SELECTED ORDER IN CUSTOM BACKEND KANBAN
+    // =================================================
 
     onOpenDeliveryOrderBackend(order) {
         if (!order) {
@@ -1551,30 +1744,19 @@ patch(TicketScreen.prototype, {
             window.location.origin
         );
 
-        const domain = [
-            ["id", "=", orderId]
-        ];
+        const domain = [["id", "=", orderId]];
 
         actionUrl.searchParams.set(
             "domain",
             JSON.stringify(domain)
         );
 
-        actionUrl.searchParams.set(
-            "active_id",
-            String(orderId)
-        );
-
+        actionUrl.searchParams.set("active_id", String(orderId));
         actionUrl.searchParams.set(
             "active_ids",
             JSON.stringify([orderId])
         );
-
-        actionUrl.searchParams.set(
-            "id",
-            String(orderId)
-        );
-
+        actionUrl.searchParams.set("id", String(orderId));
         actionUrl.searchParams.set(
             "q9_focus_order_id",
             String(orderId)
@@ -1590,16 +1772,12 @@ patch(TicketScreen.prototype, {
             }
         );
 
-        window.open(
-            actionUrl.toString(),
-            "_blank"
-        );
+        window.open(actionUrl.toString(), "_blank");
     },
 });
 
 // =====================================================
 // Q9SPORT DISCOUNT POPUP
-// IMPORTANT: This class is OUTSIDE the TicketScreen patch.
 // =====================================================
 
 export class Q9DiscountPopup extends Component {
@@ -1612,7 +1790,7 @@ export class Q9DiscountPopup extends Component {
         this.q9Props = this.props || {};
 
         this.scope = "line";
-        this.discountType = "percent";
+        this.discountType = "amount";
         this.value = "";
 
         this.notification = useService("notification");
@@ -1633,6 +1811,9 @@ export class Q9DiscountPopup extends Component {
             this.q9Props.pos ||
             fallback.pos ||
             null;
+
+        this.q9ApplyingDiscount = false;
+        this.q9DialogClosing = false;
     }
 
     getQ9Order() {
@@ -1683,8 +1864,15 @@ export class Q9DiscountPopup extends Component {
         this.updateDiscountHint();
     }
 
+    // =================================================
+    // SELECT DISCOUNT TYPE
+    // =================================================
+
     setDiscountType(type, event) {
-        if (!["percent", "amount"].includes(type)) {
+        if (
+            !["percent", "amount"].includes(type) ||
+            this.q9ApplyingDiscount
+        ) {
             return;
         }
 
@@ -1706,6 +1894,10 @@ export class Q9DiscountPopup extends Component {
         }
     }
 
+    // =================================================
+    // DISCOUNT HINT
+    // =================================================
+
     updateDiscountHint() {
         const hint = document.querySelector(
             ".q9-discount-popup .q9-discount-hint"
@@ -1721,17 +1913,138 @@ export class Q9DiscountPopup extends Component {
                 : "The discount will be distributed proportionally across eligible order products.";
     }
 
-    close() {
-        const closeDialog = this.q9Props?.close;
+    // =================================================
+    // CLOSE DISCOUNT DIALOG
+    // =================================================
 
-        if (typeof closeDialog === "function") {
-            closeDialog();
+    close() {
+        if (this.q9DialogClosing) {
+            return;
         }
 
-        q9ActiveDiscountContext = null;
+        this.q9DialogClosing = true;
+
+        try {
+            // First: use the official close callback if available.
+            const closeDialog =
+                this.props?.close ||
+                this.q9Props?.close;
+
+            if (typeof closeDialog === "function") {
+                closeDialog();
+                q9ActiveDiscountContext = null;
+
+                console.info(
+                    "Q9SPORT: Discount dialog closed using close callback."
+                );
+
+                return;
+            }
+
+            // Second: find this popup element only.
+            const popup = document.querySelector(
+                ".q9-discount-popup"
+            );
+
+            if (!popup) {
+                console.error(
+                    "Q9SPORT: Discount popup element was not found."
+                );
+
+                this.q9DialogClosing = false;
+                return;
+            }
+
+            // Find the dialog container belonging to this popup.
+            const dialogContainer =
+                popup.closest(".o_dialog") ||
+                popup.closest(".modal") ||
+                popup.closest(".modal-dialog")?.closest(".modal") ||
+                popup.closest("[role='dialog']");
+
+            if (!dialogContainer) {
+                console.error(
+                    "Q9SPORT: Discount dialog container was not found."
+                );
+
+                this.q9DialogClosing = false;
+                return;
+            }
+
+            // Try the actual close button inside this dialog.
+            const closeButton = dialogContainer.querySelector(
+                [
+                    ".o_dialog_close",
+                    ".btn-close",
+                    "button[aria-label='Close']",
+                    "button[title='Close']",
+                    ".modal-header button",
+                ].join(",")
+            );
+
+            if (closeButton) {
+                closeButton.click();
+
+                q9ActiveDiscountContext = null;
+
+                console.info(
+                    "Q9SPORT: Discount dialog close button clicked."
+                );
+
+                return;
+            }
+
+            // Third: Escape fallback, scoped to the active dialog.
+            const escapeEvent = new KeyboardEvent(
+                "keydown",
+                {
+                    key: "Escape",
+                    code: "Escape",
+                    keyCode: 27,
+                    which: 27,
+                    bubbles: true,
+                    cancelable: true,
+                }
+            );
+
+            dialogContainer.dispatchEvent(escapeEvent);
+
+            // Check whether the dialog was actually removed.
+            if (!popup.isConnected) {
+                q9ActiveDiscountContext = null;
+
+                console.info(
+                    "Q9SPORT: Discount dialog closed using Escape."
+                );
+
+                return;
+            }
+
+            console.error(
+                "Q9SPORT: Could not find a working close control for the discount dialog."
+            );
+
+            this.q9DialogClosing = false;
+
+        } catch (error) {
+            this.q9DialogClosing = false;
+
+            console.error(
+                "Q9SPORT: Failed to close discount dialog",
+                error
+            );
+        }
     }
 
+    // =================================================
+    // APPLY DISCOUNT
+    // =================================================
+
     applyDiscount() {
+        if (this.q9ApplyingDiscount) {
+            return;
+        }
+
         try {
             const amount = q9ToNumber(
                 String(this.value || "").replace(",", ".")
@@ -1739,7 +2052,7 @@ export class Q9DiscountPopup extends Component {
 
             if (!Number.isFinite(amount) || amount <= 0) {
                 this.notification.add(
-                    "Enter a valid discount value greater than zero.",
+                    "Enter a valid discount value greater than zero first.",
                     { type: "warning" }
                 );
                 return;
@@ -1749,14 +2062,6 @@ export class Q9DiscountPopup extends Component {
             const selectedLine = this.getQ9Line();
 
             if (!order) {
-                console.error(
-                    "Q9SPORT: Discount popup has no valid order.",
-                    {
-                        props: this.q9Props,
-                        context: q9ActiveDiscountContext,
-                    }
-                );
-
                 this.notification.add(
                     "The current order could not be found. Please reopen the discount window.",
                     { type: "warning" }
@@ -1772,12 +2077,9 @@ export class Q9DiscountPopup extends Component {
                 return;
             }
 
-            if (typeof order.assertEditable !== "function") {
-                this.notification.add(
-                    "This order cannot be edited.",
-                    { type: "warning" }
-                );
-                return;
+            // assertEditable is optional across POS model implementations.
+            if (typeof order.assertEditable === "function") {
+                order.assertEditable();
             }
 
             const lines =
@@ -1797,32 +2099,8 @@ export class Q9DiscountPopup extends Component {
             });
 
             if (!applicableLines.length) {
-                console.error(
-                    "Q9SPORT DISCOUNT DEBUG: No eligible order lines.",
-                    {
-                        order,
-                        selectedLine,
-                        scope: this.scope,
-                        lines,
-                        firstLine: lines[0] || null,
-                        firstLineKeys: lines[0]
-                            ? Object.keys(lines[0])
-                            : [],
-                        setDiscountType:
-                            typeof lines[0]?.set_discount,
-                        updateType:
-                            typeof lines[0]?.update,
-                        quantity:
-                            q9GetLineQuantity(lines[0]),
-                        unitPrice:
-                            q9GetLineUnitPrice(lines[0]),
-                        lineBase:
-                            q9GetLineBase(lines[0]),
-                    }
-                );
-
                 this.notification.add(
-                    "No eligible product lines were found. Check the browser console.",
+                    "No eligible product lines were found.",
                     { type: "warning" }
                 );
                 return;
@@ -1867,7 +2145,7 @@ export class Q9DiscountPopup extends Component {
                 return;
             }
 
-            order.assertEditable();
+            this.q9ApplyingDiscount = true;
 
             const pos =
                 this.q9Pos ||
@@ -1882,6 +2160,8 @@ export class Q9DiscountPopup extends Component {
                 const lineDiscountAmount =
                     lineBase * discountPercent / 100;
 
+                q9SetLineDiscount(line, discountPercent);
+
                 line.q9_discount_amount = lineDiscountAmount;
 
                 line.q9_discount_amount_label =
@@ -1889,8 +2169,6 @@ export class Q9DiscountPopup extends Component {
                         lineDiscountAmount,
                         pos
                     );
-
-                q9SetLineDiscount(line, discountPercent);
 
                 totalDiscountApplied += lineDiscountAmount;
             }
@@ -1913,6 +2191,7 @@ export class Q9DiscountPopup extends Component {
                 { type: "success" }
             );
 
+            // Automatically close after successful discount application.
             this.close();
 
         } catch (error) {
@@ -1925,6 +2204,9 @@ export class Q9DiscountPopup extends Component {
                 "Unable to apply the discount. Please check the browser console.",
                 { type: "danger" }
             );
+
+        } finally {
+            this.q9ApplyingDiscount = false;
         }
     }
 }
