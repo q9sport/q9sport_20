@@ -924,7 +924,7 @@
 
                                     <!-- MARK FAILED -->
                                     <!-- <t t-if="record.delivery_status.raw_value in ['assigned', 'in_delivery']"> -->
-                                    <!-- <t t-if="record.delivery_status.raw_value in ['delivered']"> -->
+                                    <t t-if="record.delivery_status.raw_value != 'delivered'">
                                         <button name="action_delivery_mark_failed"
                                                 type="object"
                                                 class="btn btn-sm oe_kanban_action"
@@ -941,7 +941,7 @@
                                                 ">
                                             ✕ Failed
                                         </button>
-                                    <!-- </t> -->
+                                    </t>
 
                                 </div>
 
