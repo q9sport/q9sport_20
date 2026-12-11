@@ -401,6 +401,18 @@
                 background: #cfe7d8 !important;
                 border-color: #398d68 !important;
             }
+            /* FREE button disabled for negative quantity */
+            .q9-orderline-free-btn.q9-free-disabled,
+           .q9-orderline-free-btn:disabled {
+               opacity: 0.30 !important;
+               filter: grayscale(100%) !important;
+               cursor: not-allowed !important;
+               pointer-events: none !important;
+               background: #e5e5e5 !important;
+               border-color: #cccccc !important;
+               color: #888888 !important;
+               box-shadow: none !important;
+              }
 
             .q9-orderline-delete {
                 right: 9px !important;
@@ -1263,14 +1275,21 @@
                     <span>🏷️</span>
                 </button>
 
-                <button type="button"
+                <!-- <button type="button"
                         class="q9-orderline-free-btn"
                         title="Make this product FREE"
                         aria-label="Make product FREE"
                         t-on-click.stop="() => this.setQ9LineFree(line)">
                     🎁 FREE
-                </button>
-
+                </button> -->
+                <button type="button"
+                        t-att-class="'q9-orderline-free-btn ' + (line.qty &lt; 0 ? 'q9-free-disabled' : '')"
+                        t-att-disabled="line.qty &lt; 0"
+                        t-att-title="line.qty &lt; 0 ? 'FREE is disabled for negative quantities' : 'Make this product FREE'"
+                        t-att-aria-disabled="line.qty &lt; 0 ? 'true' : 'false'"
+                        t-on-click.stop="() => line.qty >= 0  &amp;&amp; this.setQ9LineFree(line)">
+                        🎁 FREE
+                 </button>
                 <button type="button"
                         class="q9-orderline-delete"
                         title="Remove product"
