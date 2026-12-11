@@ -132,57 +132,38 @@
 
             /* =================================================
                Q9SPORT SPLIT SCREEN TOGGLE
-               COLLAPSE / EXPAND
             ================================================= */
 
             .pos .product-screen .q9-split-toggle {
                 position: relative !important;
                 z-index: 100 !important;
-
                 display: flex !important;
                 flex-direction: column !important;
                 align-items: center !important;
                 justify-content: center !important;
                 gap: 7px !important;
-
                 flex: 0 0 48px !important;
                 width: 48px !important;
                 min-width: 48px !important;
                 max-width: 48px !important;
-
                 align-self: stretch !important;
                 height: auto !important;
                 min-height: 90px !important;
-
                 padding: 10px 3px !important;
                 margin: 0 4px !important;
-
                 border: 1px solid #c6a15b !important;
                 border-radius: 12px !important;
-
-                background: linear-gradient(
-                    180deg,
-                    #405d7e 0%,
-                    #344f70 100%
-                ) !important;
-
+                background: linear-gradient(180deg, #405d7e 0%, #344f70 100%) !important;
                 color: #ffffff !important;
-
                 font-size: 10px !important;
                 font-weight: 900 !important;
                 letter-spacing: .3px !important;
                 line-height: 1.3 !important;
                 text-align: center !important;
                 white-space: normal !important;
-
                 cursor: pointer !important;
                 box-shadow: 0 2px 7px rgba(52,79,112,.16) !important;
-
-                transition:
-                    background .2s ease,
-                    border-color .2s ease,
-                    color .2s ease,
-                    transform .2s ease !important;
+                transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease !important;
             }
 
             .pos .product-screen .q9-split-toggle:hover {
@@ -214,34 +195,24 @@
                 line-height: 1.25 !important;
             }
 
-            /* Smooth pane transitions */
             .pos .product-screen .leftpane,
             .pos .product-screen .rightpane {
-                transition:
-                    width .3s ease,
-                    min-width .3s ease,
-                    max-width .3s ease,
-                    flex-basis .3s ease,
-                    opacity .2s ease !important;
+                transition: width .3s ease, min-width .3s ease, max-width .3s ease, flex-basis .3s ease, opacity .2s ease !important;
             }
 
-            /* Collapsed: hide left pane */
             .pos .product-screen.q9-split-collapsed .leftpane {
                 flex: 0 0 0 !important;
                 width: 0 !important;
                 min-width: 0 !important;
                 max-width: 0 !important;
-
                 padding: 0 !important;
                 margin: 0 !important;
                 border: 0 !important;
-
                 overflow: hidden !important;
                 opacity: 0 !important;
                 pointer-events: none !important;
             }
 
-            /* Collapsed: expand right pane */
             .pos .product-screen.q9-split-collapsed .rightpane {
                 flex: 1 1 0 !important;
                 width: auto !important;
@@ -249,7 +220,6 @@
                 max-width: none !important;
             }
 
-            /* Keep toggle visible after collapse */
             .pos .product-screen.q9-split-collapsed .q9-split-toggle {
                 flex: 0 0 48px !important;
                 width: 48px !important;
@@ -395,24 +365,27 @@
                 color: #286e61 !important;
                 font-size: 10px !important;
                 font-weight: 900 !important;
+                transition: all .18s ease !important;
             }
 
-            .q9-orderline-free-btn:hover {
+            .q9-orderline-free-btn:hover:not(:disabled) {
                 background: #cfe7d8 !important;
                 border-color: #398d68 !important;
+                transform: translateY(-1px) !important;
             }
-            /* FREE button disabled for negative quantity */
+
             .q9-orderline-free-btn.q9-free-disabled,
-           .q9-orderline-free-btn:disabled {
-               opacity: 0.30 !important;
-               filter: grayscale(100%) !important;
-               cursor: not-allowed !important;
-               pointer-events: none !important;
-               background: #e5e5e5 !important;
-               border-color: #cccccc !important;
-               color: #888888 !important;
-               box-shadow: none !important;
-              }
+            .q9-orderline-free-btn:disabled {
+                opacity: .30 !important;
+                filter: grayscale(100%) !important;
+                cursor: not-allowed !important;
+                pointer-events: none !important;
+                background: #e5e5e5 !important;
+                border-color: #cccccc !important;
+                color: #888888 !important;
+                box-shadow: none !important;
+                transform: none !important;
+            }
 
             .q9-orderline-delete {
                 right: 9px !important;
@@ -553,18 +526,31 @@
                 cursor: pointer !important;
             }
 
-            /* Compact workspace toggle located in the top navbar (not a third pane). */
             .pos .q9-navbar-split-toggle {
-                display: inline-flex !important; align-items: center !important; justify-content: center !important;
-                width: 34px !important; min-width: 34px !important; height: 38px !important;
-                padding: 0 !important; margin: 0 3px !important; border: 1px solid #c6a15b !important;
-                border-radius: 8px !important; background: #e8f3e9 !important; color: #287d78 !important;
-                font-size: 17px !important; cursor: pointer !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 38px !important;
+                padding: 0 !important;
+                margin: 0 3px !important;
+                border: 1px solid #c6a15b !important;
+                border-radius: 8px !important;
+                background: #e8f3e9 !important;
+                color: #287d78 !important;
+                font-size: 17px !important;
+                cursor: pointer !important;
             }
-            .pos .q9-navbar-split-toggle:hover { background: #dce8f4 !important; }
-            .pos .q9-navbar-split-toggle .q9-navbar-split-icon { line-height: 1 !important; }
-            /* Register: Odoo leftpane contains the ORDER LINES; keep it full width.
-               The rightpane contains product cards, so it is the part collapsed to 1px. */
+
+            .pos .q9-navbar-split-toggle:hover {
+                background: #dce8f4 !important;
+            }
+
+            .pos .q9-navbar-split-toggle .q9-navbar-split-icon {
+                line-height: 1 !important;
+            }
+
             .pos .product-screen.q9-register-wide .leftpane {
                 flex: 1 1 calc(100% - 1px) !important;
                 width: calc(100% - 1px) !important;
@@ -574,6 +560,7 @@
                 opacity: 1 !important;
                 pointer-events: auto !important;
             }
+
             .pos .product-screen.q9-register-wide .rightpane {
                 flex: 0 0 1px !important;
                 width: 1px !important;
@@ -586,31 +573,226 @@
                 opacity: 0 !important;
                 pointer-events: none !important;
             }
-            /* Online Orders: let the custom orders table use the full screen width. */
+
             .pos.q9-online-wide .ticket-screen.q9-online-wide {
-                width: 100% !important; max-width: none !important;
-                min-width: 0 !important; flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: none !important;
+                min-width: 0 !important;
+                flex: 1 1 100% !important;
                 overflow: visible !important;
             }
+
             .pos.q9-online-wide .q9-online-orders-table-wrap {
                 position: fixed !important;
                 top: var(--q9-pos-navbar-height, 58px) !important;
-                right: 0 !important; bottom: 0 !important; left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                left: 0 !important;
                 z-index: 80 !important;
                 display: block !important;
-                width: 100vw !important; max-width: none !important;
-                min-width: 0 !important; height: auto !important;
+                width: 100vw !important;
+                max-width: none !important;
+                min-width: 0 !important;
+                height: auto !important;
                 padding: 12px 16px 20px !important;
                 overflow: auto !important;
                 background: #f7f8fa !important;
                 box-sizing: border-box !important;
             }
+
             .pos.q9-online-wide .q9-online-orders-table {
-                width: 100% !important; min-width: 100% !important;
+                width: 100% !important;
+                min-width: 100% !important;
             }
+
             .pos.q9-online-wide .q9-online-group-toolbar {
-                position: sticky !important; top: 0 !important; z-index: 2 !important;
-                background: #f7f8fa !important; padding: 6px 0 12px !important;
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 5 !important;
+                background: #f7f8fa !important;
+            }
+/* =================================================
+   GROUP BY TOOLBAR - LEFT SIDE
+================================================= */
+
+.pos .q9-online-group-toolbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    /* Force toolbar content to start from the left */
+    direction: ltr !important;
+    text-align: left !important;
+
+    gap: 12px !important;
+    min-height: 58px !important;
+    padding: 9px 14px !important;
+    margin-bottom: 10px !important;
+
+    border: 1px solid #dce5ef !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+}
+
+.pos .q9-online-group-toolbar label {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+
+    direction: ltr !important;
+    text-align: left !important;
+
+    margin: 0 !important;
+    color: #344f70 !important;
+    font-size: 12px !important;
+    font-weight: 850 !important;
+    white-space: nowrap !important;
+}
+
+.pos .q9-group-select-wrap {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+
+    direction: ltr !important;
+
+    width: 225px !important;
+    min-width: 225px !important;
+    height: 39px !important;
+
+    border: 1px solid #cbd9e7 !important;
+    border-radius: 10px !important;
+    background: #edf3f7 !important;
+    transition: all .2s ease !important;
+}
+
+.pos .q9-group-select-wrap:hover,
+.pos .q9-group-select-wrap:focus-within {
+    border-color: #c6a15b !important;
+    background: #e5eee9 !important;
+    box-shadow: 0 0 0 3px rgba(198,161,91,.12) !important;
+}
+
+.pos .q9-group-select-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 37px !important;
+    min-width: 37px !important;
+
+    font-size: 18px !important;
+}
+
+.pos .q9-online-group-select {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+
+    padding: 0 30px 0 2px !important;
+
+    border: 0 !important;
+    outline: none !important;
+    appearance: none !important;
+    background: transparent !important;
+
+    direction: ltr !important;
+    text-align: left !important;
+
+    color: #344f70 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+}
+
+.pos .q9-online-group-select option {
+    padding: 10px !important;
+    background: #ffffff !important;
+    color: #344f70 !important;
+    font-weight: 700 !important;
+}
+
+.pos .q9-group-select-arrow {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-55%) !important;
+
+    color: #a17c3e !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    pointer-events: none !important;
+}
+            /* =================================================
+               GROUP HEADER - ONE CELL ONLY
+            ================================================= */
+
+            .q9-online-orders-table tbody tr.q9-online-group-heading {
+                background: transparent !important;
+                cursor: default !important;
+            }
+
+            .q9-online-orders-table tbody tr.q9-online-group-heading:hover {
+                background: transparent !important;
+            }
+
+            .q9-online-orders-table tbody tr.q9-online-group-heading td {
+                padding: 7px 5px !important;
+                border: 0 !important;
+                text-align: left !important;
+                white-space: normal !important;
+                background: transparent !important;
+            }
+
+            .q9-group-heading-cell {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                gap: 9px !important;
+                width: auto !important;
+                max-width: 100% !important;
+                min-height: 34px !important;
+                padding: 6px 13px !important;
+                border: 1px solid #c6a15b !important;
+                border-radius: 8px !important;
+                background: #344f70 !important;
+                color: #ffffff !important;
+                font-size: 12px !important;
+                font-weight: 850 !important;
+                white-space: nowrap !important;
+            }
+
+            .q9-group-heading-cell .q9-group-name {
+                color: #ffffff !important;
+            }
+
+            .q9-group-heading-cell .q9-group-count {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                min-width: 24px !important;
+                height: 22px !important;
+                padding: 0 7px !important;
+                border-radius: 6px !important;
+                background: #c6a15b !important;
+                color: #263f58 !important;
+                font-size: 11px !important;
+                font-weight: 900 !important;
+            }
+
+            .q9-group-heading-cell .q9-group-caption {
+                color: #e5d3aa !important;
+                font-size: 10px !important;
+                font-weight: 700 !important;
             }
 
             .q9-search-clear {
@@ -1090,6 +1272,33 @@
                     min-width: 40px !important;
                     max-width: 40px !important;
                 }
+
+                .pos .q9-online-group-toolbar {
+                    justify-content: flex-end !important;
+                    gap: 7px !important;
+                    padding: 8px !important;
+                }
+
+                .q9-online-group-toolbar label {
+                    font-size: 10px !important;
+                }
+
+                .q9-group-select-wrap {
+                    width: 190px !important;
+                    min-width: 150px !important;
+                    max-width: 60% !important;
+                    height: 36px !important;
+                }
+
+                .q9-online-group-select {
+                    font-size: 10px !important;
+                }
+
+                .q9-group-heading-cell {
+                    gap: 6px !important;
+                    padding: 5px 8px !important;
+                    font-size: 10px !important;
+                }
             }
         </style>
     </t>
@@ -1103,9 +1312,13 @@
         <Dialog title="'Q9SPORT - Discount'" size="'md'">
             <t t-set-slot="default">
                 <div class="q9-discount-popup p-2">
-                    <div class="q9-discount-heading">🎯 Select Discount Scope</div>
+
+                    <div class="q9-discount-heading">
+                        🎯 Select Discount Scope
+                    </div>
 
                     <div class="q9-discount-options">
+
                         <button type="button"
                                 t-att-class="'q9-discount-option ' + (this.scope === 'line' ? 'active' : '')"
                                 t-on-click="(ev) => this.setScope('line', ev)">
@@ -1117,9 +1330,12 @@
                                 t-on-click="(ev) => this.setScope('order', ev)">
                             🛒 Entire Order
                         </button>
+
                     </div>
 
-                    <div class="q9-discount-heading">💰 Discount Value</div>
+                    <div class="q9-discount-heading">
+                        💰 Discount Value
+                    </div>
 
                     <input type="number"
                            class="q9-discount-input"
@@ -1130,6 +1346,7 @@
                            t-on-input="(ev) => this.onValueInput(ev)"/>
 
                     <div class="q9-discount-type">
+
                         <button type="button"
                                 t-att-class="this.discountType === 'percent' ? 'active' : ''"
                                 t-on-click="(ev) => this.setDiscountType('percent', ev)">
@@ -1141,15 +1358,18 @@
                                 t-on-click="(ev) => this.setDiscountType('amount', ev)">
                             💵 Fixed Amount
                         </button>
+
                     </div>
 
                     <div class="q9-discount-hint">
                         The discount will be applied to the selected product only.
                     </div>
+
                 </div>
             </t>
 
             <t t-set-slot="footer">
+
                 <button type="button"
                         class="btn btn-secondary"
                         t-on-click="() => this.close()">
@@ -1161,6 +1381,7 @@
                         t-on-click="() => this.applyDiscount()">
                     🏷️ Apply Discount
                 </button>
+
             </t>
         </Dialog>
     </t>
@@ -1190,29 +1411,38 @@
         </xpath>
 
         <xpath expr="//button[hasclass('orders-button')]" position="after">
+
             <button type="button"
                     class="btn delivery-orders-royal-btn"
                     t-att-class="this.pos.deliveryOrdersMode ? 'q9-mode-active' : ''"
                     t-on-click="() => this.onDeliveryOrdersClick()"
                     title="Online Orders"
                     aria-label="Online Orders">
+
                 <span class="q9-online-emoji">🌐</span>
                 <span class="q9-online-emoji">🛍️</span>
                 <span class="delivery-online-text">Online Orders</span>
+
             </button>
+
         </xpath>
 
         <xpath expr="//button[contains(@class, 'delivery-orders-royal-btn')]" position="after">
+
             <button type="button"
                     class="btn q9-navbar-split-toggle"
                     t-on-click="() => this.onQ9ToggleScreenWidth()"
                     title="Expand workspace / Restore"
                     aria-label="Expand workspace / Restore">
+
                 <span class="q9-navbar-split-icon">⛶</span>
+
             </button>
+
         </xpath>
 
         <xpath expr="//Input" position="after">
+
             <button type="button"
                     class="q9-search-clear"
                     title="Clear product search"
@@ -1220,6 +1450,7 @@
                     t-on-click="() => this.onClearProductSearch()">
                 ×
             </button>
+
         </xpath>
 
         <xpath expr="//CashierName" position="after">
@@ -1227,9 +1458,12 @@
             <div t-if="this.pos.getOrder()?.getPartner()"
                  class="q9-current-customer"
                  title="Current Customer">
+
                 <span>👤</span>
+
                 <span class="q9-customer-name"
                       t-out="this.pos.getOrder().getPartner().name"/>
+
             </div>
 
             <button t-if="this.pos.getOrder() and !this.pos.getOrder().finalized"
@@ -1238,8 +1472,10 @@
                     title="Cancel Current Order"
                     aria-label="Cancel Current Order"
                     t-on-click="() => this.onCancelCurrentOrder()">
+
                 <span>🗑️</span>
                 <span class="q9-cancel-text">Cancel Order</span>
+
             </button>
 
         </xpath>
@@ -1254,6 +1490,7 @@
     <t t-inherit="point_of_sale.OrderSummary" t-inherit-mode="extension">
 
         <xpath expr="//Orderline" position="replace">
+
             <div class="q9-orderline-wrapper">
 
                 <Orderline line="line"
@@ -1262,9 +1499,12 @@
 
                 <div t-if="line.q9_discount_amount > 0"
                      class="q9-orderline-discount-amount">
+
                     <span>💰</span>
                     <span>Discount:</span>
+
                     <span t-out="this.getQ9DiscountAmountLabel(line)"/>
+
                 </div>
 
                 <button type="button"
@@ -1272,33 +1512,35 @@
                         title="Apply discount to this product"
                         aria-label="Apply discount"
                         t-on-click.stop="() => this.openQ9Discount(line)">
+
                     <span>🏷️</span>
+
                 </button>
 
-                <!-- <button type="button"
-                        class="q9-orderline-free-btn"
-                        title="Make this product FREE"
-                        aria-label="Make product FREE"
-                        t-on-click.stop="() => this.setQ9LineFree(line)">
-                    🎁 FREE
-                </button> -->
                 <button type="button"
-                        t-att-class="'q9-orderline-free-btn ' + (line.qty &lt; 0 ? 'q9-free-disabled' : '')"
+                        class="q9-orderline-free-btn"
+                        t-att-class="line.qty &lt; 0 ? 'q9-orderline-free-btn q9-free-disabled' : 'q9-orderline-free-btn'"
                         t-att-disabled="line.qty &lt; 0"
-                        t-att-title="line.qty &lt; 0 ? 'FREE is disabled for negative quantities' : 'Make this product FREE'"
+                        t-att-title="line.qty &lt; 0 ? '🚫 FREE is disabled for negative quantities' : '🎁 Make this product FREE'"
                         t-att-aria-disabled="line.qty &lt; 0 ? 'true' : 'false'"
-                        t-on-click.stop="() => line.qty >= 0  &amp;&amp; this.setQ9LineFree(line)">
-                        🎁 FREE
-                 </button>
+                        t-on-click.stop="() => line.qty >= 0 &amp;&amp; this.setQ9LineFree(line)">
+
+                    🎁 FREE
+
+                </button>
+
                 <button type="button"
                         class="q9-orderline-delete"
                         title="Remove product"
                         aria-label="Remove product"
                         t-on-click.stop="() => this.onRemoveOrderLine(line)">
+
                     🗑️
+
                 </button>
 
             </div>
+
         </xpath>
 
     </t>
@@ -1311,184 +1553,319 @@
     <t t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
 
         <xpath expr="//SearchBar" position="after">
+
             <button t-if="this.state.search and (this.state.search.searchTerm or this.state.search.partnerId)"
                     type="button"
                     class="q9-search-clear"
                     title="Clear order search"
                     aria-label="Clear order search"
                     t-on-click="() => this.onClearTicketSearch()">
+
                 ×
+
             </button>
+
         </xpath>
+
 
         <xpath expr="//table[hasclass('table-striped')]" position="before">
 
             <div t-if="this.pos.deliveryOrdersMode"
                  class="q9-online-orders-table-wrap">
 
+                <!-- GROUP BY TOOLBAR -->
+
                 <div class="q9-online-group-toolbar">
-                    <label for="q9-online-group-by">Group Online Orders:</label>
-                    <select id="q9-online-group-by"
-                            t-att-value="this.state.q9OnlineGroupBy || 'zone_name'"
-                            t-on-change="(ev) => this.onQ9OnlineGroupByChange(ev)">
-                        <option value="zone_name">Zone Name (Address)</option>
-                        <option value="driver">Delivery Driver</option>
-                    </select>
+
+                    <label for="q9-online-group-by">
+                        <span>🗂️</span>
+                        <span>Group Orders By</span>
+                    </label>
+
+                    <div class="q9-group-select-wrap">
+
+                        <span class="q9-group-select-icon">📊</span>
+
+                        <select id="q9-online-group-by"
+                                class="q9-online-group-select"
+                                t-att-value="this.state.q9OnlineGroupBy || 'zone_name'"
+                                t-on-change="(ev) => this.onQ9OnlineGroupByChange(ev)">
+
+                            <option value="none">
+                                📋 No Grouping
+                            </option>
+
+                            <option value="zone_name">
+                                📍 Zone Name
+                            </option>
+
+                            <option value="driver">
+                                🚚 Delivery Driver
+                            </option>
+
+                        </select>
+
+                        <span class="q9-group-select-arrow">⌄</span>
+
+                    </div>
+
                 </div>
+
+
+                <!-- ONLINE ORDERS TABLE -->
 
                 <table class="q9-online-orders-table">
 
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Order No</th>
-                            <th>Customer</th>
-                            <th>Sales Person</th>
-                            <th>Total Amount</th>
-                            <th>Actual Payment Status</th>
-                            <th>Location</th>
-                            <th>Assign to (Driver)</th>
-                            <th>Delivery Status</th>
-                            <th>Actions</th>
+                            <th>📅 Date</th>
+                            <th>🧾 Order No</th>
+                            <th>👤 Customer</th>
+                            <th>🧑‍💼 Sales Person</th>
+                            <th>💰 Total Amount</th>
+                            <th>💳 Actual Payment Status</th>
+                            <th>📍 Location</th>
+                            <th>🚚 Assign Driver</th>
+                            <th>📦 Delivery Status</th>
+                            <th>⚙️ Actions</th>
                         </tr>
                     </thead>
+
 
                     <tbody>
 
                         <t t-foreach="this.q9OnlineOrderGroups"
                            t-as="group"
                            t-key="group.label">
-                            <tr t-attf-class="q9-online-group-heading q9-group-tone-{{ group_index % 6 }}">
-                                <td colspan="10">
-                                    <strong t-out="group.label"/>
-                                    <span> · </span>
-                                    <span t-out="group.orders.length"/>
-                                    <span> orders</span>
+
+                            <!-- =================================
+                                 GROUP HEADER
+                                 ONE CELL ONLY
+                            ================================== -->
+
+                            <tr class="q9-online-group-heading">
+
+                                <td colspan="1">
+
+                                    <div class="q9-group-heading-cell">
+
+                                        <span>
+                                            <t t-if="this.state.q9OnlineGroupBy === 'zone_name'">
+                                                📍
+                                            </t>
+
+                                            <t t-elif="this.state.q9OnlineGroupBy === 'driver'">
+                                                🚚
+                                            </t>
+
+                                            <t t-else="">
+                                                🗂️
+                                            </t>
+                                        </span>
+
+                                        <span class="q9-group-name"
+                                              t-out="group.label"/>
+
+                                        <span class="q9-group-count"
+                                              t-out="group.orders.length"/>
+
+                                        <span class="q9-group-caption">
+                                            📦 Orders
+                                        </span>
+
+                                    </div>
+
                                 </td>
+
                             </tr>
+
+
+                            <!-- GROUP ORDERS -->
+
                             <t t-foreach="group.orders"
                                t-as="order"
                                t-key="order.uuid">
-                            <tr role="button"
-                                t-attf-class="order-row {{ this.isHighlighted(order) ? 'highlight active' : '' }}"
-                                t-att-orderUuid="order.uuid"
-                                t-on-click="() => this.onClickOrder(order)"
-                                t-on-dblclick="() => this.onDblClickOrder(order)">
 
-                                <td>
-                                    <div t-out="this.pos.getDate(order.date_order)"/>
-                                    <small t-out="this.pos.getTime(order.date_order)"/>
-                                </td>
+                                <tr role="button"
+                                    t-attf-class="order-row {{ this.isHighlighted(order) ? 'highlight active' : '' }}"
+                                    t-att-orderUuid="order.uuid"
+                                    t-on-click="() => this.onClickOrder(order)"
+                                    t-on-dblclick="() => this.onDblClickOrder(order)">
 
-                                <td>
-                                    <strong t-out="order.pos_reference || order.getName()"/>
-                                </td>
 
-                                <td>
-                                    <button type="button"
-                                            class="q9-online-customer"
-                                            t-on-click.stop="() => this.onOpenCustomer(order)">
-                                        👤
-                                        <span t-out="order.partner_id?.name || 'Walk-in Customer'"/>
-                                    </button>
-                                </td>
+                                    <!-- DATE -->
 
-                                <td t-out="this.getCashier(order)"/>
+                                    <td>
 
-                                <td class="q9-online-total"
-                                    t-out="this.getTotal(order)"/>
+                                        <div t-out="this.pos.getDate(order.date_order)"/>
 
-                                <td>
-                                    <span t-attf-class="q9-payment-status {{ order.account_move_payment_state === 'paid' ? 'q9-payment-paid' : (order.account_move_payment_state === 'partial' ? 'q9-payment-partial' : (order.account_move_payment_state === 'in_payment' ? 'q9-payment-in-payment' : (order.account_move_payment_state ? 'q9-payment-unpaid' : 'q9-payment-no-invoice'))) }}">
+                                        <small t-out="this.pos.getTime(order.date_order)"/>
 
-                                        <t t-if="order.account_move_payment_state === 'paid'">
-                                            💎✔️ Paid
-                                        </t>
+                                    </td>
 
-                                        <t t-elif="order.account_move_payment_state === 'partial'">
-                                            🌓 Partial
-                                        </t>
 
-                                        <t t-elif="order.account_move_payment_state === 'in_payment'">
-                                            ⏳ In Payment
-                                        </t>
+                                    <!-- ORDER NUMBER -->
 
-                                        <t t-elif="order.account_move_payment_state">
-                                            🚨⚠️ Invoiced - Not Paid
-                                        </t>
+                                    <td>
 
-                                        <t t-else="">
-                                            🚫📝 Not Invoiced
-                                        </t>
+                                        <strong t-out="order.pos_reference || order.getName()"/>
 
-                                    </span>
-                                </td>
+                                    </td>
 
-                                <td t-out="this.getQ9OrderLocation(order)"/>
 
-                                <td>
+                                    <!-- CUSTOMER -->
 
-                                    <span t-if="this.getQ9DriverId(order)"
-                                          class="q9-driver-current">
-                                        🚚 <t t-out="this.getQ9DriverName(order)"/>
-                                    </span>
+                                    <td>
 
-                                    <select class="q9-driver-select"
-                                            t-att-value="this.getQ9DriverId(order)"
-                                            t-on-change.stop="(ev) => this.onQ9DriverChange(order, ev)"
-                                            t-att-disabled="['delivered', 'cancelled'].includes(this.getQ9DeliveryStatusValue(order))">
+                                        <button type="button"
+                                                class="q9-online-customer"
+                                                t-on-click.stop="() => this.onOpenCustomer(order)">
 
-                                        <option value="">
-                                            🚚 Unassigned
-                                        </option>
+                                            👤
 
-                                        <option t-if="this.getQ9DriverId(order) and !this.isQ9DriverInList(order)"
-                                                t-att-value="this.getQ9DriverId(order)">
-                                            🚚 <t t-out="this.getQ9DriverName(order)"/>
-                                        </option>
+                                            <span t-out="order.partner_id?.name || 'Walk-in Customer'"/>
 
-                                        <t t-foreach="this.q9DeliveryDrivers || []"
-                                           t-as="driver"
-                                           t-key="driver.id">
+                                        </button>
 
-                                            <option t-att-value="driver.id">
-                                                <t t-out="driver.name"/>
+                                    </td>
+
+
+                                    <!-- SALES PERSON -->
+
+                                    <td t-out="this.getCashier(order)"/>
+
+
+                                    <!-- TOTAL -->
+
+                                    <td class="q9-online-total"
+                                        t-out="this.getTotal(order)"/>
+
+
+                                    <!-- PAYMENT STATUS -->
+
+                                    <td>
+
+                                        <span t-attf-class="q9-payment-status {{ order.account_move_payment_state === 'paid' ? 'q9-payment-paid' : (order.account_move_payment_state === 'partial' ? 'q9-payment-partial' : (order.account_move_payment_state === 'in_payment' ? 'q9-payment-in-payment' : (order.account_move_payment_state ? 'q9-payment-unpaid' : 'q9-payment-no-invoice'))) }}">
+
+                                            <t t-if="order.account_move_payment_state === 'paid'">
+                                                💎✔️ Paid
+                                            </t>
+
+                                            <t t-elif="order.account_move_payment_state === 'partial'">
+                                                🌓 Partial
+                                            </t>
+
+                                            <t t-elif="order.account_move_payment_state === 'in_payment'">
+                                                ⏳ In Payment
+                                            </t>
+
+                                            <t t-elif="order.account_move_payment_state">
+                                                🚨⚠️ Invoiced - Not Paid
+                                            </t>
+
+                                            <t t-else="">
+                                                🚫📝 Not Invoiced
+                                            </t>
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- LOCATION -->
+
+                                    <td t-out="this.getQ9OrderLocation(order)"/>
+
+
+                                    <!-- DELIVERY DRIVER -->
+
+                                    <td>
+
+                                        <span t-if="this.getQ9DriverId(order)"
+                                              class="q9-driver-current">
+
+                                            🚚
+
+                                            <t t-out="this.getQ9DriverName(order)"/>
+
+                                        </span>
+
+
+                                        <select class="q9-driver-select"
+                                                t-att-value="this.getQ9DriverId(order)"
+                                                t-on-change.stop="(ev) => this.onQ9DriverChange(order, ev)"
+                                                t-att-disabled="['delivered', 'cancelled'].includes(this.getQ9DeliveryStatusValue(order))">
+
+                                            <option value="">
+                                                🚚 Unassigned
                                             </option>
 
-                                        </t>
+                                            <option t-if="this.getQ9DriverId(order) and !this.isQ9DriverInList(order)"
+                                                    t-att-value="this.getQ9DriverId(order)">
 
-                                    </select>
+                                                🚚
 
-                                </td>
+                                                <t t-out="this.getQ9DriverName(order)"/>
 
-                                <td>
-                                    <span t-att-class="'q9-delivery-status q9-status-' + this.getQ9DeliveryStatusValue(order)"
-                                          t-out="this.getQ9DeliveryStatus(order)"/>
-                                </td>
+                                            </option>
 
-                                <td>
-                                    <button type="button"
-                                            class="q9-online-action"
-                                            title="Manage Delivery"
-                                            aria-label="Manage Delivery"
-                                            t-on-click.stop="() => this.onOpenDeliveryOrderBackend(order)">
 
-                                        <svg class="delivery-svg-icon"
-                                             viewBox="0 0 24 24"
-                                             xmlns="http://www.w3.org/2000/svg"
-                                             aria-hidden="true">
-                                            <path d="M3 7h11v11H3z"/>
-                                            <path d="M14 11h4l3 3v4h-7z"/>
-                                            <circle cx="7.5" cy="19" r="2"/>
-                                            <circle cx="17.5" cy="19" r="2"/>
-                                            <path d="M5 7l1-3h7l1 3"/>
-                                        </svg>
+                                            <t t-foreach="this.q9DeliveryDrivers || []"
+                                               t-as="driver"
+                                               t-key="driver.id">
 
-                                    </button>
-                                </td>
+                                                <option t-att-value="driver.id">
+                                                    <t t-out="driver.name"/>
+                                                </option>
 
-                            </tr>
+                                            </t>
+
+                                        </select>
+
+                                    </td>
+
+
+                                    <!-- DELIVERY STATUS -->
+
+                                    <td>
+
+                                        <span t-att-class="'q9-delivery-status q9-status-' + this.getQ9DeliveryStatusValue(order)"
+                                              t-out="this.getQ9DeliveryStatus(order)"/>
+
+                                    </td>
+
+
+                                    <!-- ACTIONS -->
+
+                                    <td>
+
+                                        <button type="button"
+                                                class="q9-online-action"
+                                                title="Manage Delivery"
+                                                aria-label="Manage Delivery"
+                                                t-on-click.stop="() => this.onOpenDeliveryOrderBackend(order)">
+
+                                            <svg class="delivery-svg-icon"
+                                                 viewBox="0 0 24 24"
+                                                 xmlns="http://www.w3.org/2000/svg"
+                                                 aria-hidden="true">
+
+                                                <path d="M3 7h11v11H3z"/>
+                                                <path d="M14 11h4l3 3v4h-7z"/>
+                                                <circle cx="7.5" cy="19" r="2"/>
+                                                <circle cx="17.5" cy="19" r="2"/>
+                                                <path d="M5 7l1-3h7l1 3"/>
+
+                                            </svg>
+
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+
                             </t>
+
                         </t>
 
                     </tbody>
@@ -1499,13 +1876,30 @@
 
         </xpath>
 
+
+        <!-- HIDE NORMAL TABLE IN ONLINE MODE -->
+
         <xpath expr="//table[hasclass('table-striped')]" position="attributes">
-            <attribute name="t-if">!this.ui.isSmall and !this.pos.deliveryOrdersMode</attribute>
+
+            <attribute name="t-if">
+                !this.ui.isSmall and !this.pos.deliveryOrdersMode
+            </attribute>
+
         </xpath>
 
+
+        <!-- MOBILE ORDER LIST -->
+
         <xpath expr="//div[hasclass('mobileOrderList')]" position="attributes">
-            <attribute name="t-if">this.ui.isSmall and !this.pos.deliveryOrdersMode</attribute>
+
+            <attribute name="t-if">
+                this.ui.isSmall and !this.pos.deliveryOrdersMode
+            </attribute>
+
         </xpath>
+
+
+        <!-- DELIVERY ACTION IN NORMAL TABLE -->
 
         <xpath expr="//td[@name='delete-column']" position="inside">
 
@@ -1520,16 +1914,21 @@
                      viewBox="0 0 24 24"
                      xmlns="http://www.w3.org/2000/svg"
                      aria-hidden="true">
+
                     <path d="M3 7h11v11H3z"/>
                     <path d="M14 11h4l3 3v4h-7z"/>
                     <circle cx="7.5" cy="19" r="2"/>
                     <circle cx="17.5" cy="19" r="2"/>
                     <path d="M5 7l1-3h7l1 3"/>
+
                 </svg>
 
             </button>
 
         </xpath>
+
+
+        <!-- DELIVERY ACTION IN MOBILE TABLE -->
 
         <xpath expr="//div[@name='delete-column']" position="inside">
 
@@ -1544,11 +1943,13 @@
                      viewBox="0 0 24 24"
                      xmlns="http://www.w3.org/2000/svg"
                      aria-hidden="true">
+
                     <path d="M3 7h11v11H3z"/>
                     <path d="M14 11h4l3 3v4h-7z"/>
                     <circle cx="7.5" cy="19" r="2"/>
                     <circle cx="17.5" cy="19" r="2"/>
                     <path d="M5 7l1-3h7l1 3"/>
+
                 </svg>
 
             </button>
