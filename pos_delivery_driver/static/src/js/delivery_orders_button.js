@@ -3,7 +3,6 @@ import { Navbar } from "@point_of_sale/app/components/navbar/navbar";
 import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
 import { SearchBar } from "@point_of_sale/app/screens/ticket_screen/search_bar/search_bar";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
-import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { Component, onMounted, onWillUnmount } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -24,6 +23,10 @@ const Q9_FILTER_CANCELLED = "CANCELLED";
 const Q9_FILTER_ONGOING = "Q9_ONGOING";
 
 let q9ActiveDiscountContext = null;
+
+// =====================================================
+// GENERAL HELPERS
+// =====================================================
 
 function q9GetRecordId(record) {
     return record?.id ?? record?.resId ?? record?.res_id ?? null;
@@ -187,9 +190,10 @@ function q9FormatDiscountAmount(amount, pos) {
         : formatted;
 }
 
-/**
- * Detect an order containing the delivery service.
- */
+// =====================================================
+// DELIVERY ORDER DETECTION
+// =====================================================
+
 function isDeliveryOrder(order) {
     const lines = q9GetOrderLines(order);
 
@@ -291,17 +295,19 @@ patch(Navbar.prototype, {
         let expanded = false;
 
         if (onlineMode) {
-            // Toggle the POS root as well as the screen. The table is fixed to
-            // the viewport, so constrained Odoo ticket-screen columns cannot
-            // prevent it from occupying the available page width.
             const posRoot = document.querySelector(".pos");
             const screen = document.querySelector(".ticket-screen");
+
             if (!posRoot || !screen) return;
+
             expanded = posRoot.classList.toggle("q9-online-wide");
             screen.classList.toggle("q9-online-wide", expanded);
+
         } else if (registerMode) {
             const screen = document.querySelector(".product-screen");
+
             if (!screen) return;
+
             expanded = screen.classList.toggle("q9-register-wide");
         } else {
             return;
@@ -309,7 +315,10 @@ patch(Navbar.prototype, {
 
         if (button) {
             button.setAttribute("aria-pressed", String(expanded));
-            button.title = expanded ? "Restore normal workspace" : "Expand workspace";
+            button.title = expanded
+                ? "Restore normal workspace"
+                : "Expand workspace";
+
             button.innerHTML = expanded
                 ? '<span class="q9-navbar-split-icon">↙</span>'
                 : '<span class="q9-navbar-split-icon">⛶</span>';
@@ -342,11 +351,11 @@ patch(Navbar.prototype, {
 
     onClearProductSearch() {
         this.pos.searchProductWord = "";
-        // Clear the actual rendered input too; some Odoo POS builds keep the
-        // input value in the SearchBar component rather than on pos directly.
+
         const input = document.querySelector(
             ".product-search-container input, .search-bar input, input[placeholder*='Search']"
         );
+
         if (input) {
             input.value = "";
             input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -460,6 +469,7 @@ patch(OrderSummary.prototype, {
                 line,
                 pos: this.pos,
             });
+
         } catch (error) {
             q9ActiveDiscountContext = null;
 
@@ -632,7 +642,10 @@ patch(TicketScreen.prototype, {
         this.orm = useService("orm");
         this.q9Notification = useService("notification");
 
-        this.state.q9OnlineGroupBy = this.state.q9OnlineGroupBy || "zone_name";
+        // DEFAULT GROUPING: NONE
+        this.state.q9OnlineGroupBy =
+            this.state.q9OnlineGroupBy || "none";
+
         this.state.q9DeliveryDrivers = [];
         this.state.q9Assignments = {};
         this.q9DriversLoading = false;
@@ -664,7 +677,9 @@ patch(TicketScreen.prototype, {
         });
     },
 
+    // =================================================
     // DRIVER HELPERS
+    // =================================================
 
     get q9DeliveryDrivers() {
         return this.state?.q9DeliveryDrivers || [];
@@ -672,9 +687,11 @@ patch(TicketScreen.prototype, {
 
     getQ9Assignment(order) {
         const orderId = Number(order?.id);
+
         if (!Number.isInteger(orderId) || orderId <= 0) {
             return null;
         }
+
         return this.state?.q9Assignments?.[String(orderId)] || null;
     },
 
@@ -711,6 +728,7 @@ patch(TicketScreen.prototype, {
 
     getQ9DeliveryStatusValue(order) {
         const assignment = this.getQ9Assignment(order);
+
         return (
             assignment?.deliveryStatus ||
             order?.delivery_status ||
@@ -784,7 +802,9 @@ patch(TicketScreen.prototype, {
         return "";
     },
 
+    // =================================================
     // LOAD ACTIVE DRIVERS + EXISTING ASSIGNMENTS
+    // =================================================
 
     async loadQ9DeliveryDrivers() {
         if (
@@ -896,6 +916,7 @@ patch(TicketScreen.prototype, {
             }
 
             this.state.q9Assignments = newAssignments;
+
             this.state.q9DeliveryDrivers.splice(
                 0,
                 this.state.q9DeliveryDrivers.length,
@@ -919,7 +940,9 @@ patch(TicketScreen.prototype, {
         }
     },
 
+    // =================================================
     // SAVE DRIVER ASSIGNMENT
+    // =================================================
 
     async onQ9DriverChange(order, event) {
         const selectElement =
@@ -1053,7 +1076,9 @@ patch(TicketScreen.prototype, {
                 order.delivery_employee_id = savedDriverId
                     ? [savedDriverId, savedDriverName]
                     : false;
+
                 order.delivery_status = savedDeliveryStatus;
+
             } catch (recordUpdateError) {
                 console.debug(
                     "Q9SPORT: Order record is read-only; reactive assignment state was updated.",
@@ -1098,7 +1123,9 @@ patch(TicketScreen.prototype, {
         }
     },
 
+    // =================================================
     // FILTER OPTIONS
+    // =================================================
 
     _getFilterOptions() {
         const isQ9Mode = Boolean(
@@ -1138,7 +1165,9 @@ patch(TicketScreen.prototype, {
         ]);
     },
 
+    // =================================================
     // SEARCH BAR CONFIGURATION
+    // =================================================
 
     getSearchBarConfig() {
         const isQ9Mode = Boolean(
@@ -1207,7 +1236,9 @@ patch(TicketScreen.prototype, {
         };
     },
 
+    // =================================================
     // SEARCH + ONLINE ORDER HELPERS
+    // =================================================
 
     onClearTicketSearch() {
         if (this.state.search) {
@@ -1244,6 +1275,7 @@ patch(TicketScreen.prototype, {
 
     onOpenCustomer(order) {
         const partner = order?.partner_id;
+
         const partnerId = Number(
             typeof partner === "object"
                 ? q9GetRecordId(partner)
@@ -1264,54 +1296,132 @@ patch(TicketScreen.prototype, {
         );
     },
 
+    // =================================================
+    // ONLINE ORDERS GROUPING
+    // NONE / ZONE / DRIVER
+    // =================================================
+
     onQ9OnlineGroupByChange(event) {
-        this.state.q9OnlineGroupBy = event?.target?.value || "zone_name";
+        this.state.q9OnlineGroupBy =
+            event?.target?.value || "none";
+
+        this.state.page = 1;
     },
 
     getQ9OnlineGroupKey(order) {
-        const mode = this.state.q9OnlineGroupBy || "zone_name";
+        const mode =
+            this.state.q9OnlineGroupBy || "none";
+
+        // NO GROUPING
+        if (mode === "none") {
+            return "All Orders";
+        }
+
+        // GROUP BY DRIVER
         if (mode === "driver") {
             return this.getQ9DriverName(order) || "Unassigned";
         }
-        const zone = order?.delivery_zone_id || order?.zone_id || order?.zone;
-        const zoneName = Array.isArray(zone) ? zone[1] : (zone?.name || zone?.display_name || zone);
-        if (mode === "zone_name") {
-            // Group by the value explicitly following the Arabic "المنطقة"
-            // label, never by street or city. Supports both
-            // "المنطقة: أم لخبا، الشارع: الرحيات، المدينة: الدوحة" and
-            // "المنطقة ،31 الشارع ،978 المبنى".
-            const partner = order?.partner_id || {};
-            const addressText = String(
-                order?.delivery_customer_address || order?.delivery_address ||
-                partner?.contact_address || partner?.address || partner?.street || ""
-            ).trim();
-            const regionMatch = addressText.match(/(?:^|[،,\n])?\s*المنطقة\s*[:：،,]?\s*([^،,\n]+)/i);
-            const parsedRegion = regionMatch?.[1]
-                ?.replace(/\s*(?:الشارع|المبنى|المدينة|الرمز البريدي)\s*[:：،,]?.*$/i, "")
-                ?.trim();
-            const explicitRegion = order?.delivery_zone_name || order?.zone_name ||
-                (typeof order?.delivery_zone_id === "string" ? order.delivery_zone_id : null) ||
-                (typeof order?.zone_id === "string" ? order.zone_id : null);
-            return String(parsedRegion || explicitRegion || zoneName || "No Zone").trim();
-        }
-        return String(order?.delivery_zone_name || order?.zone_name || zoneName || "No Zone");
+
+        // GROUP BY ZONE
+        const zone =
+            order?.delivery_zone_id ||
+            order?.zone_id ||
+            order?.zone;
+
+        const zoneName = Array.isArray(zone)
+            ? zone[1]
+            : (
+                zone?.name ||
+                zone?.display_name ||
+                zone
+            );
+
+        const partner = order?.partner_id || {};
+
+        const addressText = String(
+            order?.delivery_customer_address ||
+            order?.delivery_address ||
+            partner?.contact_address ||
+            partner?.address ||
+            partner?.street ||
+            ""
+        ).trim();
+
+        // Extract region from Arabic address
+        const regionMatch = addressText.match(
+            /(?:^|[،,\n])?\s*المنطقة\s*[:：،,]?\s*([^،,\n]+)/i
+        );
+
+        const parsedRegion = regionMatch?.[1]
+            ?.replace(
+                /\s*(?:الشارع|المبنى|المدينة|الرمز البريدي)\s*[:：،,]?.*$/i,
+                ""
+            )
+            ?.trim();
+
+        const explicitRegion =
+            order?.delivery_zone_name ||
+            order?.zone_name ||
+            (
+                typeof order?.delivery_zone_id === "string"
+                    ? order.delivery_zone_id
+                    : null
+            ) ||
+            (
+                typeof order?.zone_id === "string"
+                    ? order.zone_id
+                    : null
+            );
+
+        return String(
+            parsedRegion ||
+            explicitRegion ||
+            zoneName ||
+            "No Zone"
+        ).trim();
     },
 
     get q9OnlineOrderGroups() {
+        const orders =
+            this._filteredOrderList || [];
+
+        const mode =
+            this.state.q9OnlineGroupBy || "none";
+
+        // NONE: FLAT LIST WITHOUT GROUP HEADERS
+        if (mode === "none") {
+            return [];
+        }
+
         const groups = new Map();
-        for (const order of this._filteredOrderList || []) {
-            const label = this.getQ9OnlineGroupKey(order);
-            if (!groups.has(label)) groups.set(label, []);
+
+        for (const order of orders) {
+            const label =
+                this.getQ9OnlineGroupKey(order);
+
+            if (!groups.has(label)) {
+                groups.set(label, []);
+            }
+
             groups.get(label).push(order);
         }
-        return Array.from(groups, ([label, orders]) => ({ label, orders }));
+
+        return Array.from(
+            groups,
+            ([label, groupedOrders]) => ({
+                label,
+                orders: groupedOrders,
+            })
+        );
     },
+
+    // =================================================
+    // FILTERED ORDER LIST
+    // =================================================
 
     get _filteredOrderList() {
         return this.getFilteredOrderList();
     },
-
-    // FILTERED ORDER LIST
 
     getFilteredOrderList() {
         if (
@@ -1344,24 +1454,31 @@ patch(TicketScreen.prototype, {
                     isPaidOrder(order) &&
                     !isInvoicedOrder(order)
             );
+
         } else if (filter === Q9_FILTER_INVOICED_NOT_PAID) {
             orders = orders.filter(isInvoicedAndNotPaid);
+
         } else if (filter === Q9_FILTER_INVOICED_PAID) {
             orders = orders.filter(isInvoicedAndPaid);
+
         } else if (filter === Q9_FILTER_CANCELLED) {
             orders = orders.filter(isCancelledOrder);
+
         } else if (filter === Q9_FILTER_ONGOING) {
             orders = orders.filter(
                 (order) =>
                     !isPaidOrder(order) &&
                     !isCancelledOrder(order)
             );
+
         } else if (filter === "SYNCED") {
             orders = orders.filter(isPaidOrder);
         }
 
+        // SEARCH FILTER
         if (this.state.search?.searchTerm) {
             const searchFields = this._getSearchFields();
+
             const field =
                 searchFields?.[this.state.search.fieldName];
 
@@ -1378,6 +1495,7 @@ patch(TicketScreen.prototype, {
             }
         }
 
+        // CUSTOMER FILTER
         if (
             this.state.search?.partnerId &&
             this.state.search.fieldName === "PARTNER"
@@ -1389,6 +1507,7 @@ patch(TicketScreen.prototype, {
             );
         }
 
+        // PRESET FILTER
         if (this.state.selectedPreset) {
             orders = orders.filter(
                 (order) =>
@@ -1397,6 +1516,7 @@ patch(TicketScreen.prototype, {
             );
         }
 
+        // SORT ORDERS
         orders.sort((a, b) => {
             const dateA = a.date_order;
             const dateB = b.date_order;
@@ -1452,7 +1572,9 @@ patch(TicketScreen.prototype, {
         );
     },
 
+    // =================================================
     // SYNC ORDERS
+    // =================================================
 
     async _updateSyncedOrders() {
         if (
@@ -1520,7 +1642,9 @@ patch(TicketScreen.prototype, {
         }
     },
 
+    // =================================================
     // OPEN SELECTED ORDER IN CUSTOM BACKEND KANBAN
+    // =================================================
 
     onOpenDeliveryOrderBackend(order) {
         if (!order) {
@@ -1599,7 +1723,6 @@ patch(TicketScreen.prototype, {
 
 // =====================================================
 // Q9SPORT DISCOUNT POPUP
-// IMPORTANT: This class is OUTSIDE the TicketScreen patch.
 // =====================================================
 
 export class Q9DiscountPopup extends Component {
