@@ -942,6 +942,13 @@
                                             ✕ Failed
                                         </button>
                                     </t>
+                                     <t t-if="record.delivery_status.raw_value != 'delivered'">
+                                        <button name="action_delivery_cancel_order"
+        type="object"
+        string="Cancel Order"
+        class="btn btn-danger"
+        confirm="Are you sure you want to cancel this delivery order?"/>
+                                    </t>
 
                                 </div>
 
