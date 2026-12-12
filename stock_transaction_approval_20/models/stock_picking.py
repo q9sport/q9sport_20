@@ -24,7 +24,7 @@ class StockPicking(models.Model):
             ("rejected", "Rejected"),
         ],
         string="Approval Status",
-        default="not_required",
+        default="waiting",
         copy=False,
         readonly=True,
         tracking=True,
