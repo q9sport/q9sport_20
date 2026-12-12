@@ -1346,6 +1346,11 @@
                            t-on-input="(ev) => this.onValueInput(ev)"/>
 
                     <div class="q9-discount-type">
+                                                <button type="button"
+                                t-att-class="this.discountType === 'amount' ? 'active' : ''"
+                                t-on-click="(ev) => this.setDiscountType('amount', ev)">
+                            💵 Fixed Amount
+                        </button>
 
                         <button type="button"
                                 t-att-class="this.discountType === 'percent' ? 'active' : ''"
@@ -1353,11 +1358,7 @@
                             % Percentage
                         </button>
 
-                        <button type="button"
-                                t-att-class="this.discountType === 'amount' ? 'active' : ''"
-                                t-on-click="(ev) => this.setDiscountType('amount', ev)">
-                            💵 Fixed Amount
-                        </button>
+
 
                     </div>
 
