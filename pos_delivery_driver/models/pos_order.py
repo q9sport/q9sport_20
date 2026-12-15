@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-from odoo import api , fields , models , _
-from odoo.exceptions import UserError , ValidationError
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError, ValidationError
+
 
 DELIVERY_PRODUCT_ID = 38
 DELIVERY_PRODUCT_BARCODE = "10002"
@@ -8,23 +9,20 @@ DELIVERY_PRODUCT_BARCODE = "10002"
 CASH_COLLECTION_ACCOUNT_ID = 1769
 VISA_COLLECTION_ACCOUNT_ID = 1664
 
-# Journal ID -> Analytic Account ID
 PAYMENT_JOURNAL_ANALYTIC_MAPPING = {
-    65 : 2 ,
-    67 : 3 ,
-    68 : 5 ,
-    69 : 6 ,
+    65: 2,
+    67: 3,
+    68: 5,
+    69: 6,
 }
 
 
+# =============================================================
+# HR EMPLOYEE
+# =============================================================
+
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
-
-   
-
-    # =====================================================
-    # EMPLOYEE ROLES
-    # =====================================================
 
     is_delivery_driver = fields.Boolean(
         string="Delivery Driver",
@@ -37,10 +35,6 @@ class HrEmployee(models.Model):
         default=False,
         index=True,
     )
-
-    # =====================================================
-    # DELIVERY ORDERS
-    # =====================================================
 
     delivery_order_ids = fields.One2many(
         "pos.order",
@@ -68,12 +62,6 @@ class HrEmployee(models.Model):
         string="Failed Orders",
         compute="_compute_delivery_statistics",
     )
-
-    # =====================================================
-    # POS SALES ORDERS
-    # Link through assigned POS configuration.
-    # No user_id or employee_id required.
-    # =====================================================
 
     pos_order_ids = fields.Many2many(
         comodel_name="pos.order",
@@ -118,15 +106,6 @@ class HrEmployee(models.Model):
         help="Point of Sale assigned to this cashier.",
     )
 
-    # =====================================================
-    # DELIVERY STATISTICS
-    # =====================================================
-
-    # @api.depends(
-    #     "delivery_order_ids",
-    #     "delivery_order_ids.delivery_status",
-    #     "delivery_order_ids.is_delivery_order",
-    # )
     def _compute_delivery_statistics(self):
         for employee in self:
             orders = employee.delivery_order_ids.filtered(
@@ -157,10 +136,6 @@ class HrEmployee(models.Model):
                 )
             )
 
-    # =====================================================
-    # POS SALES ORDERS COMPUTE
-    # =====================================================
-
     @api.depends("pos_config_id")
     def _compute_pos_order_ids(self):
         PosOrder = self.env["pos.order"]
@@ -173,10 +148,6 @@ class HrEmployee(models.Model):
             else:
                 employee.pos_order_ids = PosOrder.browse()
 
-    # =====================================================
-    # POS SALES STATISTICS
-    # =====================================================
-
     @api.depends(
         "pos_order_ids",
         "pos_order_ids.state",
@@ -184,7 +155,6 @@ class HrEmployee(models.Model):
     )
     def _compute_pos_sales_statistics(self):
         for employee in self:
-
             orders = employee.pos_order_ids
 
             valid_orders = orders.filtered(
@@ -196,30 +166,15 @@ class HrEmployee(models.Model):
             )
 
             employee.pos_order_count = len(valid_orders)
-
-            employee.pos_paid_order_count = len(
-                valid_orders.filtered(
-                    lambda order: order.state in (
-                        "paid",
-                        "done",
-                        "invoiced",
-                    )
-                )
-            )
+            employee.pos_paid_order_count = len(valid_orders)
 
             employee.pos_cancelled_order_count = len(
-                orders.filtered(
-                    lambda order: order.state == "cancel"
-                )
+                orders.filtered(lambda order: order.state == "cancel")
             )
 
             employee.pos_sales_total = sum(
                 valid_orders.mapped("amount_total")
             )
-
-    # =====================================================
-    # DELIVERY ACTIONS
-    # =====================================================
 
     def _get_delivery_action(self, title, extra_domain=None):
         self.ensure_one()
@@ -248,14 +203,12 @@ class HrEmployee(models.Model):
 
     def action_view_delivery_orders(self):
         self.ensure_one()
-
         return self._get_delivery_action(
             _("Delivery Orders - %s") % self.name
         )
 
     def action_view_open_delivery_orders(self):
         self.ensure_one()
-
         return self._get_delivery_action(
             _("Open Delivery Orders"),
             [
@@ -269,27 +222,17 @@ class HrEmployee(models.Model):
 
     def action_view_delivered_delivery_orders(self):
         self.ensure_one()
-
         return self._get_delivery_action(
             _("Delivered Orders"),
-            [
-                ("delivery_status", "=", "delivered")
-            ],
+            [("delivery_status", "=", "delivered")],
         )
 
     def action_view_failed_delivery_orders(self):
         self.ensure_one()
-
         return self._get_delivery_action(
             _("Failed Orders"),
-            [
-                ("delivery_status", "=", "failed")
-            ],
+            [("delivery_status", "=", "failed")],
         )
-
-    # =====================================================
-    # POS SALES ACTIONS
-    # =====================================================
 
     def _get_pos_sales_action(self, title, extra_domain=None):
         self.ensure_one()
@@ -312,48 +255,34 @@ class HrEmployee(models.Model):
             "res_model": "pos.order",
             "view_mode": "list,form",
             "domain": domain,
-            "context": {
-                "group_by": ["config_id"],
-            },
+            "context": {"group_by": ["config_id"]},
         }
 
     def action_view_pos_sales_orders(self):
         self.ensure_one()
-
         return self._get_pos_sales_action(
             _("POS Sales Orders - %s") % self.name
         )
 
     def action_view_pos_paid_orders(self):
         self.ensure_one()
-
         return self._get_pos_sales_action(
             _("Paid POS Orders"),
-            [
-                ("state", "in", ["paid", "done", "invoiced"])
-            ],
+            [("state", "in", ["paid", "done", "invoiced"])],
         )
 
 
-#-----  internal  transfer responsible user  #
-# class StockPicking(models.Model):
-#     _inherit = 'stock.picking'
+# =============================================================
+# POS ORDER
+# =============================================================
 
-#     responsible_employee_id = fields.Many2one(
-#         'hr.employee',
-#         string='Responsible Employee',
-#         domain="[('assigned_warehouse_id', '=', picking_type_id.warehouse_id)]",
-#         tracking=True,
-#         index=True,)
-        
-#--------------  #    
 class PosOrder(models.Model):
     _inherit = "pos.order"
 
     @api.model
     def _load_pos_data_fields(self, config_id):
-        """Expose optional zone fields to the POS when another module defines them."""
         fields_list = list(super()._load_pos_data_fields(config_id))
+
         optional_zone_fields = (
             "delivery_zone_no",
             "delivery_zone_number",
@@ -364,9 +293,11 @@ class PosOrder(models.Model):
             "zone_id",
             "zone",
         )
+
         for field_name in optional_zone_fields:
             if field_name in self._fields and field_name not in fields_list:
                 fields_list.append(field_name)
+
         return fields_list
 
     is_delivery_order = fields.Boolean(
@@ -481,14 +412,52 @@ class PosOrder(models.Model):
         readonly=True,
     )
 
+    # =========================================================
+    # INVOICE PAYMENT DETAILS
+    # =========================================================
+
+    invoice_payment_method = fields.Char(
+        string="Invoice Payment Method",
+        compute="_compute_invoice_payment_details",
+    )
+
+    invoice_payment_details = fields.Char(
+        string="Invoice Payment Details",
+        compute="_compute_invoice_payment_details",
+    )
+
+    invoice_payment_cash_amount = fields.Monetary(
+        string="Invoice Cash Paid",
+        currency_field="currency_id",
+        compute="_compute_invoice_payment_details",
+    )
+
+    invoice_payment_visa_amount = fields.Monetary(
+        string="Invoice Visa Paid",
+        currency_field="currency_id",
+        compute="_compute_invoice_payment_details",
+    )
+
+    invoice_split_cash_amount = fields.Monetary(
+        string="Invoice Split Cash Amount",
+        currency_field="currency_id",
+        related="invoice_payment_cash_amount",
+        readonly=True,
+    )
+
+    invoice_split_visa_amount = fields.Monetary(
+        string="Invoice Split Visa Amount",
+        currency_field="currency_id",
+        related="invoice_payment_visa_amount",
+        readonly=True,
+    )
+
     delivery_details_visible = fields.Boolean(
         string="Delivery Details Visible",
         default=False,
         copy=False,
     )
 
-    # Full cancellation audit trail. The original POS order is preserved;
-    # the linked POS refund order carries the accounting/stock reversal.
     delivery_cancel_refund_order_id = fields.Many2one(
         "pos.order",
         string="Cancellation Refund Order",
@@ -510,6 +479,115 @@ class PosOrder(models.Model):
         copy=False,
     )
 
+    # =========================================================
+    # INVOICE PAYMENT COMPUTE
+    # =========================================================
+
+    @api.depends(
+        "account_move",
+        "account_move.line_ids",
+        "account_move.payment_state",
+    )
+    def _compute_invoice_payment_details(self):
+        method_labels = {
+            "cash": "Cash",
+            "visa": "Visa",
+            "dibsy": "Dibsy",
+            "fawrn": "Fawran",
+            "split": "Split",
+        }
+
+        account_method_fallback = {
+            1769: "Cash",
+            1664: "Visa",
+            1789: "Dibsy",
+            1790: "Fawran",
+        }
+
+        for order in self:
+            order.invoice_payment_method = False
+            order.invoice_payment_details = False
+            order.invoice_payment_cash_amount = 0.0
+            order.invoice_payment_visa_amount = 0.0
+
+            invoice = order.account_move
+
+            if not invoice or invoice.state != "posted":
+                continue
+
+            payments = invoice._get_reconciled_payments()
+
+            if not payments:
+                continue
+
+            method_totals = {}
+            cash_total = 0.0
+            visa_total = 0.0
+
+            for payment in payments:
+                if payment.is_split_collection:
+                    cash_amount = payment.split_cash_amount or 0.0
+                    visa_amount = payment.split_visa_amount or 0.0
+
+                    if not payment.currency_id.is_zero(cash_amount):
+                        method_totals["Cash"] = (
+                            method_totals.get("Cash", 0.0) + cash_amount
+                        )
+                        cash_total += cash_amount
+
+                    if not payment.currency_id.is_zero(visa_amount):
+                        method_totals["Visa"] = (
+                            method_totals.get("Visa", 0.0) + visa_amount
+                        )
+                        visa_total += visa_amount
+
+                    continue
+
+                method_type = payment.payment_method_type
+                method_name = method_labels.get(method_type)
+
+                if not method_name and payment.collection_account_id:
+                    method_name = account_method_fallback.get(
+                        payment.collection_account_id.id
+                    )
+
+                if not method_name:
+                    method_name = (
+                        payment.collection_account_id.display_name
+                        if payment.collection_account_id
+                        else payment.journal_id.display_name or "Other"
+                    )
+
+                amount = abs(payment.amount or 0.0)
+
+                method_totals[method_name] = (
+                    method_totals.get(method_name, 0.0) + amount
+                )
+
+                if method_name == "Cash":
+                    cash_total += amount
+                elif method_name == "Visa":
+                    visa_total += amount
+
+            order.invoice_payment_method = ", ".join(
+                sorted(method_totals.keys())
+            )
+
+            order.invoice_payment_details = " | ".join(
+                "%s: %s" % (
+                    method,
+                    order.currency_id.format(amount),
+                )
+                for method, amount in sorted(method_totals.items())
+            )
+
+            order.invoice_payment_cash_amount = cash_total
+            order.invoice_payment_visa_amount = visa_total
+
+    # =========================================================
+    # DELIVERY COMPUTES
+    # =========================================================
+
     def action_toggle_delivery_details(self):
         self.ensure_one()
 
@@ -530,8 +608,6 @@ class PosOrder(models.Model):
     )
     def _compute_is_delivery_order(self):
         for order in self:
-            # POS refund orders can contain the delivery-fee product too;
-            # they are accounting/stock reversals, not new delivery jobs.
             order.is_delivery_order = not order.is_refund and any(
                 line.product_id and (
                     line.product_id.id == DELIVERY_PRODUCT_ID
@@ -568,6 +644,10 @@ class PosOrder(models.Model):
                 )
             else:
                 order.delivery_location_url = False
+
+    # =========================================================
+    # DELIVERY EMPLOYEES
+    # =========================================================
 
     @api.model
     def get_active_delivery_employees(self):
@@ -615,11 +695,7 @@ class PosOrder(models.Model):
         return result
 
     @api.model
-    def q9_assign_delivery_driver_from_pos(
-        self,
-        order_id,
-        driver_id=False,
-    ):
+    def q9_assign_delivery_driver_from_pos(self, order_id, driver_id=False):
         try:
             order_id = int(order_id)
         except (TypeError, ValueError):
@@ -656,9 +732,7 @@ class PosOrder(models.Model):
                 or not employee.is_delivery_driver
             ):
                 raise UserError(
-                    _(
-                        "Select an active employee marked as a Delivery Driver."
-                    )
+                    _("Select an active employee marked as a Delivery Driver.")
                 )
 
         order.write({
@@ -710,9 +784,7 @@ class PosOrder(models.Model):
                 not employee.active or not employee.is_delivery_driver
             ):
                 raise ValidationError(
-                    _(
-                        "The selected employee is not an active delivery driver."
-                    )
+                    _("The selected employee is not an active delivery driver.")
                 )
 
     def write(self, vals):
@@ -732,9 +804,7 @@ class PosOrder(models.Model):
                 or not employee.is_delivery_driver
             ):
                 raise UserError(
-                    _(
-                        "Select an active employee marked as a Delivery Driver."
-                    )
+                    _("Select an active employee marked as a Delivery Driver.")
                 )
 
             vals.setdefault(
@@ -754,6 +824,10 @@ class PosOrder(models.Model):
             vals.setdefault("delivery_date", False)
 
         return super().write(vals)
+
+    # =========================================================
+    # ASSIGN DRIVER
+    # =========================================================
 
     def action_open_delivery_driver_wizard(self):
         self.ensure_one()
@@ -787,19 +861,17 @@ class PosOrder(models.Model):
             "target": "new",
         }
 
-    # =====================================================
-    # CANCEL DELIVERY ORDER WITH POS / STOCK / ACCOUNTING REVERSAL
-    # =====================================================
+    # =========================================================
+    # CANCEL DELIVERY ORDER
+    # =========================================================
 
     def action_delivery_cancel_order(self):
-        """Cancel a COD delivery using Odoo's native POS refund workflow."""
         self.ensure_one()
         order = self
 
         if not order.is_delivery_order:
             raise UserError(_("This is not a delivery order."))
 
-        # Idempotency: never create a second refund on repeated clicks.
         if order.delivery_status == "cancelled":
             if order.delivery_cancel_refund_order_id:
                 return {
@@ -821,27 +893,51 @@ class PosOrder(models.Model):
             return True
 
         if order.delivery_status == "delivered":
-            raise UserError(_("A delivered order cannot be cancelled from Delivery Management."))
+            raise UserError(
+                _("A delivered order cannot be cancelled from Delivery Management.")
+            )
 
-        # Never refund money that the driver has already collected.
-        if order.delivery_collected or not order.currency_id.is_zero(order.delivery_collected_amount or 0.0):
-            raise UserError(_("The driver has a recorded collection. Reconcile it before cancelling this order."))
+        if (
+            order.delivery_collected
+            or not order.currency_id.is_zero(
+                order.delivery_collected_amount or 0.0
+            )
+        ):
+            raise UserError(
+                _("The driver has a recorded collection. Reconcile it before cancelling this order.")
+            )
 
-        # Draft orders have no finalized sale to refund.
         if order.state == "draft":
             if not order.currency_id.is_zero(order.amount_paid or 0.0):
-                raise UserError(_("This draft order contains a recorded payment. Review it before cancelling."))
-            if order.account_move:
-                raise UserError(_("A draft order unexpectedly has an accounting move. Review it before cancelling."))
+                raise UserError(
+                    _("This draft order contains a recorded payment. Review it before cancelling.")
+                )
 
-            pickings = order.picking_ids if "picking_ids" in order._fields else self.env["stock.picking"]
+            if order.account_move:
+                raise UserError(
+                    _("A draft order unexpectedly has an accounting move. Review it before cancelling.")
+                )
+
+            pickings = (
+                order.picking_ids
+                if "picking_ids" in order._fields
+                else self.env["stock.picking"]
+            )
+
             if pickings.filtered(lambda picking: picking.state == "done"):
-                raise UserError(_("A completed stock transfer exists. It must be returned through the stock return workflow."))
-            open_pickings = pickings.filtered(lambda picking: picking.state not in ("cancel", "done"))
+                raise UserError(
+                    _("A completed stock transfer exists. It must be returned through the stock return workflow.")
+                )
+
+            open_pickings = pickings.filtered(
+                lambda picking: picking.state not in ("cancel", "done")
+            )
+
             if open_pickings:
                 open_pickings.action_cancel()
 
             order.with_context(active_ids=order.ids).cancel_order_from_pos()
+
             order.write({
                 "delivery_status": "cancelled",
                 "delivery_cancelled_at": fields.Datetime.now(),
@@ -849,47 +945,77 @@ class PosOrder(models.Model):
             })
             return True
 
-        # POS 'paid' can mean Pay Later / customer receivable, not cash received.
         if order.state not in ("paid", "done"):
-            raise UserError(_("Unsupported POS order status (%s). No cancellation was performed.") % order.state)
-        if not order.partner_id:
-            raise UserError(_("A customer is required to reverse the COD receivable."))
-        if not order.payment_ids:
-            raise UserError(_("No POS payment method is recorded. The receivable method cannot be identified safely."))
+            raise UserError(
+                _("Unsupported POS order status (%s). No cancellation was performed.")
+                % order.state
+            )
 
-        non_pay_later = order.payment_ids.filtered(lambda payment: payment.payment_method_id.type != "pay_later")
+        if not order.partner_id:
+            raise UserError(
+                _("A customer is required to reverse the COD receivable.")
+            )
+
+        if not order.payment_ids:
+            raise UserError(
+                _("No POS payment method is recorded. The receivable method cannot be identified safely.")
+            )
+
+        non_pay_later = order.payment_ids.filtered(
+            lambda payment: payment.payment_method_id.type != "pay_later"
+        )
+
         if non_pay_later:
-            methods = ", ".join(sorted(set(non_pay_later.mapped("payment_method_id.name"))))
-            raise UserError(_("This order contains an actual collection method (%s). Automatic cancellation will not issue a Cash or Visa refund.") % methods)
+            methods = ", ".join(
+                sorted(set(non_pay_later.mapped("payment_method_id.name")))
+            )
+            raise UserError(
+                _("This order contains an actual collection method (%s). Automatic cancellation will not issue a Cash or Visa refund.")
+                % methods
+            )
 
         payment_methods = order.payment_ids.mapped("payment_method_id")
+
         if len(payment_methods) != 1:
-            raise UserError(_("This COD order uses more than one Pay Later method. Review its payment allocation before cancelling."))
+            raise UserError(
+                _("This COD order uses more than one Pay Later method. Review its payment allocation before cancelling.")
+            )
+
         pay_later_method = payment_methods[0]
 
         if order.account_move and order.account_move.state != "posted":
-            raise UserError(_("The linked invoice is not posted. Review it before creating a credit note."))
+            raise UserError(
+                _("The linked invoice is not posted. Review it before creating a credit note.")
+            )
+
         if not order.has_refundable_lines:
-            raise UserError(_("There are no remaining refundable quantities. A refund may already exist."))
+            raise UserError(
+                _("There are no remaining refundable quantities. A refund may already exist.")
+            )
 
-        # A stockable product needs the POS Stock integration so the refund
-        # lifecycle can create the proper return picking (not just adjust a number).
-        stockable_lines = order.lines.filtered(lambda line: line.product_id.is_storable)
+        stockable_lines = order.lines.filtered(
+            lambda line: line.product_id.is_storable
+        )
+
         if stockable_lines and "picking_ids" not in order._fields:
-            raise UserError(_("The POS Stock integration (pos_stock) is not installed. Install it before cancelling an order containing stockable products."))
+            raise UserError(
+                _("The POS Stock integration (pos_stock) is not installed. Install it before cancelling an order containing stockable products.")
+            )
 
-        # Odoo 20 _refund() creates a linked refund order in the current open
-        # session and marks its lines with refunded_orderline_id.
         refund_orders = order._refund()
         refund_order = refund_orders[:1]
+
         if not refund_order:
             raise UserError(_("Odoo could not create the POS refund order."))
 
-        # Negative Pay Later payment reverses the customer balance; it does not
-        # record a Cash / Visa payout to the customer.
         refund_amount = refund_order.amount_total
-        if refund_order.currency_id.compare_amounts(refund_amount, 0.0) >= 0:
-            raise UserError(_("The generated refund is not negative. No cancellation was posted."))
+
+        if refund_order.currency_id.compare_amounts(
+            refund_amount, 0.0
+        ) >= 0:
+            raise UserError(
+                _("The generated refund is not negative. No cancellation was posted.")
+            )
 
         refund_order.add_payment({
             "name": pay_later_method.name,
@@ -899,14 +1025,10 @@ class PosOrder(models.Model):
             "payment_method_id": pay_later_method.id,
         })
 
-        # Standard POS lifecycle; pos_stock overrides this method to create
-        # the return picking for the refunded quantities.
         refund_order.action_pos_order_paid()
         refund_order._set_product_qty_available()
         refund_order._compute_total_cost_in_real_time()
 
-        # For an invoiced source order, Odoo's POS invoice preparation creates
-        # an out_refund credit note linked to the source invoice.
         if refund_order.to_invoice:
             refund_order._generate_order_invoice()
 
@@ -916,7 +1038,11 @@ class PosOrder(models.Model):
             "delivery_cancelled_at": fields.Datetime.now(),
             "delivery_cancelled_by": self.env.user.id,
         })
-        order.message_post(body=_("Delivery cancelled through POS refund workflow. Refund POS Order: %s") % refund_order.display_name)
+
+        order.message_post(
+            body=_("Delivery cancelled through POS refund workflow. Refund POS Order: %s")
+            % refund_order.display_name
+        )
 
         return {
             "type": "ir.actions.act_window",
@@ -927,6 +1053,10 @@ class PosOrder(models.Model):
             "target": "current",
         }
 
+    # =========================================================
+    # DELIVERY ACTIONS
+    # =========================================================
+
     def action_delivery_start(self):
         for order in self:
             if not order.is_delivery_order:
@@ -936,13 +1066,9 @@ class PosOrder(models.Model):
                 raise UserError(_("Assign a delivery driver first."))
 
             if order.delivery_status in ("delivered", "cancelled"):
-                raise UserError(
-                    _("This order can no longer be started.")
-                )
+                raise UserError(_("This order can no longer be started."))
 
-            order.write({
-                "delivery_status": "in_delivery"
-            })
+            order.write({"delivery_status": "in_delivery"})
 
         return True
 
@@ -959,9 +1085,7 @@ class PosOrder(models.Model):
                     _("This order cannot be marked as delivered.")
                 )
 
-            order.write({
-                "delivery_status": "delivered"
-            })
+            order.write({"delivery_status": "delivered"})
 
         return True
 
@@ -994,11 +1118,13 @@ class PosOrder(models.Model):
                     _("Collected amount cannot exceed the order total.")
                 )
 
-            order.write({
-                "delivery_collected": True
-            })
+            order.write({"delivery_collected": True})
 
         return True
+
+    # =========================================================
+    # INVOICE PAYMENT
+    # =========================================================
 
     def action_register_payment(self):
         self.ensure_one()
@@ -1030,9 +1156,7 @@ class PosOrder(models.Model):
             "name": _("POS Payments"),
             "res_model": "pos.payment",
             "view_mode": "list,form",
-            "domain": [
-                ("pos_order_id", "=", self.id)
-            ],
+            "domain": [("pos_order_id", "=", self.id)],
             "target": "current",
         }
 
@@ -1050,6 +1174,10 @@ class PosOrder(models.Model):
             "target": "new",
         }
 
+
+# =============================================================
+# DELIVERY DRIVER ASSIGN WIZARD
+# =============================================================
 
 class PosDeliveryDriverAssignWizard(models.TransientModel):
     _name = "pos.delivery.driver.assign.wizard"
@@ -1100,10 +1228,12 @@ class PosDeliveryDriverAssignWizard(models.TransientModel):
             "delivery_employee_id": driver.id
         })
 
-        return {
-            "type": "ir.actions.act_window_close"
-        }
+        return {"type": "ir.actions.act_window_close"}
 
+
+# =============================================================
+# DELIVERY FAILURE WIZARD
+# =============================================================
 
 class PosDeliveryFailureWizard(models.TransientModel):
     _name = "pos.delivery.failure.wizard"
@@ -1138,13 +1268,11 @@ class PosDeliveryFailureWizard(models.TransientModel):
             "delivery_failure_reason": reason,
         })
 
-        return {
-            "type": "ir.actions.act_window_close"
-        }
+        return {"type": "ir.actions.act_window_close"}
 
 
 # =============================================================
-# PAYMENT REGISTER - PAYMENT METHOD AND COLLECTION ACCOUNT
+# PAYMENT REGISTER
 # =============================================================
 
 class AccountPaymentRegister(models.TransientModel):
@@ -1155,7 +1283,7 @@ class AccountPaymentRegister(models.TransientModel):
             ("cash", "Cash"),
             ("visa", "Visa"),
             ("dibsy", "Dibsy"),
-            ("fawrn", "Fawrn - Mr. Sherif"),
+            ("fawrn", "Fawran - Mr. Sherif"),
             ("split", "VISA-CASH Payment"),
         ],
         string="Payment Method",
@@ -1360,6 +1488,9 @@ class AccountPaymentRegister(models.TransientModel):
 
         vals = super()._create_payment_vals_from_wizard(batch_result)
 
+        if self.payment_method_type:
+            vals["payment_method_type"] = self.payment_method_type
+
         if self.payment_method_type == "split":
             vals.update(self._get_split_payment_vals())
 
@@ -1374,6 +1505,9 @@ class AccountPaymentRegister(models.TransientModel):
 
         vals = super()._create_payment_vals_from_batch(batch_result)
 
+        if self.payment_method_type:
+            vals["payment_method_type"] = self.payment_method_type
+
         if self.payment_method_type == "split":
             vals.update(self._get_split_payment_vals())
 
@@ -1385,16 +1519,28 @@ class AccountPaymentRegister(models.TransientModel):
     def _create_payments(self):
         self.ensure_one()
         self._validate_split_payment()
-
         return super()._create_payments()
 
 
 # =============================================================
-# ACCOUNT PAYMENT - COLLECTION ACCOUNT / SPLIT / ANALYTIC
+# ACCOUNT PAYMENT
 # =============================================================
 
 class AccountPayment(models.Model):
     _inherit = "account.payment"
+
+    payment_method_type = fields.Selection(
+        selection=[
+            ("cash", "Cash"),
+            ("visa", "Visa"),
+            ("dibsy", "Dibsy"),
+            ("fawrn", "Fawran"),
+            ("split", "VISA-CASH Payment"),
+        ],
+        string="Payment Method Type",
+        copy=False,
+        readonly=True,
+    )
 
     collection_account_id = fields.Many2one(
         comodel_name="account.account",
@@ -1428,14 +1574,6 @@ class AccountPayment(models.Model):
     # ---------------------------------------------------------
 
     def _get_journal_analytic_distribution(self):
-        """
-        Return the analytic distribution configured for the payment journal.
-
-        Journal 65 -> Analytic Account 2
-        Journal 67 -> Analytic Account 3
-        Journal 68 -> Analytic Account 5
-        Journal 69 -> Analytic Account 6
-        """
         self.ensure_one()
 
         analytic_account_id = PAYMENT_JOURNAL_ANALYTIC_MAPPING.get(
@@ -1548,7 +1686,6 @@ class AccountPayment(models.Model):
 
         visa_balance = default_values["balance"] - cash_balance
 
-        # Apply analytic account based on the payment journal.
         analytic_distribution = self._get_journal_analytic_distribution()
 
         result = []
@@ -1604,8 +1741,6 @@ class AccountPayment(models.Model):
             force_balance=force_balance,
         )
 
-        # Split payments already have their destination accounts
-        # and analytic distribution assigned in _prepare_move_liquidity_lines.
         if self.is_split_collection:
             return line_vals_list
 
@@ -1616,15 +1751,12 @@ class AccountPayment(models.Model):
 
         analytic_distribution = self._get_journal_analytic_distribution()
 
-        # Apply the collection account and analytic distribution
-        # to the payment liquidity line.
         if original_liquidity_account:
             for line_vals in line_vals_list:
                 if (
                     line_vals.get("account_id")
                     == original_liquidity_account.id
                 ):
-
                     if self.collection_account_id:
                         line_vals["account_id"] = (
                             self.collection_account_id.id
