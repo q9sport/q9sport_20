@@ -1747,12 +1747,6 @@
     border-bottom: 1px solid rgba(25, 45, 70, .12) !important;
     box-shadow: inset 5px 0 0 currentColor;
 }
-.pos .q9-online-orders-table .q9-group-tone-0 td { background: #edf2f7 !important; color: #344054 !important; }
-.pos .q9-online-orders-table .q9-group-tone-1 td { background: #edf4f1 !important; color: #365b4c !important; }
-.pos .q9-online-orders-table .q9-group-tone-2 td { background: #f5f1e9 !important; color: #66563b !important; }
-.pos .q9-online-orders-table .q9-group-tone-3 td { background: #f0eef5 !important; color: #514765 !important; }
-.pos .q9-online-orders-table .q9-group-tone-4 td { background: #f5eeee !important; color: #674b4b !important; }
-.pos .q9-online-orders-table .q9-group-tone-5 td { background: #edf3f4 !important; color: #3f5b60 !important; }
 .pos .q9-online-orders-table .q9-online-group-heading td strong { font-size: 14px; }
 .pos .q9-online-orders-table .q9-online-group-heading td span { opacity: .78; font-weight: 650; }
 
@@ -1882,4 +1876,267 @@
 .pos .product-screen :has(input + .q9-search-clear) > .q9-search-clear {
     position: absolute !important; right: 8px !important; top: 50% !important;
     transform: translateY(-50%) !important; z-index: 60 !important;
+}
+
+
+/* Removed the uniform group tone override; each group receives its own palette in the template. */
+
+
+/* Use the native Odoo TicketScreen search only (the duplicate custom
+   delivery search input was removed from the toolbar). */
+.pos.q9-online-wide .pos-search-bar input,
+.pos.q9-online-wide .pos-search-bar .search-bar input,
+.pos.q9-online-wide .ticket-screen .search-bar input {
+    display: block !important;
+    visibility: visible !important;
+}
+.pos.q9-online-wide .pos-search-bar,
+.pos.q9-online-wide .ticket-screen .pos-search-bar {
+    min-height: 42px !important;
+    height: auto !important;
+    max-height: none !important;
+}
+.pos .q9-online-group-toolbar-no-search {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+.pos .q9-online-group-toolbar-no-search label { margin: 0 !important; }
+.pos .q9-online-group-toolbar-no-search .q9-group-select-wrap {
+    width: 240px !important;
+    max-width: 45vw !important;
+}
+
+/* Give the online toolbar its own clear row, with search on the left and
+   grouping controls on the right; never overlap the table/header. */
+.pos .q9-online-group-toolbar {
+    display: grid !important;
+    grid-template-columns: minmax(260px, 1fr) auto auto !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: 66px !important;
+    padding: 10px 14px !important;
+    margin: 0 0 12px !important;
+    border: 1px solid #d6e3f2 !important;
+    border-radius: 12px !important;
+    background: #f2f7fd !important;
+    box-sizing: border-box !important;
+}
+.pos .q9-online-search-wrap { min-width: 0 !important; width: 100% !important; }
+.pos .q9-online-search {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 42px !important;
+    box-sizing: border-box !important;
+    padding: 8px 14px !important;
+    border: 1px solid #b9cde4 !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    color: #243c59 !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
+.pos .q9-online-group-toolbar label { white-space: nowrap !important; margin: 0 !important; }
+.pos .q9-group-select-wrap { min-width: 190px !important; position: relative !important; }
+.pos .q9-online-group-select { width: 100% !important; box-sizing: border-box !important; }
+
+/* Column widths and wrapping: each column owns its space, long Arabic
+   addresses and statuses wrap instead of spilling into adjacent cells. */
+.pos .q9-online-orders-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 5px !important;
+}
+.pos .q9-online-orders-table thead th,
+.pos .q9-online-orders-table tbody td {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    vertical-align: middle !important;
+    padding: 10px 8px !important;
+}
+.pos .q9-online-orders-table thead th { white-space: normal !important; line-height: 1.35 !important; }
+.pos .q9-online-orders-table tbody td { white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important; line-height: 1.45 !important; }
+.pos .q9-online-orders-table th:nth-child(1), .pos .q9-online-orders-table td:nth-child(1) { width: 8%; }
+.pos .q9-online-orders-table th:nth-child(2), .pos .q9-online-orders-table td:nth-child(2) { width: 11%; }
+.pos .q9-online-orders-table th:nth-child(3), .pos .q9-online-orders-table td:nth-child(3) { width: 11%; }
+.pos .q9-online-orders-table th:nth-child(4), .pos .q9-online-orders-table td:nth-child(4) { width: 10%; }
+.pos .q9-online-orders-table th:nth-child(5), .pos .q9-online-orders-table td:nth-child(5) { width: 9%; }
+.pos .q9-online-orders-table th:nth-child(6), .pos .q9-online-orders-table td:nth-child(6) { width: 12%; }
+.pos .q9-online-orders-table th:nth-child(7), .pos .q9-online-orders-table td:nth-child(7) { width: 14%; }
+.pos .q9-online-orders-table th:nth-child(8), .pos .q9-online-orders-table td:nth-child(8) { width: 11%; }
+.pos .q9-online-orders-table th:nth-child(9), .pos .q9-online-orders-table td:nth-child(9) { width: 9%; }
+.pos .q9-online-orders-table th:nth-child(10), .pos .q9-online-orders-table td:nth-child(10) { width: 5%; }
+.pos .q9-online-orders-table td .q9-driver-select { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
+.pos .q9-online-orders-table td .q9-delivery-status,
+.pos .q9-online-orders-table td .q9-payment-status { display: inline-block !important; max-width: 100% !important; white-space: normal !important; overflow-wrap: anywhere !important; }
+.pos .q9-online-orders-table td .q9-online-customer { max-width: 100% !important; white-space: normal !important; overflow-wrap: anywhere !important; }
+
+/* Group headers: restrained, distinct color palettes (no emoji decorations). */
+.pos .q9-online-orders-table .q9-online-group-heading td {
+    border: 1px solid #d6e3f2 !important;
+    border-left: 5px solid var(--q9-group-accent) !important;
+    border-radius: 8px !important;
+    background: var(--q9-group-bg) !important;
+    color: var(--q9-group-text) !important;
+    box-shadow: none !important;
+    padding: 9px 14px !important;
+}
+.pos .q9-online-orders-table .q9-group-tone-0 { --q9-group-accent: #3985c6; --q9-group-bg: #eaf3fc; --q9-group-text: #285b89; }
+.pos .q9-online-orders-table .q9-group-tone-1 { --q9-group-accent: #319879; --q9-group-bg: #eaf7f1; --q9-group-text: #246e57; }
+.pos .q9-online-orders-table .q9-group-tone-2 { --q9-group-accent: #9270c2; --q9-group-bg: #f2edfa; --q9-group-text: #674b91; }
+.pos .q9-online-orders-table .q9-group-tone-3 { --q9-group-accent: #d39a3c; --q9-group-bg: #fff6e7; --q9-group-text: #8a6225; }
+.pos .q9-online-orders-table .q9-group-tone-4 { --q9-group-accent: #4f9eaa; --q9-group-bg: #eaf6f8; --q9-group-text: #286c76; }
+.pos .q9-online-orders-table .q9-group-tone-5 { --q9-group-accent: #cb7180; --q9-group-bg: #fff0f2; --q9-group-text: #914c59; }
+.pos .q9-group-marker { display: none !important; }
+.pos .q9-group-caption { display: none !important; }
+.pos .q9-group-name { font-weight: 800 !important; }
+.pos .q9-group-count { margin-inline-start: 8px !important; padding: 2px 8px !important; border: 1px solid currentColor !important; border-radius: 6px !important; background: rgba(255,255,255,.65) !important; opacity: 1 !important; }
+
+@media (max-width: 900px) {
+    .pos .q9-online-group-toolbar { grid-template-columns: minmax(0, 1fr) !important; }
+    .pos .q9-online-group-toolbar label { justify-self: start !important; }
+    .pos .q9-group-select-wrap { width: 100% !important; }
+}
+
+/* =========================================================
+   Q9 DELIVERY ORDERS - FINAL TOOLBAR / FILTER POLISH
+   Keep Group Orders By label directly beside its selector.
+   Keep native All/Cancelled filters colored at every size.
+   ========================================================= */
+.pos .q9-online-group-toolbar,
+.pos.q9-online-wide .q9-online-group-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+.pos .q9-online-group-toolbar > label,
+.pos.q9-online-wide .q9-online-group-toolbar > label {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+}
+.pos .q9-online-group-toolbar .q9-group-select-wrap,
+.pos.q9-online-wide .q9-online-group-toolbar .q9-group-select-wrap {
+    display: inline-flex !important;
+    flex: 0 1 250px !important;
+    width: 250px !important;
+    min-width: 160px !important;
+    max-width: 42vw !important;
+    margin: 0 !important;
+}
+.pos .q9-online-group-toolbar .q9-online-group-select {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+/* Native TicketScreen status filter: consistent compact colored control. */
+.pos .pos-search-bar .filter {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: 76px !important;
+    max-width: 132px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+    border: 1px solid #c6a15b !important;
+    border-radius: 9px !important;
+    background: #344f70 !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 2px 6px rgba(30, 55, 82, .12) !important;
+}
+.pos .pos-search-bar .filter:hover,
+.pos .pos-search-bar .filter:focus-within {
+    background: #243e5d !important;
+    border-color: #e0bd75 !important;
+}
+.pos .pos-search-bar .filter .options {
+    min-width: 190px !important;
+    max-width: 85vw !important;
+    padding: 7px !important;
+    border: 1px solid #cbd7e5 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 10px 28px rgba(20, 40, 65, .2) !important;
+}
+.pos .pos-search-bar .filter .options .dropdown-item {
+    min-height: 36px !important;
+    margin: 3px 0 !important;
+    padding: 7px 10px !important;
+    border: 1px solid #e1e8f0 !important;
+    border-radius: 7px !important;
+    background: #f1f5f9 !important;
+    color: #344f70 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+.pos .pos-search-bar .filter .options .dropdown-item:hover,
+.pos .pos-search-bar .filter .options .dropdown-item:focus,
+.pos .pos-search-bar .filter .options .dropdown-item.active {
+    background: #dceafa !important;
+    border-color: #a9c7e8 !important;
+    color: #173f68 !important;
+}
+@media (max-width: 700px) {
+    .pos .q9-online-group-toolbar,
+    .pos.q9-online-wide .q9-online-group-toolbar {
+        justify-content: flex-start !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+    .pos .q9-online-group-toolbar .q9-group-select-wrap,
+    .pos.q9-online-wide .q9-online-group-toolbar .q9-group-select-wrap {
+        flex: 1 1 170px !important;
+        width: auto !important;
+        max-width: 100% !important;
+    }
+    .pos .pos-search-bar .filter {
+        min-width: 68px !important;
+        max-width: 112px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 0 8px !important;
+        font-size: 11px !important;
+    }
+}
+.pos.q9-online-wide .q9-online-group-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+}
+
+.pos.q9-online-wide .q9-online-group-toolbar > label {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+}
+
+.pos.q9-online-wide .q9-online-group-toolbar .q9-group-select-wrap {
+    flex: 0 0 250px !important;
+    width: 250px !important;
+    min-width: 250px !important;
 }

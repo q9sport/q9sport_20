@@ -1229,27 +1229,27 @@ patch(TicketScreen.prototype, {
         return new Map([
             [
                 Q9_FILTER_ALL,
-                { text: "🌐🫡 All", indented: false },
+                { text: "All", indented: false },
             ],
             [
                 Q9_FILTER_ONGOING,
-                { text: "📝 Ongoing / Draft", indented: false },
+                { text: "Ongoing / Draft", indented: false },
             ],
             [
                 Q9_FILTER_PAID,
-                { text: "💰🚫🧾 Paid - Not Invoiced", indented: false },
+                { text: "Paid - Not Invoiced", indented: false },
             ],
             [
                 Q9_FILTER_INVOICED_NOT_PAID,
-                { text: "🧾⏳ Invoiced - Not Paid", indented: false },
+                { text: "Invoiced - Not Paid", indented: false },
             ],
             [
                 Q9_FILTER_INVOICED_PAID,
-                { text: "💎✅ Invoiced - Paid", indented: false },
+                { text: "Invoiced - Paid", indented: false },
             ],
             [
                 Q9_FILTER_CANCELLED,
-                { text: "🚫 Cancelled", indented: false },
+                { text: "Cancelled", indented: false },
             ],
         ]);
     },
@@ -1482,7 +1482,7 @@ patch(TicketScreen.prototype, {
 
         return Array.from(
             groups,
-            ([label, orders]) => ({ label, orders })
+            ([label, orders], tone) => ({ label, orders, tone: tone % 6 })
         );
     },
 
@@ -1522,6 +1522,20 @@ patch(TicketScreen.prototype, {
             ? availableOrders.filter(isDeliveryOrder)
             : availableOrders.filter(isRegularOrder);
 
+        // Use Odoo's native TicketScreen SearchBar for delivery orders too.
+        // Search across the useful delivery columns without adding a second input.
+        if (this.pos.deliveryOrdersMode && this.state.search?.searchTerm) {
+            const term = String(this.state.search.searchTerm).trim().toLowerCase();
+            orders = orders.filter((order) => {
+                const customer = order?.partner_id?.name || "";
+                const reference = order?.pos_reference || order?.getName?.() || "";
+                const cashier = this.getCashier(order) || "";
+                const location = this.getQ9OrderLocation(order) || "";
+                return [reference, customer, cashier, location]
+                    .some((value) => String(value).toLowerCase().includes(term));
+            });
+        }
+
         if (filter === Q9_FILTER_PAID) {
             orders = orders.filter(
                 (order) =>
@@ -1549,7 +1563,7 @@ patch(TicketScreen.prototype, {
             orders = orders.filter(isPaidOrder);
         }
 
-        if (this.state.search?.searchTerm) {
+        if (!this.pos.deliveryOrdersMode && this.state.search?.searchTerm) {
             const searchFields = this._getSearchFields();
             const field =
                 searchFields?.[this.state.search.fieldName];
