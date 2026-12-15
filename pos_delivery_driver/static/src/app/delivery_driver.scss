@@ -2212,3 +2212,457 @@
         max-width: 100% !important;
     }
 }
+
+
+/* Online Orders: place the clear button inside the native search field. */
+.pos.q9-online-wide .ticket-screen .pos-search-bar:has(+ .q9-online-search-clear),
+.pos .ticket-screen .pos-search-bar:has(+ .q9-online-search-clear) {
+    position: relative !important;
+    min-width: 220px !important;
+}
+
+.pos.q9-online-wide .ticket-screen .pos-search-bar + .q9-online-search-clear,
+.pos .ticket-screen .pos-search-bar + .q9-online-search-clear {
+    position: absolute !important;
+    right: 9px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 30 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #fbe9e7 !important;
+    color: #c7463d !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+}
+
+.pos.q9-online-wide .ticket-screen .pos-search-bar:has(+ .q9-online-search-clear) input,
+.pos .ticket-screen .pos-search-bar:has(+ .q9-online-search-clear) input {
+    padding-right: 40px !important;
+}
+
+.pos.q9-online-wide .ticket-screen .pos-search-bar + .q9-online-search-clear:hover,
+.pos .ticket-screen .pos-search-bar + .q9-online-search-clear:hover {
+    background: #f5d2ce !important;
+    color: #a92d25 !important;
+}
+
+/* =========================================================
+   Q9SPORT - FINAL ROYAL NAVY & GOLD THEME
+   Odoo 20
+   Final visual override - no business logic changes
+   ========================================================= */
+
+.pos,
+.o_delivery_dispatch_board,
+.o_delivery_payment_wrapper {
+    --q9-royal-navy: #17243b;
+    --q9-royal-navy-light: #243a5b;
+    --q9-royal-gold: #c6a15b;
+    --q9-royal-gold-light: #f3e6c8;
+    --q9-royal-bg: #f4f6fa;
+    --q9-royal-text: #26354b;
+}
+
+/* ---------------------------------------------------------
+   OPEN ORDERS
+   --------------------------------------------------------- */
+
+.pos .floating-order-container > button {
+    background: #f3f0e8 !important;
+    color: #34445b !important;
+    border: 1px solid #d8c69f !important;
+}
+
+.pos .floating-order-container > button.active,
+.pos .floating-order-container > button.selected,
+.pos .floating-order-container > button.btn-primary {
+    background: linear-gradient(135deg, #17243b, #304c70) !important;
+    color: #fff !important;
+    border: 1px solid #c6a15b !important;
+}
+
+/* ---------------------------------------------------------
+   ONLINE ORDERS TOOLBAR
+   --------------------------------------------------------- */
+
+.pos .q9-online-group-toolbar,
+.pos .q9-online-group-toolbar-no-search {
+    background: #f4f6fa !important;
+    border-color: #d8c69f !important;
+}
+
+.pos .q9-online-group-toolbar label,
+.pos .q9-online-group-toolbar-no-search label {
+    color: #17243b !important;
+}
+
+.pos .q9-online-group-select,
+.pos .q9-group-select-wrap select {
+    border: 1px solid #c6a15b !important;
+    background: #fff !important;
+    color: #17243b !important;
+}
+
+.pos .q9-online-search {
+    border: 1px solid #c6a15b !important;
+    background: #fff !important;
+    color: #17243b !important;
+}
+
+.pos .q9-online-search:focus {
+    border-color: #17243b !important;
+    box-shadow: 0 0 0 3px rgba(198, 161, 91, .18) !important;
+}
+
+/* ---------------------------------------------------------
+   ONLINE ORDER GROUP HEADERS
+   --------------------------------------------------------- */
+
+.pos .q9-online-orders-table .q9-online-group-heading td {
+    border: 1px solid #d8c69f !important;
+    border-left: 5px solid #c6a15b !important;
+    background: linear-gradient(110deg, #17243b, #304c70) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+
+.pos .q9-online-orders-table .q9-group-count {
+    border: 1px solid #c6a15b !important;
+    background: #f3e6c8 !important;
+    color: #17243b !important;
+}
+
+/* All group tones use the same royal identity */
+.pos .q9-online-orders-table .q9-group-tone-0,
+.pos .q9-online-orders-table .q9-group-tone-1,
+.pos .q9-online-orders-table .q9-group-tone-2,
+.pos .q9-online-orders-table .q9-group-tone-3,
+.pos .q9-online-orders-table .q9-group-tone-4,
+.pos .q9-online-orders-table .q9-group-tone-5 {
+    --q9-group-accent: #c6a15b;
+    --q9-group-bg: #17243b;
+    --q9-group-text: #ffffff;
+}
+
+/* ---------------------------------------------------------
+   ONLINE ORDERS TABLE
+   --------------------------------------------------------- */
+
+.pos .q9-online-orders-table thead th {
+    background: #17243b !important;
+    color: #f3e6c8 !important;
+    border-color: #c6a15b !important;
+}
+
+.pos .q9-online-orders-table tbody tr {
+    background: #fff !important;
+}
+
+.pos .q9-online-orders-table tbody tr:hover {
+    background: #fbf7ed !important;
+}
+
+.pos .q9-online-orders-table tbody td {
+    color: #26354b !important;
+    border-color: #e5e9ef !important;
+}
+
+/* ---------------------------------------------------------
+   NATIVE STATUS FILTER
+   --------------------------------------------------------- */
+
+.pos .pos-search-bar .filter {
+    background: linear-gradient(135deg, #17243b, #304c70) !important;
+    border: 1px solid #c6a15b !important;
+    color: #fff !important;
+}
+
+.pos .pos-search-bar .filter:hover,
+.pos .pos-search-bar .filter:focus-within {
+    background: #243a5b !important;
+    border-color: #e5c17e !important;
+}
+
+/* Filter menu */
+.pos .pos-search-bar .filter .options {
+    border: 1px solid #c6a15b !important;
+    background: #fff !important;
+}
+
+.pos .pos-search-bar .filter .dropdown-item,
+.pos .pos-search-bar .filter .options .dropdown-item {
+    background: #f4f6fa !important;
+    border-color: #e0e5ed !important;
+    color: #243a5b !important;
+}
+
+.pos .pos-search-bar .filter .dropdown-item:hover,
+.pos .pos-search-bar .filter .dropdown-item.active,
+.pos .pos-search-bar .filter .options .dropdown-item:hover,
+.pos .pos-search-bar .filter .options .dropdown-item.active {
+    background: #f3e6c8 !important;
+    border-color: #c6a15b !important;
+    color: #17243b !important;
+}
+
+/* ---------------------------------------------------------
+   SPLIT SCREEN TOGGLE
+   --------------------------------------------------------- */
+
+.pos .q9-split-toggle {
+    background: linear-gradient(135deg, #17243b, #304c70) !important;
+    border: 1px solid #c6a15b !important;
+    color: #f3e6c8 !important;
+}
+
+.pos .q9-split-toggle:hover {
+    background: #c6a15b !important;
+    border-color: #e5c17e !important;
+    color: #17243b !important;
+}
+
+.pos .q9-split-toggle:active {
+    background: #17243b !important;
+    color: #f3e6c8 !important;
+}
+
+/* ---------------------------------------------------------
+   DELIVERY BOARD - STATUS COLORS
+   --------------------------------------------------------- */
+
+.o_delivery_dispatch_board {
+    background: #f4f6fa !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_status_pending,
+.o_delivery_dispatch_board .o_delivery_status_assigned,
+.o_delivery_dispatch_board .o_delivery_status_in_delivery {
+    background: #e9edf4 !important;
+    color: #243a5b !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_status_delivered {
+    background: #e9f1ec !important;
+    color: #37634d !important;
+    border: 1px solid #c7d9cd !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_status_failed {
+    background: #fcebed !important;
+    color: #a33340 !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_status_cancelled {
+    background: #edf0f3 !important;
+    color: #596579 !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_cod_badge {
+    background: #f3e6c8 !important;
+    border-color: #c6a15b !important;
+    color: #725522 !important;
+}
+
+/* ---------------------------------------------------------
+   DELIVERY BOARD - INFORMATION ICONS
+   --------------------------------------------------------- */
+
+.o_delivery_dispatch_board .o_delivery_info_icon {
+    background: #e9edf4 !important;
+    color: #243a5b !important;
+    border: 1px solid #d7dfeb !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_card_icon {
+    background: #f3e6c8 !important;
+    color: #8a682e !important;
+    border-color: #d9bd82 !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_driver_panel {
+    background: linear-gradient(110deg, #f8f5ed, #fff) !important;
+    border-color: #d8c69f !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_address {
+    background: #f4f6fa !important;
+    border-color: #dce2eb !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_map_button {
+    background: #e9edf4 !important;
+    color: #243a5b !important;
+    border-color: #cbd5e1 !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_map_button:hover {
+    background: #f3e6c8 !important;
+    color: #17243b !important;
+    border-color: #c6a15b !important;
+}
+
+/* ---------------------------------------------------------
+   DELIVERY TOTAL
+   --------------------------------------------------------- */
+
+.o_delivery_dispatch_board .o_delivery_total_panel {
+    background: linear-gradient(110deg, #f8f2e5, #fffaf0) !important;
+    border-color: #d8c69f !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_total_icon {
+    background: #f3e6c8 !important;
+    color: #8a682e !important;
+}
+
+/* ---------------------------------------------------------
+   DELIVERY PAYMENT
+   --------------------------------------------------------- */
+
+.o_delivery_dispatch_board .o_delivery_payment_panel {
+    background: #f8f9fb !important;
+    border-color: #dce2eb !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_payment_heading {
+    color: #243a5b !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_payment_success {
+    background: #e9f1ec !important;
+    color: #37634d !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_payment_warning {
+    background: #f3e6c8 !important;
+    color: #725522 !important;
+}
+
+/* ---------------------------------------------------------
+   INVOICE PAYMENT
+   --------------------------------------------------------- */
+
+.o_delivery_dispatch_board .o_delivery_invoice_panel {
+    background: #f4f6fa !important;
+    border-color: #d8c69f !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_invoice_button {
+    background: linear-gradient(120deg, #17243b, #304c70) !important;
+    border: 1px solid #c6a15b !important;
+    color: #fff !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_invoice_button:hover {
+    background: #c6a15b !important;
+    color: #17243b !important;
+}
+
+/* ---------------------------------------------------------
+   DELIVERY ACTION BUTTONS
+   --------------------------------------------------------- */
+
+.o_delivery_dispatch_board .o_delivery_card_actions .btn-primary {
+    background: #243a5b !important;
+    border-color: #c6a15b !important;
+    color: #fff !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_card_actions .btn-success {
+    background: #37634d !important;
+    border-color: #9bbba5 !important;
+    color: #fff !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_card_actions .btn-warning {
+    background: #f3e6c8 !important;
+    border-color: #c6a15b !important;
+    color: #725522 !important;
+}
+
+.o_delivery_dispatch_board .o_delivery_card_actions .btn-danger {
+    background: #a33340 !important;
+    border-color: #a33340 !important;
+    color: #fff !important;
+}
+
+/* ---------------------------------------------------------
+   PAYMENT REGISTER FORM
+   --------------------------------------------------------- */
+
+.o_delivery_payment_wrapper .o_delivery_payment_header {
+    background: linear-gradient(120deg, #17243b, #243a5b, #304c70) !important;
+    border-color: #c6a15b !important;
+}
+
+.o_delivery_payment_wrapper .o_delivery_payment_section_icon {
+    background: linear-gradient(145deg, #17243b, #304c70) !important;
+    border-color: #c6a15b !important;
+    color: #f3e6c8 !important;
+}
+
+.o_delivery_payment_wrapper .o_delivery_payment_section_line {
+    background: linear-gradient(90deg, #c6a15b, rgba(198, 161, 91, .08)) !important;
+}
+
+.o_delivery_payment_wrapper .o_delivery_payment_collection_content,
+.o_delivery_payment_wrapper .o_delivery_collection_content {
+    background: #f4f6fa !important;
+    border-color: #d8c69f !important;
+}
+
+.o_delivery_payment_wrapper .o_delivery_collection_icon {
+    background: #e9edf4 !important;
+    color: #243a5b !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* ---------------------------------------------------------
+   SEARCH CLEAR BUTTON
+   --------------------------------------------------------- */
+
+.pos .q9-search-clear,
+.pos .q9-online-search-clear {
+    background: #f3e6c8 !important;
+    color: #725522 !important;
+    border: 1px solid #c6a15b !important;
+}
+
+.pos .q9-search-clear:hover,
+.pos .q9-online-search-clear:hover {
+    background: #c6a15b !important;
+    color: #17243b !important;
+}
+
+/* ---------------------------------------------------------
+   NAVBAR / FOLLOW BUTTONS
+   --------------------------------------------------------- */
+
+.delivery-orders-royal-btn,
+.delivery-follow-icon {
+    background: linear-gradient(135deg, #17243b, #304c70) !important;
+    border-color: #c6a15b !important;
+    color: #f3e6c8 !important;
+}
+
+/* ---------------------------------------------------------
+   DISCOUNT POPUP
+   --------------------------------------------------------- */
+
+.q9-discount-popup .q9-discount-option.active {
+    background: #f3e6c8 !important;
+    border-color: #c6a15b !important;
+    color: #725522 !important;
+}
