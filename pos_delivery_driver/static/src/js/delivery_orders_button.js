@@ -23,6 +23,32 @@ const Q9_FILTER_INVOICED_PAID = "Q9_INVOICED_PAID";
 const Q9_FILTER_CANCELLED = "CANCELLED";
 const Q9_FILTER_ONGOING = "Q9_ONGOING";
 
+// Apply a stable CSS class to each native TicketScreen filter item.
+// Odoo renders the dropdown lazily, so observe the POS DOM while the screen is open.
+function q9ColorTicketFilterItems(root = document) {
+    const classByLabel = new Map([
+        ["all", "q9-filter-item-all"],
+        ["ongoing / draft", "q9-filter-item-ongoing"],
+        ["paid - not invoiced", "q9-filter-item-paid"],
+        ["invoiced - not paid", "q9-filter-item-invoiced-unpaid"],
+        ["invoiced - paid", "q9-filter-item-invoiced-paid"],
+        ["cancelled", "q9-filter-item-cancelled"],
+    ]);
+    const items = root.querySelectorAll?.(
+        ".pos-search-bar .filter .dropdown-item, .pos-search-bar .filter .options .dropdown-item"
+    ) || [];
+    for (const item of items) {
+        const label = (item.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+        const cssClass = classByLabel.get(label);
+        if (cssClass) {
+            for (const knownClass of classByLabel.values()) {
+                item.classList.remove(knownClass);
+            }
+            item.classList.add(cssClass);
+        }
+    }
+}
+
 let q9ActiveDiscountContext = null;
 
 // =====================================================
@@ -730,11 +756,23 @@ patch(TicketScreen.prototype, {
                 }
 
                 void this.loadQ9DeliveryDrivers();
+
+                // Color filter options whenever Odoo opens/renders its native menu.
+                q9ColorTicketFilterItems();
+                this.__q9FilterObserver = new MutationObserver(() => {
+                    q9ColorTicketFilterItems();
+                });
+                this.__q9FilterObserver.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                });
             }
         });
 
         onWillUnmount(() => {
             this.__q9TicketScreenActive = false;
+            this.__q9FilterObserver?.disconnect();
+            this.__q9FilterObserver = null;
         });
     },
 
