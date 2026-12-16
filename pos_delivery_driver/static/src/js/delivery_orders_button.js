@@ -734,6 +734,7 @@ patch(TicketScreen.prototype, {
 
         this.state.q9DeliveryDrivers = [];
         this.state.q9Assignments = {};
+        this.state.q9CashierAssignments = {};
 
         this.q9DriversLoading = false;
         this.__q9TicketScreenActive = true;
@@ -776,6 +777,41 @@ patch(TicketScreen.prototype, {
         });
     },
 
+    // =================================================
+    // CASHIER / SALES PERSON
+    // =================================================
+
+    getCashier(order) {
+
+      // 1. اقرأ الكاشير المختار والمحفوظ على نفس الطلب أولاً
+      const cashierName = order?.pos_cashier_employee_name;
+      if (cashierName) {
+      return String(cashierName);
+      }
+      const cashier =
+        order?.pos_cashier_employee_id;
+
+      if (Array.isArray(cashier) && cashier[1]) {
+          return cashier[1];
+      }
+      if (cashier && typeof cashier === "object") {
+          return (
+            cashier.name ||
+            cashier.display_name ||
+            "Not Selected"
+          );
+       }
+       // 2. استخدم بيانات الكاشير المحملة من السيرفر كبديل
+       const orderId = Number(order?.id);
+       const savedCashier =
+           this.state?.q9CashierAssignments?.[String(orderId)];
+
+       if (savedCashier?.name) {
+        return savedCashier.name;
+       }
+
+       return "Not Selected";
+    },
     // =================================================
     // DRIVER HELPERS
     // =================================================
@@ -952,6 +988,9 @@ patch(TicketScreen.prototype, {
             const newAssignments = {
                 ...(this.state.q9Assignments || {}),
             };
+            const newCashierAssignments = {
+                ...(this.state.q9CashierAssignments || {}),
+            };
 
             if (backendOrderIds.length) {
                 const backendOrders = await this.orm.call(
@@ -962,6 +1001,9 @@ patch(TicketScreen.prototype, {
                         [
                             "delivery_employee_id",
                             "delivery_status",
+                            "pos_cashier_employee_id",
+                            "pos_cashier_employee_name",
+                            "employee_id",
                         ],
                     ]
                 );
@@ -988,6 +1030,28 @@ patch(TicketScreen.prototype, {
                     if (!backendRecord) {
                         continue;
                     }
+
+                    const cashierRelation =
+                        backendRecord.pos_cashier_employee_id ||
+                        backendRecord.employee_id ||
+                        false;
+
+                    const cashierId = Array.isArray(cashierRelation)
+                        ? Number(cashierRelation[0])
+                        : 0;
+
+                    const cashierName = String(
+                        backendRecord.pos_cashier_employee_name ||
+                        (Array.isArray(cashierRelation)
+                            ? cashierRelation[1]
+                            : "") ||
+                        ""
+                    ).trim();
+
+                    newCashierAssignments[String(orderId)] = {
+                        id: cashierId || false,
+                        name: cashierName,
+                    };
 
                     const relation =
                         backendRecord.delivery_employee_id || false;
@@ -1030,6 +1094,7 @@ patch(TicketScreen.prototype, {
             }
 
             this.state.q9Assignments = newAssignments;
+            this.state.q9CashierAssignments = newCashierAssignments;
 
             this.state.q9DeliveryDrivers.splice(
                 0,

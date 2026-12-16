@@ -27,7 +27,9 @@
             # "pos_delivery_driver/static/src/app/delivery_driver_popup.xml",
             "pos_delivery_driver/static/src/app/delivery_driver.scss",
             "pos_delivery_driver/static/src/js/delivery_orders_button.js",
+            "pos_delivery_driver/static/src/js/pos_cashier.js" ,
             "pos_delivery_driver/static/src/xml/delivery_orders_button.xml",
+            "pos_delivery_driver/static/src/xml/pos_cashier.xml",
             
 
         ],

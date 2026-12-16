@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- CASHIER SELECTOR -->
+    <t t-name="pos_delivery_driver.ControlButtonsCashier"
+       t-inherit="point_of_sale.ControlButtons"
+       t-inherit-mode="extension">
+
+        <xpath expr="//SelectPartnerButton" position="replace">
+
+            <div class="q9-cashier-wrapper">
+
+                <select
+                    class="q9-cashier-select"
+                    t-att-value="this.getQ9SelectedCashierId()"
+                    t-att-disabled="this.q9CashierState.loading || this.q9CashierState.saving"
+                    t-on-change="this.onQ9CashierChange">
+
+                    <option value="">SELECT CASHIER</option>
+
+                    <t t-foreach="this.q9CashierState.employees"
+                       t-as="employee"
+                       t-key="employee.id">
+
+                        <option t-att-value="employee.id">
+                            <t t-out="employee.name"/>
+                        </option>
+
+                    </t>
+
+                </select>
+
+                <span
+                    class="q9-cashier-required"
+                    t-if="!this.getQ9SelectedCashierId()">
+                    REQUIRED
+                </span>
+
+            </div>
+
+        </xpath>
+
+        <!-- REMOVE INTERNAL NOTE -->
+        <xpath expr="//InternalNoteButton" position="replace"/>
+
+    </t>
+
+
+    <!-- PAYMENT BUTTON VISIBILITY -->
+    <t t-name="pos_delivery_driver.ActionpadCashier"
+       t-inherit="point_of_sale.ActionpadWidget"
+       t-inherit-mode="extension">
+
+        <xpath expr="//button[hasclass('pay-order-button')]"
+               position="attributes">
+
+            <attribute name="t-if">
+                this.pos.getOrder() and
+                this.pos.q9CashierState and
+                (
+                    this.pos.q9CashierState.selections[this.pos.getOrder().uuid] !== undefined
+                    ?
+                    this.pos.q9CashierState.selections[this.pos.getOrder().uuid]
+                    :
+                    this.pos.getOrder().pos_cashier_employee_id
+                )
+            </attribute>
+
+        </xpath>
+
+    </t>
+
+</templates>
