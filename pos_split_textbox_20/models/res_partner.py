@@ -19,7 +19,7 @@ class ResConfigSettings(models.TransientModel):
     qnas_domain = fields.Char(
         string="QNAS Domain",
         config_parameter="pos_split_textbox_20.qnas_domain",
-        default="q9sport-q9sport-20.odoo.com",
+        default="q9-sport.odoo.com",
     )
     qnas_token = fields.Char(
         string="QNAS API Token",
