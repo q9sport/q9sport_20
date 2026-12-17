@@ -21,18 +21,37 @@
                             <field name="qnas_enabled"/>
                         </setting>
 
-                        <setting string="QNAS Domain"
-                                 help="Your registered QNAS domain.">
+                        <separator string="Primary QNAS Server"/>
+
+                        <setting string="Primary QNAS Domain"
+                                 help="Your primary registered QNAS domain.">
                             <field name="qnas_domain"
+                                   placeholder="q9-sport.odoo.com"/>
+                        </setting>
+
+                        <setting string="Primary QNAS API Token"
+                                 help="API token associated with the primary QNAS domain. Keep this token private.">
+                            <field name="qnas_token"
+                                   password="True"
+                                   placeholder="Enter Primary API Token"/>
+                        </setting>
+
+                        <separator string="Secondary QNAS Server (Fallback)"/>
+
+                        <setting string="Secondary QNAS Domain"
+                                 help="Fallback domain used if the primary QNAS server fails or times out.">
+                            <field name="qnas_domain_2"
                                    placeholder="q9sport-q9sport-20.odoo.com"/>
                         </setting>
 
-                        <setting string="QNAS API Token"
-                                 help="Your QNAS API access token. Keep this token private.">
-                            <field name="qnas_token"
+                        <setting string="Secondary QNAS API Token"
+                                 help="API token associated with the secondary QNAS domain. Keep this token private.">
+                            <field name="qnas_token_2"
                                    password="True"
-                                   placeholder="Enter API Token"/>
+                                   placeholder="Enter Secondary API Token"/>
                         </setting>
+
+                        <separator string="Building Location Information"/>
 
                         <setting string="Building Location"
                                  help="QNAS retrieves building GPS coordinates using the official Zone, Street and Building numbers.">
