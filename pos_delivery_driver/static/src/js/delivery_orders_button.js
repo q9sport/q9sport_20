@@ -728,6 +728,28 @@ patch(TicketScreen.prototype, {
 
         this.orm = useService("orm");
         this.q9Notification = useService("notification");
+        this.busService = useService("bus_service");
+
+        this.__q9BusRefreshHandler = (payload) => {
+            if (
+                !this.__q9TicketScreenActive ||
+                !(this.pos.deliveryOrdersMode || this.pos.allOrdersMode)
+            ) {
+                return;
+            }
+            // Backend Kanban edits and invoice payment changes both refresh
+            // the currently displayed POS order cards from the database.
+            void this.loadQ9DeliveryDrivers(true);
+        };
+
+        this.busService.subscribe(
+            "q9_delivery_order_updated",
+            this.__q9BusRefreshHandler
+        );
+        this.busService.subscribe(
+            "q9_delivery_invoice_payment_updated",
+            this.__q9BusRefreshHandler
+        );
 
         this.state.q9OnlineGroupBy =
             this.state.q9OnlineGroupBy || "zone_name";
@@ -774,6 +796,14 @@ patch(TicketScreen.prototype, {
             this.__q9TicketScreenActive = false;
             this.__q9FilterObserver?.disconnect();
             this.__q9FilterObserver = null;
+            this.busService.unsubscribe(
+                "q9_delivery_order_updated",
+                this.__q9BusRefreshHandler
+            );
+            this.busService.unsubscribe(
+                "q9_delivery_invoice_payment_updated",
+                this.__q9BusRefreshHandler
+            );
         });
     },
 
@@ -782,36 +812,37 @@ patch(TicketScreen.prototype, {
     // =================================================
 
     getCashier(order) {
+        const orderId = Number(order?.id);
+        const savedCashier =
+            this.state?.q9CashierAssignments?.[String(orderId)];
 
-      // 1. اقرأ الكاشير المختار والمحفوظ على نفس الطلب أولاً
-      const cashierName = order?.pos_cashier_employee_name;
-      if (cashierName) {
-      return String(cashierName);
-      }
-      const cashier =
-        order?.pos_cashier_employee_id;
+        if (savedCashier?.name) {
+            return savedCashier.name;
+        }
 
-      if (Array.isArray(cashier) && cashier[1]) {
-          return cashier[1];
-      }
-      if (cashier && typeof cashier === "object") {
-          return (
-            cashier.name ||
-            cashier.display_name ||
-            "Not Selected"
-          );
-       }
-       // 2. استخدم بيانات الكاشير المحملة من السيرفر كبديل
-       const orderId = Number(order?.id);
-       const savedCashier =
-           this.state?.q9CashierAssignments?.[String(orderId)];
+        if (order?.pos_cashier_employee_name) {
+            return String(order.pos_cashier_employee_name);
+        }
 
-       if (savedCashier?.name) {
-        return savedCashier.name;
-       }
+        const cashier =
+            order?.pos_cashier_employee_id ||
+            order?.employee_id;
 
-       return "Not Selected";
+        if (Array.isArray(cashier)) {
+            return cashier[1] || "Not Selected";
+        }
+
+        if (cashier && typeof cashier === "object") {
+            return (
+                cashier.name ||
+                cashier.display_name ||
+                "Not Selected"
+            );
+        }
+
+        return "Not Selected";
     },
+
     // =================================================
     // DRIVER HELPERS
     // =================================================
@@ -945,11 +976,15 @@ patch(TicketScreen.prototype, {
     // LOAD ACTIVE DRIVERS + EXISTING ASSIGNMENTS
     // =================================================
 
-    async loadQ9DeliveryDrivers() {
-        if (
-            !this.__q9TicketScreenActive ||
-            this.q9DriversLoading
-        ) {
+    async loadQ9DeliveryDrivers(forceRefresh = false) {
+        if (!this.__q9TicketScreenActive) {
+            return;
+        }
+
+        if (this.q9DriversLoading) {
+            if (forceRefresh) {
+                this.__q9RefreshPending = true;
+            }
             return;
         }
 
@@ -1004,6 +1039,8 @@ patch(TicketScreen.prototype, {
                             "pos_cashier_employee_id",
                             "pos_cashier_employee_name",
                             "employee_id",
+                            "account_move",
+                            "account_move_payment_state",
                         ],
                     ]
                 );
@@ -1052,6 +1089,18 @@ patch(TicketScreen.prototype, {
                         id: cashierId || false,
                         name: cashierName,
                     };
+
+                    // Keep the card's invoice/payment indicators in sync too.
+                    try {
+                        order.account_move = backendRecord.account_move || false;
+                        order.account_move_payment_state =
+                            backendRecord.account_move_payment_state || false;
+                    } catch (recordUpdateError) {
+                        console.debug(
+                            "Q9SPORT: Invoice state is read-only; refreshed card state is retained where possible.",
+                            recordUpdateError
+                        );
+                    }
 
                     const relation =
                         backendRecord.delivery_employee_id || false;
@@ -1117,6 +1166,10 @@ patch(TicketScreen.prototype, {
 
         } finally {
             this.q9DriversLoading = false;
+            if (this.__q9RefreshPending && this.__q9TicketScreenActive) {
+                this.__q9RefreshPending = false;
+                void this.loadQ9DeliveryDrivers(true);
+            }
         }
     },
 

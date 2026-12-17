@@ -1516,10 +1516,71 @@ class AccountPaymentRegister(models.TransientModel):
 
         return vals
 
+    # =========================================================
+    # Q9SPORT REAL-TIME DELIVERY INVOICE SYNC
+    # =========================================================
+
     def _create_payments(self):
         self.ensure_one()
         self._validate_split_payment()
-        return super()._create_payments()
+
+        # Create payments first.
+        # No notification is sent if payment creation fails.
+        payments = super()._create_payments()
+
+        invoices = self.env["account.move"]
+
+        # Get invoices reconciled with the created payments.
+        if (
+            payments
+            and "reconciled_invoice_ids" in payments._fields
+        ):
+            invoices |= payments.mapped("reconciled_invoice_ids")
+
+        # Fallback to active invoice records in the wizard context.
+        if (
+            self.env.context.get("active_model") == "account.move"
+            and self.env.context.get("active_ids")
+        ):
+            invoices |= self.env["account.move"].browse(
+                self.env.context["active_ids"]
+            ).exists()
+
+        if invoices:
+            PosOrder = self.env["pos.order"].sudo()
+
+            orders = PosOrder.search([
+                ("account_move", "in", invoices.ids),
+                ("is_delivery_order", "=", True),
+            ])
+
+            notified_partners = self.env["res.partner"]
+
+            for order in orders:
+                session = order.session_id
+
+                if not session or not session.user_id:
+                    continue
+
+                partner = session.user_id.partner_id
+
+                if not partner or partner in notified_partners:
+                    continue
+
+                self.env["bus.bus"]._sendone(
+                    partner,
+                    "q9_delivery_invoice_payment_updated",
+                    {
+                        "order_id": order.id,
+                        "invoice_id": order.account_move.id,
+                        "payment_state": order.account_move.payment_state,
+                        "delivery_status": order.delivery_status,
+                    },
+                )
+
+                notified_partners |= partner
+
+        return payments
 
 
 # =============================================================
