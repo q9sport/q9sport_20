@@ -13,8 +13,8 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
-QNAS_API_URL = "https://qnas.qa/get_location"
-QNAS_CONNECT_TIMEOUT = 30
+QNAS_API_URL = "https://qnas.qa/get_buildings"
+QNAS_CONNECT_TIMEOUT = 10
 
 
 class ResConfigSettings(models.TransientModel):
@@ -339,20 +339,20 @@ class ResPartner(models.Model):
         building_no,
         accounts,
     ):
-        """Call QNAS using configured accounts in order.
+        """Fetch the street's buildings and select the exact building.
 
-        A transport/HTTP/JSON error or an API-level error on the primary
-        account triggers the secondary account. Tokens are never logged.
+        QNAS /get_location was timing out in live tests, while
+        /get_buildings/<zone>/<street> returned HTTP 200 with x/y
+        coordinates. Never use the first building as a fallback:
+        the building number must match exactly.
         """
-        url = "%s/%s/%s/%s" % (
-            QNAS_API_URL,
+        url = "https://qnas.qa/get_buildings/%s/%s" % (
             quote(str(zone_no), safe=""),
             quote(str(street_no), safe=""),
-            quote(str(building_no), safe=""),
         )
 
         errors = []
-        last_api_error_response = None
+        building_no = str(building_no or "").strip()
 
         for index, account in enumerate(accounts, start=1):
             domain = account["domain"]
@@ -371,14 +371,14 @@ class ResPartner(models.Model):
 
             try:
                 _logger.info(
-                    "QNAS: Trying account %s, domain=%s",
+                    "QNAS: Trying get_buildings account %s, domain=%s",
                     index,
                     domain,
                 )
 
                 with urlopen(
                     request,
-                    timeout=QNAS_CONNECT_TIMEOUT,
+                    timeout=10,
                 ) as response:
                     raw_body = response.read().decode(
                         "utf-8",
@@ -387,46 +387,77 @@ class ResPartner(models.Model):
 
                 data = json.loads(raw_body)
 
-                if not isinstance(data, dict):
+                # The tested endpoint returns a list. Also tolerate
+                # common API wrappers without weakening exact matching.
+                buildings = data
+                if isinstance(data, dict):
+                    for key in ("data", "buildings", "results"):
+                        if isinstance(data.get(key), list):
+                            buildings = data[key]
+                            break
+
+                if not isinstance(buildings, list):
                     raise ValueError(
-                        "QNAS returned a non-object JSON response"
+                        "QNAS get_buildings returned an unexpected JSON format"
                     )
 
-                api_status = str(
-                    data.get("status", "")
-                ).strip().lower()
-                api_success = data.get("success")
+                for building in buildings:
+                    if not isinstance(building, dict):
+                        continue
 
-                if api_status == "error" or api_success is False:
-                    error_message = (
-                        data.get("message")
-                        or data.get("error")
-                        or data.get("detail")
-                        or "QNAS returned an API error"
-                    )
-                    _logger.warning(
-                        "QNAS account %s returned an API error. "
-                        "Domain=%s, message=%s",
-                        index,
-                        domain,
-                        str(error_message)[:300],
-                    )
-                    errors.append(
-                        "%s: %s" % (
+                    returned_zone = str(
+                        building.get("zone_number", zone_no)
+                    ).strip()
+                    returned_street = str(
+                        building.get("street_number", street_no)
+                    ).strip()
+                    returned_building = str(
+                        building.get("building_number", "")
+                    ).strip()
+
+                    if (
+                        returned_zone == str(zone_no).strip()
+                        and returned_street == str(street_no).strip()
+                        and returned_building == building_no
+                    ):
+                        # QNAS uses x=longitude and y=latitude.
+                        if building.get("x") is None or building.get("y") is None:
+                            raise ValueError(
+                                "QNAS matched the building but returned no x/y coordinates"
+                            )
+
+                        result = {
+                            "latitude": building.get("y"),
+                            "longitude": building.get("x"),
+                            "building_number": returned_building,
+                            "zone_number": returned_zone,
+                            "street_number": returned_street,
+                        }
+
+                        _logger.info(
+                            "QNAS: Exact building match found. "
+                            "Domain=%s, zone=%s, street=%s, building=%s",
                             domain,
-                            str(error_message)[:200],
+                            returned_zone,
+                            returned_street,
+                            returned_building,
                         )
-                    )
-                    last_api_error_response = data
-                    continue
+                        return result
 
-                _logger.info(
-                    "QNAS: Response received from domain=%s; "
-                    "top-level keys=%s",
-                    domain,
-                    list(data.keys()),
+                # A successful response with no exact match is not a
+                # transport error; still try the secondary account.
+                errors.append(
+                    "%s: building %s was not found for zone %s, street %s"
+                    % (domain, building_no, zone_no, street_no)
                 )
-                return data
+                _logger.warning(
+                    "QNAS: Exact building not found. Domain=%s, "
+                    "zone=%s, street=%s, building=%s",
+                    domain,
+                    zone_no,
+                    street_no,
+                    building_no,
+                )
 
             except HTTPError as exc:
                 try:
@@ -437,10 +468,7 @@ class ResPartner(models.Model):
                 except Exception:
                     error_body = ""
 
-                message = "HTTP %s: %s" % (
-                    exc.code,
-                    exc.reason,
-                )
+                message = "HTTP %s: %s" % (exc.code, exc.reason)
                 _logger.warning(
                     "QNAS account %s HTTP failure. Domain=%s, "
                     "error=%s, response=%s",
@@ -451,9 +479,9 @@ class ResPartner(models.Model):
                 )
                 errors.append("%s: %s" % (domain, message))
 
-            except (socket.timeout, TimeoutError) as exc:
+            except (socket.timeout, TimeoutError):
                 _logger.warning(
-                    "QNAS account %s connection/read timeout. Domain=%s",
+                    "QNAS account %s get_buildings timeout. Domain=%s",
                     index,
                     domain,
                 )
@@ -466,9 +494,7 @@ class ResPartner(models.Model):
                     domain,
                     exc_info=True,
                 )
-                errors.append(
-                    "%s: %s" % (domain, str(exc.reason))
-                )
+                errors.append("%s: %s" % (domain, str(exc.reason)))
 
             except json.JSONDecodeError:
                 _logger.warning(
@@ -486,15 +512,9 @@ class ResPartner(models.Model):
                 )
                 errors.append("%s: %s" % (domain, str(exc)))
 
-        # Both accounts may return HTTP 200 but an API-level error.
-        # Return the final API response so the caller can distinguish
-        # an address-not-found response from a transport failure.
-        if last_api_error_response is not None:
-            return last_api_error_response
-
         raise UserError(_(
-            "QNAS address service failed after trying all configured "
-            "accounts.\n\nDetails:\n%s"
+            "QNAS could not resolve the exact building using "
+            "the get_buildings service.\n\nDetails:\n%s"
         ) % "\n".join(errors))
 
     # ---------------------------------------------------------
@@ -503,24 +523,36 @@ class ResPartner(models.Model):
 
     @api.model
     def _pos_qatar_address_text(self, address):
+        """Build a readable Arabic address from reverse-geocoding data."""
         if not isinstance(address, dict):
             return ""
 
+        # Keep the most useful geographic levels and avoid repeating
+        # the same value when OSM maps two levels to one place name.
+        fields_map = (
+            ("area", "المنطقة"),
+            ("neighborhood", "الحي"),
+            ("district", "الحي الإداري"),
+            ("road", "الشارع"),
+            ("house_number", "رقم المبنى"),
+            ("city", "المدينة"),
+            ("municipality", "البلدية"),
+            ("state", "المحافظة"),
+            ("postcode", "الرمز البريدي"),
+            ("country", "الدولة"),
+        )
         parts = []
+        seen = set()
+        for key, label in fields_map:
+            value = str(address.get(key) or "").strip()
+            if value and value not in seen:
+                parts.append("%s: %s" % (label, value))
+                seen.add(value)
 
-        if address.get("area"):
-            parts.append("المنطقة: %s" % address["area"])
+        if parts:
+            return "، ".join(parts)[:1000]
 
-        if address.get("road"):
-            parts.append("الشارع: %s" % address["road"])
-
-        if address.get("city"):
-            parts.append("المدينة: %s" % address["city"])
-
-        if not parts and address.get("display_name"):
-            parts.append(address["display_name"])
-
-        return "، ".join(parts)[:500]
+        return str(address.get("display_name") or "").strip()[:1000]
 
     @api.model
     def _pos_qatar_extract_coordinates(self, data):
@@ -731,6 +763,7 @@ class ResPartner(models.Model):
         latitude,
         longitude,
     ):
+        """Resolve GPS coordinates to the fullest available Arabic address."""
         try:
             lat = float(latitude)
             lon = float(longitude)
@@ -748,69 +781,82 @@ class ResPartner(models.Model):
                 "addressdetails": 1,
                 "zoom": 18,
                 "accept-language": "ar",
+                "namedetails": 1,
             })
 
             request = Request(
-                "https://nominatim.openstreetmap.org/reverse?"
-                + query,
+                "https://nominatim.openstreetmap.org/reverse?" + query,
                 headers={
-                    "User-Agent": (
-                        "OdooPOSQatarCustomer/20.0 "
-                        "(Arabic reverse geocoding)"
-                    ),
+                    "User-Agent": "OdooPOSQatarCustomer/20.0",
                     "Accept": "application/json",
                 },
             )
 
-            with urlopen(request, timeout=8) as response:
-                data = json.loads(
-                    response.read().decode("utf-8")
-                )
+            with urlopen(request, timeout=12) as response:
+                data = json.loads(response.read().decode("utf-8"))
 
             raw = data.get("address") or {}
+            names = data.get("namedetails") or {}
 
-            area = (
-                raw.get("neighbourhood")
-                or raw.get("suburb")
-                or raw.get("quarter")
-                or raw.get("city_district")
-                or raw.get("district")
-                or raw.get("residential")
+            def first_value(*keys):
+                for key in keys:
+                    value = raw.get(key)
+                    if value:
+                        return str(value).strip()
+                return ""
+
+            neighborhood = first_value(
+                "neighbourhood", "quarter", "residential", "suburb"
             )
-
-            road = (
-                raw.get("road")
-                or raw.get("pedestrian")
-                or raw.get("residential")
-                or raw.get("footway")
-                or raw.get("path")
+            district = first_value(
+                "city_district", "district", "borough"
             )
+            area = first_value(
+                "suburb", "neighbourhood", "quarter",
+                "city_district", "district", "residential"
+            )
+            road = first_value(
+                "road", "pedestrian", "residential", "footway",
+                "path", "living_street", "service"
+            )
+            city = first_value(
+                "city", "town", "village", "hamlet", "municipality"
+            )
+            municipality = first_value("municipality", "county")
+            state = first_value("state", "state_district", "region")
+            country = first_value("country")
+            house_number = first_value("house_number")
+            postcode = first_value("postcode")
 
-            city = (
-                raw.get("city")
-                or raw.get("town")
-                or raw.get("village")
-                or raw.get("municipality")
-                or raw.get("county")
+            # Arabic localized display name is preferred when supplied.
+            display_name = (
+                names.get("name:ar")
+                or data.get("display_name")
+                or ""
             )
 
             return {
-                "area": area or "",
-                "road": road or "",
-                "city": city or "",
-                "display_name": (
-                    data.get("display_name") or ""
-                ),
+                "area": area,
+                "neighborhood": neighborhood,
+                "district": district,
+                "road": road,
+                "city": city,
+                "municipality": municipality,
+                "state": state,
+                "country": country,
+                "house_number": house_number,
+                "postcode": postcode,
+                "display_name": display_name,
+                "latitude": lat,
+                "longitude": lon,
             }
 
         except Exception:
             _logger.warning(
-                "QNAS: Reverse geocoding failed",
+                "QNAS: Arabic reverse geocoding failed",
                 exc_info=True,
             )
-
-            # Reverse geocoding failure must not invalidate
-            # verified QNAS coordinates.
+            # Reverse geocoding failure must not invalidate verified QNAS GPS.
             return False
 
     # ---------------------------------------------------------
