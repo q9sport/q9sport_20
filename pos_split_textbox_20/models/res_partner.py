@@ -339,12 +339,11 @@ class ResPartner(models.Model):
         building_no,
         accounts,
     ):
-        """
-        Try the primary QNAS account first.
-        If connection, HTTP or read timeout fails,
-        automatically try the secondary account.
-        """
+        """Call QNAS using configured accounts in order.
 
+        A transport/HTTP/JSON error or an API-level error on the primary
+        account triggers the secondary account. Tokens are never logged.
+        """
         url = "%s/%s/%s/%s" % (
             QNAS_API_URL,
             quote(str(zone_no), safe=""),
@@ -353,9 +352,9 @@ class ResPartner(models.Model):
         )
 
         errors = []
+        last_api_error_response = None
 
         for index, account in enumerate(accounts, start=1):
-
             domain = account["domain"]
             token = account["token"]
 
@@ -381,32 +380,60 @@ class ResPartner(models.Model):
                     request,
                     timeout=QNAS_CONNECT_TIMEOUT,
                 ) as response:
-
                     raw_body = response.read().decode(
                         "utf-8",
                         errors="replace",
                     )
 
-                    data = json.loads(raw_body)
+                data = json.loads(raw_body)
 
-                    if not isinstance(data, dict):
-                        raise ValueError(
-                            "QNAS returned a non-object JSON response"
-                        )
-
-                    _logger.info(
-                        "QNAS: Request successful using account %s",
-                        index,
+                if not isinstance(data, dict):
+                    raise ValueError(
+                        "QNAS returned a non-object JSON response"
                     )
 
-                    return data
+                api_status = str(
+                    data.get("status", "")
+                ).strip().lower()
+                api_success = data.get("success")
+
+                if api_status == "error" or api_success is False:
+                    error_message = (
+                        data.get("message")
+                        or data.get("error")
+                        or data.get("detail")
+                        or "QNAS returned an API error"
+                    )
+                    _logger.warning(
+                        "QNAS account %s returned an API error. "
+                        "Domain=%s, message=%s",
+                        index,
+                        domain,
+                        str(error_message)[:300],
+                    )
+                    errors.append(
+                        "%s: %s" % (
+                            domain,
+                            str(error_message)[:200],
+                        )
+                    )
+                    last_api_error_response = data
+                    continue
+
+                _logger.info(
+                    "QNAS: Response received from domain=%s; "
+                    "top-level keys=%s",
+                    domain,
+                    list(data.keys()),
+                )
+                return data
 
             except HTTPError as exc:
                 try:
                     error_body = exc.read().decode(
                         "utf-8",
                         errors="replace",
-                    )[:1000]
+                    )[:500]
                 except Exception:
                     error_body = ""
 
@@ -414,59 +441,56 @@ class ResPartner(models.Model):
                     exc.code,
                     exc.reason,
                 )
-
                 _logger.warning(
-                    "QNAS account %s failed: %s. Response: %s",
+                    "QNAS account %s HTTP failure. Domain=%s, "
+                    "error=%s, response=%s",
                     index,
+                    domain,
                     message,
                     error_body,
                 )
-
-                errors.append(
-                    "%s: %s" % (domain, message)
-                )
+                errors.append("%s: %s" % (domain, message))
 
             except (socket.timeout, TimeoutError) as exc:
                 _logger.warning(
-                    "QNAS account %s read/connect timeout: %s",
+                    "QNAS account %s connection/read timeout. Domain=%s",
                     index,
                     domain,
                 )
-
-                errors.append(
-                    "%s: timeout" % domain
-                )
+                errors.append("%s: timeout" % domain)
 
             except URLError as exc:
                 _logger.warning(
-                    "QNAS account %s connection error: %s",
+                    "QNAS account %s connection error. Domain=%s",
                     index,
                     domain,
+                    exc_info=True,
                 )
-
                 errors.append(
                     "%s: %s" % (domain, str(exc.reason))
                 )
 
             except json.JSONDecodeError:
                 _logger.warning(
-                    "QNAS account %s returned invalid JSON",
+                    "QNAS account %s returned invalid JSON. Domain=%s",
                     index,
+                    domain,
                 )
-
-                errors.append(
-                    "%s: invalid JSON response" % domain
-                )
+                errors.append("%s: invalid JSON response" % domain)
 
             except Exception as exc:
                 _logger.exception(
-                    "QNAS account %s unexpected error",
+                    "QNAS account %s unexpected error. Domain=%s",
                     index,
+                    domain,
                 )
+                errors.append("%s: %s" % (domain, str(exc)))
 
-                errors.append(
-                    "%s: %s" % (domain, str(exc))
-                )
+        # Both accounts may return HTTP 200 but an API-level error.
+        # Return the final API response so the caller can distinguish
+        # an address-not-found response from a transport failure.
+        if last_api_error_response is not None:
+            return last_api_error_response
 
         raise UserError(_(
             "QNAS address service failed after trying all configured "
@@ -497,6 +521,54 @@ class ResPartner(models.Model):
             parts.append(address["display_name"])
 
         return "، ".join(parts)[:500]
+
+    @api.model
+    def _pos_qatar_extract_coordinates(self, data):
+        """Find latitude/longitude in nested QNAS dictionaries or lists."""
+        latitude_keys = ("latitude", "lat", "y")
+        longitude_keys = ("longitude", "lng", "lon", "long", "x")
+
+        def search_payload(value):
+            if isinstance(value, dict):
+                normalized = {
+                    str(key).strip().lower(): item
+                    for key, item in value.items()
+                }
+
+                latitude = next(
+                    (
+                        normalized[key]
+                        for key in latitude_keys
+                        if normalized.get(key) is not None
+                    ),
+                    None,
+                )
+                longitude = next(
+                    (
+                        normalized[key]
+                        for key in longitude_keys
+                        if normalized.get(key) is not None
+                    ),
+                    None,
+                )
+
+                if latitude is not None and longitude is not None:
+                    return latitude, longitude
+
+                for child in value.values():
+                    result = search_payload(child)
+                    if result is not None:
+                        return result
+
+            elif isinstance(value, list):
+                for child in value:
+                    result = search_payload(child)
+                    if result is not None:
+                        return result
+
+            return None
+
+        return search_payload(data)
 
     # ---------------------------------------------------------
     # QNAS GEOCODING
@@ -585,50 +657,21 @@ class ResPartner(models.Model):
                 "not_found": True,
             }
 
-        payloads = [data]
+        coordinates = self._pos_qatar_extract_coordinates(data)
 
-        for key in (
-            "data",
-            "result",
-            "location",
-            "building",
-            "coordinates",
-        ):
-            value = data.get(key)
-
-            if isinstance(value, dict):
-                payloads.insert(0, value)
-
-        lat = lon = None
-
-        for payload in payloads:
-            lat = payload.get(
-                "latitude",
-                payload.get("lat", payload.get("y")),
+        if not coordinates:
+            _logger.error(
+                "QNAS: Response received but GPS coordinates could not "
+                "be extracted. Top-level keys=%s",
+                list(data.keys()),
             )
+            raise UserError(_(
+                "QNAS responded, but the returned data does not contain "
+                "recognizable GPS coordinates. Please check the QNAS "
+                "API response in Odoo logs."
+            ))
 
-            lon = payload.get(
-                "longitude",
-                payload.get(
-                    "lng",
-                    payload.get("lon", payload.get("x")),
-                ),
-            )
-
-            if lat is not None and lon is not None:
-                break
-
-        if lat is None or lon is None:
-            return {
-                "latitude": False,
-                "longitude": False,
-                "google_maps_url": False,
-                "waze_url": False,
-                "place_name": _("غير معرف"),
-                "address": {},
-                "verified": False,
-                "not_found": True,
-            }
+        lat, lon = coordinates
 
         try:
             lat = float(lat)
