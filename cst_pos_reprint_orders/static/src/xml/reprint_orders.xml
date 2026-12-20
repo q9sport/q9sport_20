@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_reprint.TicketScreen" t-inherit="point_of_sale.TicketScreen" t-inherit-mode="extension">
+        <xpath expr="//tr[hasclass('order-row')]" position="inside">
+            <td class="print-column">
+                <button class="btn btn-link btn-lg text-primary print-button"
+                        t-on-click.stop="() => this.onReprintOrder(order)"
+                        t-att-disabled="!(!this.shouldShowPrintIcon(order)) ? 'disabled' : undefined">
+                    <t t-if="!this.shouldShowPrintIcon(order)">
+                        <i class="oi" t-att-data-icon="'print'" aria-hidden="true"/>
+                    </t>
+                    <t t-else="">
+                        <span class="px-2"></span>
+                    </t>
+                </button>
+            </td>
+        </xpath>
+
+        <xpath expr="//div[hasclass('order-row')]" position="inside">
+            <div class="col p-2 d-flex justify-content-between align-items-center">
+                <div class="print-button"
+                     t-on-click.stop="() => this.onReprintOrder(order)">
+                    <t t-if="!this.shouldShowPrintIcon(order)"
+                       t-att-disabled="!(!this.shouldShowPrintIcon(order)) ? 'disabled' : undefined">
+                        <i class="oi" t-att-data-icon="'print'" aria-hidden="true"/>
+                    </t>
+                    <t t-else="">
+                        <div class="col very-narrow p-2"></div>
+                    </t>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>
