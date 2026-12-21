@@ -73,6 +73,19 @@
                     max-width: 100% !important;
                 }
 
+                /* POS CUSTOM LOGO ONLY */
+
+                #pos-receipt div[name="logo"] img,
+                #pos-receipt .pos-receipt-logo img {
+                    display: block !important;
+                    width: auto !important;
+                    height: auto !important;
+                    max-width: 36mm !important;
+                    max-height: 28mm !important;
+                    object-fit: contain !important;
+                    margin: 0 auto 3mm auto !important;
+                }
+
                 #pos-receipt .q9-ar {
                     direction: rtl !important;
                     unicode-bidi: isolate !important;
@@ -143,7 +156,7 @@
                     border-collapse: collapse !important;
                     border-spacing: 0 !important;
                     border: 0 !important;
-                    margin: 5px 0 6px !important;
+                    margin: 5px 0 0 !important;
                     padding: 0 !important;
                     background: #ffffff !important;
                     color: #000000 !important;
@@ -432,6 +445,20 @@
                 #pos-receipt .q9sport-thermal-note-v2 strong {
                     color: #000000 !important;
                     font-weight: 900 !important;
+                }
+
+                /* SEPARATOR AFTER PRODUCT TABLE */
+
+                #pos-receipt .q9-after-items-separator {
+                    display: block !important;
+                    width: 100% !important;
+                    height: 0 !important;
+                    margin: 3mm 0 2mm !important;
+                    padding: 0 !important;
+                    border: 0 !important;
+                    border-top: 1px dashed #000000 !important;
+                    background: transparent !important;
+                    clear: both !important;
                 }
 
                 /* FINAL TOTAL */
@@ -746,16 +773,6 @@
                         color: #ffffff !important;
                     }
                 }
-                /* Q9SPORT - Larger POS Custom Logo */
-#pos-receipt img {
-    max-width: 36mm !important;
-    max-height: 28mm !important;
-    width: auto !important;
-    height: auto !important;
-    object-fit: contain !important;
-    display: block !important;
-    margin: 0 auto 3mm auto !important;
-}
 
             </xpath>
         </template>
@@ -955,6 +972,11 @@
                     </tbody>
 
                 </table>
+
+                <!-- SEPARATOR DIRECTLY AFTER PRODUCT TABLE -->
+
+                <div class="q9-after-items-separator"
+                     t-if="not conditions.get('simplified_receipt')"/>
 
             </xpath>
         </template>
