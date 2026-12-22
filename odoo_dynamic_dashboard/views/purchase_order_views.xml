@@ -28,7 +28,7 @@
                     <button name="action_open_barcode_wizard"
                             type="object"
                             string="Print Barcodes"
-                            icon="fa-barcode"
+                            icon="barcode"
                             class="btn-primary"/>
                 </header>
             </xpath>
