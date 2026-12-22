@@ -77,7 +77,7 @@
                 </group>
                 <footer>
                     <button name="action_print_selected" type="object"
-                            icon="fa-print" string="Print Selected"
+                            icon="print" string="Print Selected"
                             class="btn-primary"/>
                     <button string="Cancel" special="cancel"
                             class="btn-secondary"/>
