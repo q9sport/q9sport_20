@@ -119,7 +119,7 @@
                 </group>
                 <footer>
                     <button name="action_print_selected" type="object"
-                            icon="fa-print" string="Print Locations"
+                            icon="print" string="Print Locations"
                             class="btn-primary"/>
                     <button string="Cancel" special="cancel"
                             class="btn-secondary"/>
@@ -139,7 +139,7 @@
                     <button name="action_open_product_barcode_wizard"
                             type="object"
                             string="Print Barcodes"
-                            icon="fa-barcode"
+                            icon="barcode"
                             class="btn-primary"/>
                 </header>
             </xpath>
