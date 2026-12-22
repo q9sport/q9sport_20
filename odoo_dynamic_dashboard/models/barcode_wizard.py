@@ -296,6 +296,46 @@ class ProductTemplate(models.Model):
 
 
 # =========================================================
+# STOCK LOCATION LIST ACTION
+# =========================================================
+
+class StockLocation(models.Model):
+    _inherit = 'stock.location'
+
+    def action_open_barcode_wizard(self):
+        """Open the barcode wizard for all locations selected in the list."""
+        locations = self.exists()
+        if not locations:
+            raise UserError(_('Please select at least one location.'))
+
+        wizard = self.env['purchase.order.barcode.wizard'].create({
+            'purchase_order_id': False,
+            'location_ids': [(6, 0, locations.ids)],
+            'location_line_ids': [
+                (0, 0, {
+                    'location_id': location.id,
+                    'selected': True,
+                    'quantity': 1,
+                })
+                for location in locations
+            ],
+        })
+
+        view = self.env.ref(
+            'odoo_dynamic_dashboard.view_location_barcode_wizard_form'
+        )
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Print Location Barcodes'),
+            'res_model': 'purchase.order.barcode.wizard',
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'views': [(view.id, 'form')],
+            'target': 'new',
+        }
+
+
+# =========================================================
 # PURCHASE ORDER BARCODE WIZARD
 # =========================================================
 
@@ -307,6 +347,21 @@ class PurchaseOrderBarcodeWizard(models.TransientModel):
         'purchase.order',
         string='Purchase Order',
         readonly=True,
+    )
+
+    location_ids = fields.Many2many(
+        'stock.location',
+        'purchase_order_barcode_wizard_stock_location_rel',
+        'wizard_id',
+        'location_id',
+        string='Locations',
+        readonly=True,
+    )
+
+    location_line_ids = fields.One2many(
+        'purchase.order.barcode.wizard.location.line',
+        'wizard_id',
+        string='Location Labels',
     )
 
     barcode_type = fields.Selection(
@@ -349,6 +404,10 @@ class PurchaseOrderBarcodeWizard(models.TransientModel):
     def action_print_barcodes(self):
         self.ensure_one()
 
+        # Locations use their own report data path, not product wizard lines.
+        if self.location_ids:
+            return self._action_print_location_barcodes()
+
         selected_lines = self.line_ids.filtered(
             lambda line: line.selected
         )
@@ -359,7 +418,6 @@ class PurchaseOrderBarcodeWizard(models.TransientModel):
             )
 
         for line in selected_lines:
-
             if not line.product_id:
                 raise UserError(
                     _('A selected line has no product.')
@@ -380,6 +438,62 @@ class PurchaseOrderBarcodeWizard(models.TransientModel):
                         'Product %s has no barcode or internal reference.'
                     ) % line.product_id.display_name
                 )
+
+        return self._print_barcode_report()
+
+    def _action_print_location_barcodes(self):
+        """Validate per-location quantities, then open the existing PDF report."""
+        self.ensure_one()
+
+        selected_lines = self.location_line_ids.filtered(
+            lambda line: line.selected
+        )
+
+        # Backward compatibility for any older wizard containing only location_ids.
+        if not selected_lines and self.location_ids and not self.location_line_ids:
+            selected_locations = self.location_ids.exists()
+            if not selected_locations:
+                raise UserError(_('Please select at least one location.'))
+            commands = [(0, 0, {
+                'location_id': location.id,
+                'selected': True,
+                'quantity': 1,
+            }) for location in selected_locations]
+            self.write({'location_line_ids': commands})
+            selected_lines = self.location_line_ids.filtered(
+                lambda line: line.selected
+            )
+
+        if not selected_lines:
+            raise UserError(_('Please select at least one location to print.'))
+
+        invalid_quantity_lines = selected_lines.filtered(
+            lambda line: int(line.quantity or 0) <= 0
+        )
+        if invalid_quantity_lines:
+            names = ', '.join(
+                invalid_quantity_lines.mapped('location_id.display_name')
+            )
+            raise UserError(_(
+                'The print quantity must be greater than zero for these locations:\n%s'
+            ) % names)
+
+        lines_without_barcode = selected_lines.filtered(
+            lambda line: not (line.location_id.barcode or '').strip()
+        )
+        if lines_without_barcode:
+            names = ', '.join(
+                lines_without_barcode.mapped('location_id.display_name')
+            )
+            raise UserError(_(
+                'The following locations do not have a barcode:\n%s'
+            ) % names)
+
+        return self._print_barcode_report()
+
+    def _print_barcode_report(self):
+        """Select the existing report according to the chosen label format."""
+        self.ensure_one()
 
         if self.label_format == 'zpl':
             raise UserError(
@@ -403,6 +517,50 @@ class PurchaseOrderBarcodeWizard(models.TransientModel):
             )
 
         return report.report_action(self)
+
+
+
+# =========================================================
+# STOCK LOCATION BARCODE WIZARD LINE
+# =========================================================
+
+class PurchaseOrderBarcodeWizardLocationLine(models.TransientModel):
+    _name = 'purchase.order.barcode.wizard.location.line'
+    _description = 'Stock Location Barcode Wizard Line'
+    _order = 'id'
+
+    wizard_id = fields.Many2one(
+        'purchase.order.barcode.wizard',
+        string='Wizard',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+
+    selected = fields.Boolean(
+        string='Print',
+        default=True,
+    )
+
+    location_id = fields.Many2one(
+        'stock.location',
+        string='Location',
+        required=True,
+        readonly=True,
+        ondelete='cascade',
+    )
+
+    barcode = fields.Char(
+        string='Barcode',
+        related='location_id.barcode',
+        readonly=True,
+    )
+
+    quantity = fields.Integer(
+        string='Copies',
+        default=1,
+        required=True,
+    )
 
 
 # =========================================================
@@ -501,21 +659,80 @@ class PurchaseOrderBarcodeReport(models.AbstractModel):
 
         wizard = wizards[0]
 
+        # Stock-location flow: repeat each location label by its own quantity.
+        if wizard.location_ids or wizard.location_line_ids:
+            location_labels = []
+            selected_lines = wizard.location_line_ids.filtered(
+                lambda line: line.selected
+            )
+
+            # Build simple (location, quantity) pairs. The fallback keeps older
+            # wizard records containing only location_ids printable once each.
+            if selected_lines:
+                location_entries = [
+                    (line.location_id, int(line.quantity or 0))
+                    for line in selected_lines
+                ]
+            else:
+                location_entries = [
+                    (location, 1)
+                    for location in wizard.location_ids
+                ]
+
+            location_entries.sort(
+                key=lambda entry: (
+                    entry[0].complete_name or entry[0].name or ''
+                ).lower()
+            )
+
+            for location, quantity in location_entries:
+                if not location or quantity <= 0:
+                    continue
+
+                barcode_value = (location.barcode or '').strip()
+                if not barcode_value:
+                    raise UserError(_(
+                        'Location %s does not have a barcode.'
+                    ) % location.display_name)
+
+                for copy_number in range(1, quantity + 1):
+                    location_labels.append({
+                        'location': location,
+                        'name': location.display_name,
+                        'location_name': location.name,
+                        'complete_name': location.complete_name or location.name,
+                        'barcode': barcode_value,
+                        'qr_code': barcode_value,
+                        'copy_number': copy_number,
+                        'quantity': quantity,
+                    })
+
+            return {
+                'doc_ids': wizard.ids,
+                'doc_model': 'purchase.order.barcode.wizard',
+                'docs': wizard,
+                'wizard': wizard,
+                'quantity': {},
+                'labels': [],
+                'location_labels': location_labels,
+                'is_location_print': True,
+                'label_count': len(location_labels),
+                'get_product_field_val': (
+                    lambda product, fname:
+                    _get_product_field_val(product, fname, self.env)
+                ),
+            }
+
+        # Existing product / purchase-order flow is retained unchanged.
         quantity_by_product = _prepare_purchase_barcode_data(
             self.env,
             wizard,
         )
 
-        # Flatten products into labels.
         labels = []
-
         for product, item_list in quantity_by_product.items():
-
             for item_data in item_list:
-
-                for copy_number in range(
-                    int(item_data.get('qty', 1))
-                ):
+                for copy_number in range(int(item_data.get('qty', 1))):
                     labels.append({
                         'product': product,
                         'item_data': item_data,
@@ -526,20 +743,14 @@ class PurchaseOrderBarcodeReport(models.AbstractModel):
             'doc_ids': wizard.ids,
             'doc_model': 'purchase.order.barcode.wizard',
             'docs': wizard,
-
             'wizard': wizard,
-
             'quantity': quantity_by_product,
             'labels': labels,
-
+            'location_labels': [],
+            'is_location_print': False,
             'label_count': len(labels),
-
             'get_product_field_val': (
                 lambda product, fname:
-                _get_product_field_val(
-                    product,
-                    fname,
-                    self.env,
-                )
+                _get_product_field_val(product, fname, self.env)
             ),
         }

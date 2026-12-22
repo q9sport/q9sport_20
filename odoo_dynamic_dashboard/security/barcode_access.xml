@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="access_location_barcode_wizard_line_stock_user"
+            model="ir.access">
+
+        <field name="name">
+            Location Barcode Wizard Line - Stock User
+        </field>
+
+        <field name="model_id"
+               ref="model_purchase_order_barcode_wizard_location_line"/>
+
+        <field name="group_id"
+               ref="stock.group_stock_user"/>
+
+        <field name="operation">crud</field>
+
+    </record>
+
+</odoo>

@@ -1,21 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
+    <!-- Purchase Order form button: original behavior retained. -->
     <record id="purchase_order_form_barcode_button" model="ir.ui.view">
         <field name="name">purchase.order.form.barcode.button</field>
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_barcode_wizard"
+                        type="object"
+                        string="Print Barcodes"
+                        icon="fa-barcode"
+                        class="btn-primary"/>
+            </xpath>
+        </field>
+    </record>
 
-           <xpath expr="//header" position="inside">
-
-            <button name="action_open_barcode_wizard"
-            type="object"
-            string="Print Barcodes"
-            icon="fa-barcode"
-            class="btn-primary"/>
-           </xpath>
-
+    <!-- Stock Locations list button: supports multi-selection from the list. -->
+    <record id="stock_location_list_barcode_button" model="ir.ui.view">
+        <field name="name">stock.location.list.barcode.button</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[1]" position="before">
+                <header>
+                    <button name="action_open_barcode_wizard"
+                            type="object"
+                            string="Print Barcodes"
+                            icon="fa-barcode"
+                            class="btn-primary"/>
+                </header>
+            </xpath>
         </field>
     </record>
 

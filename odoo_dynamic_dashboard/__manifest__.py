@@ -43,6 +43,7 @@ Build dashboards without code, right in Odoo:
     'data': [
         'security/odoo_dynamic_dashboard_security.xml',
         'security/ir.access.csv',
+        'security/barcode_access.xml',
         'views/dynamic_dashboard_block_views.xml',
         'views/dynamic_dashboard_views.xml',
         'views/odoo_dynamic_dashboard_menus.xml',
@@ -50,6 +51,7 @@ Build dashboards without code, right in Odoo:
         'views/barcode_wizard_views.xml',
         'views/barcode_report.xml',
         'views/product_template_views.xml',
+        
        
       
     ],

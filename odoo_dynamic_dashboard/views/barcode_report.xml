@@ -372,6 +372,85 @@
                         box-sizing: border-box;
                     }
 
+
+
+                    /* ===================================== */
+                    /* STOCK LOCATION LABEL */
+                    /* ===================================== */
+
+                    .location-dynamic-label {
+                        padding: 0.7mm 0.8mm 0.2mm 0.8mm;
+                    }
+
+                    .location-label-name {
+                        width: 100%;
+                        height: 5.2mm;
+                        max-height: 5.2mm;
+                        overflow: hidden;
+                        direction: ltr;
+                        text-align: center;
+                        font-family: 'DejaVu Sans', sans-serif;
+                        font-size: 9px;
+                        font-weight: bold;
+                        line-height: 2.5mm;
+                        overflow-wrap: anywhere;
+                        margin: 0;
+                        padding: 0 0.3mm;
+                        box-sizing: border-box;
+                    }
+
+                    .location-label-path {
+                        width: 100%;
+                        height: 2.8mm;
+                        max-height: 2.8mm;
+                        overflow: hidden;
+                        direction: ltr;
+                        text-align: center;
+                        font-family: 'DejaVu Sans', sans-serif;
+                        font-size: 5.5px;
+                        line-height: 2.8mm;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                        color: #444444;
+                        margin: 0;
+                        padding: 0 0.3mm;
+                        box-sizing: border-box;
+                    }
+
+                    .location-barcode-wrap {
+                        width: 100%;
+                        height: 11mm;
+                        max-height: 11mm;
+                        overflow: hidden;
+                        text-align: center;
+                        margin: 0 auto;
+                        padding: 0;
+                    }
+
+                    .location-barcode-wrap img {
+                        display: block;
+                        max-width: 100% !important;
+                        max-height: 11mm !important;
+                        margin: 0 auto;
+                    }
+
+                    .location-label-footer {
+                        width: 100%;
+                        height: 2mm;
+                        overflow: hidden;
+                        direction: ltr;
+                        text-align: center;
+                        font-family: 'DejaVu Sans', sans-serif;
+                        font-size: 5px;
+                        font-weight: bold;
+                        line-height: 2mm;
+                        white-space: nowrap;
+                        margin: 0;
+                        padding: 0;
+                        color: #555555;
+                        box-sizing: border-box;
+                    }
+
                 </style>
 
 
@@ -381,7 +460,48 @@
 
                 <t t-foreach="docs" t-as="wizard">
 
-                    <t t-foreach="labels" t-as="label">
+                    <t t-if="is_location_print">
+
+                        <t t-foreach="location_labels" t-as="label">
+                            <div class="page purchase-dynamic-page">
+                                <div class="purchase-dynamic-label location-dynamic-label">
+
+                                    <div class="location-label-name">
+                                        <t t-out="label.get('location_name') or label.get('name') or ''"/>
+                                    </div>
+
+                                    <div class="location-label-path"
+                                         t-if="label.get('complete_name') and label.get('complete_name') != (label.get('location_name') or label.get('name'))">
+                                        <t t-out="label.get('complete_name')"/>
+                                    </div>
+
+                                    <div class="purchase-label-separator"></div>
+
+                                    <div class="location-barcode-wrap"
+                                         t-out="label.get('barcode') or ''"
+                                         t-options="{
+                                             'widget': 'barcode',
+                                             'symbology': 'QR' if wizard.barcode_type == 'qr' else 'Code128',
+                                             'quiet': 1,
+                                             'img_style': 'width:12mm;height:11mm;' if wizard.barcode_type == 'qr' else 'width:36mm;height:10mm;'
+                                         }"/>
+
+                                    <div class="purchase-qr-number">
+                                        <t t-out="label.get('barcode') or ''"/>
+                                    </div>
+
+                                    <div class="location-label-footer">
+                                        LOCATION
+                                    </div>
+
+                                </div>
+                            </div>
+                        </t>
+
+                    </t>
+
+                    <t t-else="">
+                        <t t-foreach="labels" t-as="label">
 
                         <t t-set="product"
                            t-value="label['product']"/>
@@ -486,6 +606,7 @@
 
                         </div>
 
+                    </t>
                     </t>
 
                 </t>
