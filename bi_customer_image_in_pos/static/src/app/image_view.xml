@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-inherit="point_of_sale.SelectPartnerButton" t-inherit-mode="extension">
+        <xpath expr="//button" position="attributes">
+            <attribute name="class" add="d-flex justify-content-center align-items-center" separator=" "/>
+        </xpath>
+        <xpath expr="//t[@t-if='this.ui.isSmall']/i" position="before">
+            <img t-if="this.props.partner" class="image rounded-circle object-fit-cover flex-shrink-0" width="30" height="30"
+                alt="Customer" title="Customer" t-att-src="this._partner_icon_url"/>
+        </xpath>
+        <xpath expr="//t[@t-if='this.ui.isSmall']/i" position="attributes">
+            <attribute name="t-if">!this.props.partner</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='this.ui.isSmall']" position="before">
+            <t t-if="!this.ui.isSmall">
+                <img t-if="this.props.partner" class="image rounded-circle object-fit-cover flex-shrink-0 me-2" width="35" height="35"
+                    alt="Customer" title="Customer" t-att-src="this._partner_icon_url"/>
+                <i t-else="" class="oi oi-filled me-2" data-icon="person" role="img" aria-label="Customer" title="Customer"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[@t-elif='this.props.partner']" position="attributes">
+            <attribute name="class" add="fw-bolder" separator=" "/>
+        </xpath>
+    </t>
+
+    <t t-inherit="point_of_sale.PaymentScreenButtons" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('partner-button')]/i" position="before">
+            <img t-if="this.currentOrder.getPartner()" class="img rounded-circle object-fit-cover me-2" width="35" height="35"
+                alt="Customer" title="Customer" t-att-src="this._partner_icon_url"/>
+        </xpath>
+        <xpath expr="//button[hasclass('partner-button')]/i" position="attributes">
+            <attribute name="t-if">!this.currentOrder.getPartner()</attribute>
+        </xpath>
+    </t>
+
+</templates>
