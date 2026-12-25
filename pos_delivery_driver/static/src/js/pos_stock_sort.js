@@ -6,7 +6,7 @@ import { patch } from "@web/core/utils/patch";
 
 
 /* =========================================================
-   Q9SPORT - LOAD WAREHOUSE QUANTITY ON HAND
+   Q9SPORT - LOAD QUANTITY ON HAND
 ========================================================= */
 
 patch(ProductScreen.prototype, {
@@ -37,7 +37,6 @@ patch(ProductScreen.prototype, {
                 [pos.session.id]
             );
 
-            // Keys are product.template IDs.
             pos.q9StockQuantities =
                 quantities && typeof quantities === "object"
                     ? quantities
@@ -46,23 +45,13 @@ patch(ProductScreen.prototype, {
             pos.q9StockSortReady = true;
 
             console.log(
-                "Q9SPORT STOCK SORT: Loaded",
-                Object.keys(pos.q9StockQuantities).length,
-                "product templates"
-            );
-
-            console.table(
-                Object.entries(pos.q9StockQuantities).map(
-                    ([templateId, quantity]) => ({
-                        templateId,
-                        quantityOnHand: quantity,
-                    })
-                )
+                "Q9SPORT STOCK SORT: Loaded Quantity On Hand",
+                pos.q9StockQuantities
             );
 
         } catch (error) {
             console.error(
-                "Q9SPORT STOCK SORT: Failed to load stock",
+                "Q9SPORT STOCK SORT: Stock loading error",
                 error
             );
 
@@ -77,19 +66,32 @@ patch(ProductScreen.prototype, {
 
 
 /* =========================================================
-   Q9SPORT - SORT PRODUCTS BY QUANTITY ON HAND
+   Q9SPORT - ONE GENERAL PRODUCT LIST
+   NO CATEGORY / GROUP PRIORITY
 ========================================================= */
 
 patch(PosStore.prototype, {
 
-    /**
-     * Products with the highest Quantity On Hand first.
-     * Zero stock products afterwards.
-     * Services always at the end.
-     */
+    get productToDisplayByCateg() {
+        const products = this.productsToDisplay;
+
+        // Display all products in one general list.
+        // Do not split products by category.
+        return products.length
+            ? [["0", products]]
+            : [];
+    },
+
+
+    /* =====================================================
+       SORT BY QUANTITY ON HAND
+    ===================================================== */
+
     orderProductBySequenceAndFav(products) {
+
+        // Keep Odoo's original ordering as the tie-breaker.
         const originalOrder =
-            super.orderProductBySequenceAndFav([...products]);
+            super.orderProductBySequenceAndFav(...arguments);
 
         const stock = this.q9StockQuantities || {};
 
@@ -101,48 +103,38 @@ patch(PosStore.prototype, {
         );
 
         return [...originalOrder].sort((a, b) => {
-            const aIsService =
+
+            const aService =
                 a.type === "service" ||
                 a.detailed_type === "service";
 
-            const bIsService =
+            const bService =
                 b.type === "service" ||
                 b.detailed_type === "service";
 
-            // Services always last.
-            if (aIsService !== bIsService) {
-                return aIsService ? 1 : -1;
+
+            // 1. Services always appear last.
+            if (aService !== bService) {
+                return aService ? 1 : -1;
             }
 
-            // Product IDs here are product.template IDs.
-            if (!aIsService && !bIsService) {
-                const aQty = Number(stock[a.id] ?? 0);
-                const bQty = Number(stock[b.id] ?? 0);
 
-                // Descending Quantity On Hand.
-                if (aQty !== bQty) {
-                    return bQty - aQty;
-                }
+            // 2. Sort products by Quantity On Hand.
+            // Highest quantity first.
+            const aQty = Number(stock[a.id] ?? 0);
+            const bQty = Number(stock[b.id] ?? 0);
+
+            if (aQty !== bQty) {
+                return bQty - aQty;
             }
 
-            // Preserve Odoo's original ordering on ties.
+
+            // 3. Preserve Odoo's original order
+            // when stock quantities are equal.
             return (
-                originalPositions.get(a.id) -
-                originalPositions.get(b.id)
+                (originalPositions.get(a.id) ?? 0) -
+                (originalPositions.get(b.id) ?? 0)
             );
         });
     },
-
-
-    /**
-     * Show one complete product list instead of category sections.
-     */
-    get productToDisplayByCateg() {
-        const products = this.productsToDisplay;
-
-        return products.length
-            ? [["0", products]]
-            : [];
-    },
-
 });
