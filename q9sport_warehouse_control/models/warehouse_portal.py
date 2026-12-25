@@ -5,7 +5,6 @@ from datetime import timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
-from odoo.osv.expression import OR
 
 
 ADMIN_USER_IDS = (2, 7)
@@ -231,11 +230,11 @@ class Q9WarehousePortal(models.Model):
         )
         # Match every destination location inside each assigned warehouse tree.
         # This includes Stock, Stock/Doha Mall, and any other child locations.
-        destination_domains = [
-            [('location_dest_id', 'child_of', warehouse.view_location_id.id)]
-            for warehouse in warehouses if warehouse.view_location_id
-        ]
-        destination_domain = OR(destination_domains) if destination_domains else [('id', '=', 0)]
+        destination_view_location_ids = warehouses.mapped('view_location_id').ids
+        destination_domain = (
+            [('location_dest_id', 'child_of', destination_view_location_ids)]
+            if destination_view_location_ids else [('id', '=', 0)]
+        )
         transfer_domain = [
             ('picking_type_code', '=', 'internal'),
             *destination_domain,
