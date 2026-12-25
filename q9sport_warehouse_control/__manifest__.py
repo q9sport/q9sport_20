@@ -1,6 +1,6 @@
 {
     'name': 'Q9SPORT Warehouse Control',
-    'version': '20.0.1.1.19',
+    'version': '20.0.1.1.20',
     'category': 'Inventory/Inventory',
     'summary': 'Read-only employee physical inventory and internal transfer receipt approval',
     'author': 'Q9SPORT',
