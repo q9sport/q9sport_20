@@ -186,6 +186,77 @@ class Q9WarehousePortal(models.Model):
         return True
 
     @api.model
+    def get_inventory_page(self, token=None, offset=0, limit=80, search_term='', warehouse_id=False, location_id=False):
+        """Server-side inventory paging for large warehouses (6,000+ products)."""
+        if self.env.uid in ADMIN_USER_IDS and not token:
+            employee = None
+        else:
+            employee = self._get_employee_from_token(token)
+        Warehouse = self.env['stock.warehouse'].sudo()
+        Quant = self.env['stock.quant'].sudo()
+        warehouses = employee.assigned_warehouse_ids.sudo() if employee else Warehouse.search([])
+        if warehouse_id:
+            try:
+                warehouse_id = int(warehouse_id)
+            except (TypeError, ValueError):
+                warehouse_id = 0
+            if warehouse_id not in warehouses.ids:
+                raise AccessError(_('You cannot view this warehouse.'))
+            warehouses = warehouses.filtered(lambda w: w.id == warehouse_id)
+        domain = [('location_id.usage', '=', 'internal'), ('quantity', '!=', 0),
+                  ('location_id', 'child_of', warehouses.mapped('view_location_id').ids)]
+        if location_id:
+            try:
+                location_id = int(location_id)
+            except (TypeError, ValueError):
+                location_id = 0
+            valid_location = self.env['stock.location'].sudo().search_count([
+                ('id', '=', location_id), ('id', 'child_of', warehouses.mapped('view_location_id').ids),
+                ('usage', '=', 'internal')])
+            if not valid_location:
+                raise AccessError(_('You cannot filter by this location.'))
+            domain.append(('location_id', '=', location_id))
+        term = (search_term or '').strip()
+        if term:
+            domain += ['|', '|', '|', ('product_id.name', 'ilike', term),
+                       ('product_id.default_code', 'ilike', term), ('product_id.barcode', 'ilike', term),
+                       ('location_id.complete_name', 'ilike', term)]
+        try:
+            offset = max(0, int(offset))
+            limit = min(120, max(1, int(limit)))
+        except (TypeError, ValueError):
+            offset, limit = 0, 80
+        total = Quant.search_count(domain)
+        quants = Quant.search(domain, order='product_id, location_id, id', offset=offset, limit=limit)
+        rows = []
+        warehouse_by_location = {}
+        for warehouse in warehouses:
+            for location in self.env['stock.location'].sudo().search([
+                ('id', 'child_of', warehouse.view_location_id.id), ('usage', '=', 'internal')
+            ]):
+                warehouse_by_location[location.id] = warehouse
+        for quant in quants:
+            warehouse = warehouse_by_location.get(quant.location_id.id)
+            if not warehouse:
+                continue
+            rows.append({
+                'row_id': quant.id,
+                'product_id': quant.product_id.id,
+                'product_name': quant.product_id.display_name,
+                'product_image_url': f'/web/image/product.product/{quant.product_id.id}/image_128',
+                'uom_name': quant.product_id.uom_id.name or '',
+                'warehouse_id': warehouse.id,
+                'warehouse_name': warehouse.display_name,
+                'quantity': quant.quantity,
+                'reserved_quantity': quant.reserved_quantity,
+                'available_quantity': quant.quantity - quant.reserved_quantity,
+                'location_id': quant.location_id.id,
+                'location_name': quant.location_id.complete_name or quant.location_id.display_name,
+            })
+        return {'rows': rows, 'total': total, 'offset': offset, 'limit': limit,
+                'has_more': offset + len(quants) < total}
+
+    @api.model
     def _dashboard_data(self, employee):
         Warehouse = self.env['stock.warehouse'].sudo()
         Quant = self.env['stock.quant'].sudo()
@@ -209,7 +280,7 @@ class Q9WarehousePortal(models.Model):
                 ('location_id.usage', '=', 'internal'),
                 ('quantity', '!=', 0),
             ]
-            quants = Quant.search(quant_domain, order='product_id, location_id', limit=30000)
+            quants = Quant.search(quant_domain, order='product_id, location_id', limit=80)
             for quant in quants:
                 key = (quant.product_id.id, warehouse.id)
                 if key not in grouped:

@@ -72,3 +72,21 @@
 @media (max-width: 768px) {
     .q9-wh-transfer-table { min-width: 760px; }
 }
+
+
+/* Large inventory: independent vertical scrolling + server-paged results. */
+.q9-wh-inventory-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #dce5f0;border-radius:9px;background:#f8fafc}
+.q9-wh-search-box{display:flex;align-items:center;gap:8px;flex:1 1 340px;min-width:220px;padding:0 10px;border:1px solid #d6dfeb;border-radius:7px;background:#fff;color:#6c7d92}
+.q9-wh-search-box input{height:36px;padding:6px 2px;border:0;background:transparent;box-shadow:none;color:#263d5b;font-size:12px}
+.q9-wh-search-box input:focus{outline:0;box-shadow:none}
+.q9-wh-filter{flex:0 1 220px;min-width:170px;height:38px;border-color:#d6dfeb;color:#34465f;font-size:12px}
+.q9-wh-search-button,.q9-wh-clear-button{height:37px;padding:7px 13px;border:1px solid #2563eb;border-radius:7px;background:#2563eb;color:#fff;font-size:11px;font-weight:700}
+.q9-wh-clear-button{border-color:#d6dfeb;background:#fff;color:#52647a}
+.q9-wh-result-count{margin-left:auto;color:#71839b;font-size:11px;white-space:nowrap}
+.q9-wh-inventory-scroll{max-height: min(68vh, 760px);min-height:240px;overflow-y:auto;overflow-x:hidden;padding:2px 5px 12px 1px;overscroll-behavior:contain;scrollbar-gutter:stable}
+.q9-wh-inventory-scroll::-webkit-scrollbar{width:10px}
+.q9-wh-inventory-scroll::-webkit-scrollbar-track{border-radius:8px;background:#eef2f7}
+.q9-wh-inventory-scroll::-webkit-scrollbar-thumb{border:2px solid #eef2f7;border-radius:8px;background:#9aabc1}
+.q9-wh-inventory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 3px 0;border-top:1px solid #e8eef5;color:#71839b;font-size:11px}
+.q9-wh-inventory-pagination b{color:#263d5b}
+@media(max-width:600px){.q9-wh-inventory-scroll{max-height:65vh}.q9-wh-result-count{width:100%;margin-left:0}.q9-wh-search-box{flex-basis:100%}.q9-wh-filter{flex:1 1 100%}.q9-wh-inventory-pagination{align-items:flex-start;flex-direction:column}}

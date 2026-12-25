@@ -62,14 +62,33 @@
 
                 <div class="q9-wh-stats">
                     <article class="q9-wh-stat"><span class="q9-wh-stat-icon"><span class="q9-wh-glyph" aria-hidden="true">▤</span></span><div><small>Warehouses</small><strong t-out="this.state.dashboard.warehouses.length"/></div></article>
-                    <article class="q9-wh-stat"><span class="q9-wh-stat-icon"><span class="q9-wh-glyph" aria-hidden="true">▦</span></span><div><small>Products in Stock</small><strong t-out="this.state.dashboard.product_count"/></div></article>
+                    <article class="q9-wh-stat"><span class="q9-wh-stat-icon"><span class="q9-wh-glyph" aria-hidden="true">▦</span></span><div><small>Stock Lines</small><strong t-out="this.state.dashboard.product_count"/></div></article>
                     <article class="q9-wh-stat"><span class="q9-wh-stat-icon"><span class="q9-wh-glyph" aria-hidden="true">⇢</span></span><div><small>Transfers to Approve</small><strong t-out="this.state.dashboard.pending_transfer_count"/></div></article>
                 </div>
 
                 <section class="q9-wh-section">
                     <div class="q9-wh-section-head"><div><h2><span class="q9-wh-glyph" aria-hidden="true">▦</span> Physical Inventory</h2><p>Actual on-hand quantity grouped by product and warehouse. View only — no stock adjustments.</p></div></div>
+                    <div class="q9-wh-inventory-tools">
+                        <div class="q9-wh-search-box">
+                            <span class="q9-wh-glyph" aria-hidden="true">⌕</span>
+                            <input class="form-control" type="search" placeholder="Search product, Internal Reference or Barcode..."
+                                   t-att-value="this.state.inventorySearch"
+                                   t-on-input="(ev) => this.state.inventorySearch = ev.target.value"
+                                   t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.searchInventory()"/>
+                        </div>
+                        <select class="form-select q9-wh-filter" t-att-value="this.state.inventoryWarehouseId"
+                                t-on-change="(ev) => { this.state.inventoryWarehouseId = ev.target.value; this.searchInventory(); }">
+                            <option value="">All assigned warehouses</option>
+                            <option t-foreach="this.state.dashboard.warehouses" t-as="warehouse" t-key="warehouse.id"
+                                    t-att-value="warehouse.id"><t t-out="warehouse.name"/></option>
+                        </select>
+                        <button class="btn q9-wh-search-button" t-on-click="this.searchInventory" t-att-disabled="this.state.inventoryLoading">Search</button>
+                        <button class="btn q9-wh-clear-button" t-on-click="() => { this.state.inventorySearch = ''; this.state.inventoryWarehouseId = ''; this.searchInventory(); }">Clear</button>
+                        <span class="q9-wh-result-count"><t t-out="this.state.dashboard.physical_inventory.length"/> loaded</span>
+                    </div>
+                    <div class="q9-wh-inventory-scroll">
                     <div t-if="this.state.dashboard.physical_inventory.length" class="q9-wh-product-grid">
-                        <article t-foreach="this.state.dashboard.physical_inventory" t-as="line" t-key="line.product_id + '-' + line.warehouse_id" class="q9-wh-product-card">
+                        <article t-foreach="this.state.dashboard.physical_inventory" t-as="line" t-key="line.row_id || (line.product_id + '-' + line.warehouse_id)" class="q9-wh-product-card">
                             <div class="q9-wh-product-image-wrap">
                                 <img t-att-src="line.product_image_url" t-att-alt="line.product_name" class="q9-wh-product-image" loading="lazy"/>
                             </div>
@@ -78,7 +97,8 @@
                                 <strong class="q9-wh-product-name" t-out="line.product_name"/>
                                 <div class="q9-wh-qty-main"><span>On Hand</span><strong><t t-out="line.quantity.toFixed(2)"/> <small t-out="line.uom_name"/></strong></div>
                                 <div class="q9-wh-qty-details"><span>Reserved: <b t-out="line.reserved_quantity.toFixed(2)"/></span><span>Available: <b t-out="(line.quantity - line.reserved_quantity).toFixed(2)"/></span></div>
-                                <div t-if="line.bins &amp;&amp; line.bins.length" class="q9-wh-bin-list">
+                                <div t-if="line.location_name" class="q9-wh-bin-list"><small>BIN / Location</small><div class="q9-wh-bin-row"><span t-out="line.location_name"/><b><t t-out="line.quantity.toFixed(2)"/> <t t-out="line.uom_name"/></b></div></div>
+                                <div t-elif="line.bins &amp;&amp; line.bins.length" class="q9-wh-bin-list">
                                     <small>BIN / Location</small>
                                     <div t-foreach="line.bins" t-as="bin" t-key="bin.location_id" class="q9-wh-bin-row">
                                         <span t-out="bin.location_name"/>
@@ -88,7 +108,15 @@
                             </div>
                         </article>
                     </div>
-                    <div t-else="" class="q9-wh-empty"><span class="q9-wh-glyph" aria-hidden="true">▣</span><strong>No stock found</strong><span>There are no on-hand quantities in the assigned warehouse.</span></div>
+                    <div t-else="" class="q9-wh-empty"><span class="q9-wh-glyph" aria-hidden="true">▣</span><strong>No stock found</strong><span>No products match the current search or filters.</span></div>
+                    </div>
+                    <div class="q9-wh-inventory-pagination">
+                        <span>Showing <b t-out="this.state.dashboard.physical_inventory.length"/> products / stock locations</span>
+                        <button t-if="this.state.inventoryHasMore" class="btn q9-wh-search-button" t-on-click="this.loadMoreInventory" t-att-disabled="this.state.inventoryLoading">
+                            <t t-if="this.state.inventoryLoading">Loading...</t><t t-else="">Load 80 more</t>
+                        </button>
+                        <span t-elif="this.state.inventoryLoading">Loading...</span>
+                    </div>
                 </section>
 
                 <section class="q9-wh-section q9-wh-transfers">

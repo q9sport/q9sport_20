@@ -21,6 +21,13 @@ export class Q9WarehousePortal extends Component {
             isAdmin: false,
             dashboard: null,
             error: "",
+            inventorySearch: "",
+            inventoryWarehouseId: "",
+            inventoryLocationId: "",
+            inventoryOffset: 0,
+            inventoryTotal: 0,
+            inventoryHasMore: false,
+            inventoryLoading: false,
         });
         onWillStart(async () => {
             try {
@@ -30,6 +37,13 @@ export class Q9WarehousePortal extends Component {
                 if (result.is_admin) {
                     this.state.employeeName = "Administrator — All Warehouses";
                     this.state.dashboard = result.dashboard;
+                    this.state.inventoryOffset = (result.dashboard.physical_inventory || []).length;
+                    this.state.inventoryTotal = result.dashboard.product_count || 0;
+                    const page = await this.orm.call("q9.warehouse.portal", "get_inventory_page", [null, 0, 80, "", false, false]);
+                    this.state.dashboard.physical_inventory = page.rows || [];
+                    this.state.inventoryOffset = (page.rows || []).length;
+                    this.state.inventoryTotal = page.total || 0;
+                    this.state.inventoryHasMore = !!page.has_more;
                 }
             } catch (error) {
                 this.state.error = this.errorMessage(error, "Unable to load warehouse data.");
@@ -62,6 +76,13 @@ export class Q9WarehousePortal extends Component {
             this.state.token = result.token;
             this.state.employeeName = result.employee_name;
             this.state.dashboard = result.dashboard;
+            this.state.inventoryOffset = (result.dashboard.physical_inventory || []).length;
+            this.state.inventoryTotal = result.dashboard.product_count || 0;
+            const page = await this.orm.call("q9.warehouse.portal", "get_inventory_page", [result.token, 0, 80, "", false, false]);
+            this.state.dashboard.physical_inventory = page.rows || [];
+            this.state.inventoryOffset = (page.rows || []).length;
+            this.state.inventoryTotal = page.total || 0;
+            this.state.inventoryHasMore = !!page.has_more;
             this.state.pin = "";
         } catch (error) {
             this.state.error = this.errorMessage(error, "Employee or PIN is incorrect.");
@@ -77,12 +98,54 @@ export class Q9WarehousePortal extends Component {
             this.state.dashboard = await this.orm.call(
                 "q9.warehouse.portal", "get_dashboard", [this.state.token]
             );
+            const page = await this.orm.call("q9.warehouse.portal", "get_inventory_page", [
+                this.state.token, 0, 80, this.state.inventorySearch,
+                this.state.inventoryWarehouseId || false, this.state.inventoryLocationId || false,
+            ]);
+            this.state.dashboard.physical_inventory = page.rows || [];
+            this.state.inventoryOffset = (page.rows || []).length;
+            this.state.inventoryTotal = page.total || 0;
+            this.state.inventoryHasMore = !!page.has_more;
         } catch (error) {
             this.state.error = this.errorMessage(error, "Unable to refresh warehouse data.");
             if (!this.state.isAdmin) await this.logout(false);
         } finally {
             this.state.busy = false;
         }
+    }
+
+    async searchInventory() {
+        if (!this.state.dashboard || this.state.inventoryLoading) return;
+        this.state.inventoryLoading = true;
+        try {
+            const result = await this.orm.call("q9.warehouse.portal", "get_inventory_page", [
+                this.state.token, 0, 80, this.state.inventorySearch,
+                this.state.inventoryWarehouseId || false, this.state.inventoryLocationId || false,
+            ]);
+            this.state.dashboard.physical_inventory = result.rows || [];
+            this.state.inventoryOffset = (result.rows || []).length;
+            this.state.inventoryTotal = result.total || 0;
+            this.state.inventoryHasMore = !!result.has_more;
+        } catch (error) {
+            this.state.error = this.errorMessage(error, "Unable to search inventory.");
+        } finally { this.state.inventoryLoading = false; }
+    }
+
+    async loadMoreInventory() {
+        if (!this.state.inventoryHasMore || this.state.inventoryLoading) return;
+        this.state.inventoryLoading = true;
+        try {
+            const result = await this.orm.call("q9.warehouse.portal", "get_inventory_page", [
+                this.state.token, this.state.inventoryOffset, 80, this.state.inventorySearch,
+                this.state.inventoryWarehouseId || false, this.state.inventoryLocationId || false,
+            ]);
+            this.state.dashboard.physical_inventory.push(...(result.rows || []));
+            this.state.inventoryOffset += (result.rows || []).length;
+            this.state.inventoryTotal = result.total || this.state.inventoryTotal;
+            this.state.inventoryHasMore = !!result.has_more;
+        } catch (error) {
+            this.state.error = this.errorMessage(error, "Unable to load more products.");
+        } finally { this.state.inventoryLoading = false; }
     }
 
     async approveTransfer(pickingId) {
