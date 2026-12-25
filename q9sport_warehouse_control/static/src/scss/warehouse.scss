@@ -1,5 +1,5 @@
 /* Q9SPORT Warehouse Control — clean blue Odoo-style interface */
-.q9-wh-page{--blue:#2563eb;--blue-dark:#1d4ed8;--blue-soft:#eaf2ff;--cyan:#0ea5c6;--ink:#243247;--muted:#718096;--line:#dce5f0;--surface:#fff;--surface-soft:#f5f8fc;--success:#16845b;--danger:#c83d4d;min-height:100%;padding:0 26px 34px;background:#f4f7fb;color:var(--ink)}
+.q9-wh-page{height:auto;overflow:visible;--blue:#2563eb;--blue-dark:#1d4ed8;--blue-soft:#eaf2ff;--cyan:#0ea5c6;--ink:#243247;--muted:#718096;--line:#dce5f0;--surface:#fff;--surface-soft:#f5f8fc;--success:#16845b;--danger:#c83d4d;min-height:100%;padding:0 26px 34px;background:#f4f7fb;color:var(--ink)}
 .q9-wh-topbar{min-height:68px;margin:0 -26px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e4ebf4;box-shadow:0 2px 8px rgba(27,55,90,.05)}
 .q9-wh-brand{display:flex;align-items:center;gap:11px}.q9-wh-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#3180ff,#1d4ed8);color:#fff;font-size:23px;font-weight:800;box-shadow:0 4px 10px rgba(37,99,235,.2)}.q9-wh-brand strong,.q9-wh-brand small{display:block;line-height:1.2}.q9-wh-brand strong{font-size:15px;font-weight:800;letter-spacing:.45px;color:#1e3555}.q9-wh-brand small{margin-top:4px;color:#8292a8;font-size:9px;letter-spacing:1.1px}.q9-wh-top-caption{color:#71839b;font-size:12px}
 .q9-wh-glyph{display:inline-grid;place-items:center;min-width:1.15em;font-family:Arial,sans-serif;font-style:normal;font-weight:800;line-height:1;color:currentColor}.q9-wh-glyph-spin{animation:q9-wh-spin 1s linear infinite}@keyframes q9-wh-spin{to{transform:rotate(360deg)}}
@@ -74,7 +74,7 @@
 }
 
 
-/* Large inventory: independent vertical scrolling + server-paged results. */
+/* Large inventory: natural page flow + server-side pagination. The Odoo page scrolls. */
 .q9-wh-inventory-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #dce5f0;border-radius:9px;background:#f8fafc}
 .q9-wh-search-box{display:flex;align-items:center;gap:8px;flex:1 1 340px;min-width:220px;padding:0 10px;border:1px solid #d6dfeb;border-radius:7px;background:#fff;color:#6c7d92}
 .q9-wh-search-box input{height:36px;padding:6px 2px;border:0;background:transparent;box-shadow:none;color:#263d5b;font-size:12px}
@@ -83,10 +83,7 @@
 .q9-wh-search-button,.q9-wh-clear-button{height:37px;padding:7px 13px;border:1px solid #2563eb;border-radius:7px;background:#2563eb;color:#fff;font-size:11px;font-weight:700}
 .q9-wh-clear-button{border-color:#d6dfeb;background:#fff;color:#52647a}
 .q9-wh-result-count{margin-left:auto;color:#71839b;font-size:11px;white-space:nowrap}
-.q9-wh-inventory-scroll{max-height:68vh;min-height:240px;overflow-y:auto;overflow-x:hidden;padding:2px 5px 12px 1px;overscroll-behavior:contain;scrollbar-gutter:stable}
-.q9-wh-inventory-scroll::-webkit-scrollbar{width:10px}
-.q9-wh-inventory-scroll::-webkit-scrollbar-track{border-radius:8px;background:#eef2f7}
-.q9-wh-inventory-scroll::-webkit-scrollbar-thumb{border:2px solid #eef2f7;border-radius:8px;background:#9aabc1}
+.q9-wh-inventory-scroll{height:auto;max-height:none;min-height:0;overflow:visible;padding:2px 1px 12px}
 .q9-wh-inventory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 3px 0;border-top:1px solid #e8eef5;color:#71839b;font-size:11px}
 .q9-wh-inventory-pagination b{color:#263d5b}
-@media(max-width:600px){.q9-wh-inventory-scroll{max-height:65vh}.q9-wh-result-count{width:100%;margin-left:0}.q9-wh-search-box{flex-basis:100%}.q9-wh-filter{flex:1 1 100%}.q9-wh-inventory-pagination{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.q9-wh-result-count{width:100%;margin-left:0}.q9-wh-search-box{flex-basis:100%}.q9-wh-filter{flex:1 1 100%}.q9-wh-inventory-pagination{align-items:flex-start;flex-direction:column}}
