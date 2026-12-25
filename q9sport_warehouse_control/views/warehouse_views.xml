@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_q9_warehouse_portal" model="ir.actions.client">
+        <field name="name">Q9SPORT Warehouse Control</field>
+        <field name="tag">q9sport_warehouse_control.portal</field>
+        <field name="target">current</field>
+    </record>
+    <menuitem id="menu_q9_warehouse_root"
+              name="Q9SPORT Warehouse Control"
+              action="action_q9_warehouse_portal"
+              sequence="35"
+              web_icon="q9sport_warehouse_control,static/description/icon.png"
+              groups="base.group_user"/>
+</odoo>
