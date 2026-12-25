@@ -1,15 +1,27 @@
 /** @odoo-module **/
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
-import { onMounted } from "@odoo/owl";
+import { onMounted, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
-/* =========================================================
-   Q9SPORT - LOAD WAREHOUSE STOCK
-========================================================= */
 
+
+/**
+ * Q9SPORT
+ * Load available stock from the POS warehouse.
+ */
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
+
+        const pos = this.pos;
+
+        // Reactive stock data so the product screen refreshes
+        // after warehouse quantities have been loaded.
+        pos.q9StockSortState = pos.q9StockSortState || useState({
+            quantities: {},
+            ready: false,
+            loading: false,
+        });
 
         onMounted(() => {
             void this.q9LoadProductStockForSorting();
@@ -18,15 +30,13 @@ patch(ProductScreen.prototype, {
 
     async q9LoadProductStockForSorting() {
         const pos = this.pos;
+        const state = pos.q9StockSortState;
 
-        if (
-            pos.q9StockSortLoading ||
-            pos.q9StockSortReady
-        ) {
+        if (!state || state.loading || state.ready) {
             return;
         }
 
-        pos.q9StockSortLoading = true;
+        state.loading = true;
 
         try {
             const quantities = await pos.data.call(
@@ -35,204 +45,93 @@ patch(ProductScreen.prototype, {
                 [pos.session.id]
             );
 
-            pos.q9StockQuantities =
+            state.quantities =
                 quantities && typeof quantities === "object"
                     ? quantities
                     : {};
 
-            pos.q9StockSortReady = true;
+            state.ready = true;
 
         } catch (error) {
             console.error(
-                "Q9SPORT: Could not load warehouse stock.",
+                "Q9SPORT: Could not load warehouse stock quantities.",
                 error
             );
 
-            pos.q9StockQuantities = {};
-            pos.q9StockSortReady = true;
+            state.quantities = {};
+            state.ready = true;
 
         } finally {
-            pos.q9StockSortLoading = false;
+            state.loading = false;
         }
     },
 });
 
 
-/* =========================================================
-   Q9SPORT - GLOBAL STOCK DESCENDING ORDER
-========================================================= */
-
+/**
+ * Q9SPORT - PRODUCT SORTING
+ *
+ * 1. Products with positive stock first.
+ * 2. Highest available quantity first.
+ * 3. Zero-stock products afterwards.
+ * 4. Negative-stock products after zero-stock products.
+ * 5. Services always at the end.
+ *
+ * Original Odoo order is preserved when quantities are equal.
+ */
 patch(PosStore.prototype, {
-
-    /**
-     * Available quantity:
-     * Highest stock first.
-     * Lowest stock afterwards.
-     * Services always last.
-     */
-    q9GetProductAvailableQty(product) {
-        const quantities = this.q9StockQuantities || {};
-
-        return Number(quantities[product.id] ?? 0);
-    },
-
-
-    q9IsServiceProduct(product) {
-        return (
-            product.type === "service" ||
-            product.detailed_type === "service"
-        );
-    },
-
-
-    /**
-     * Preserve Odoo's original ordering for equal quantities.
-     */
     orderProductBySequenceAndFav(products) {
         const originalOrder = super.orderProductBySequenceAndFav(
-            [...products]
+            ...arguments
         );
 
-        const stockByTemplate = this.q9StockQuantities || {};
+        const stockByTemplate =
+            this.q9StockSortState?.quantities ||
+            this.q9StockQuantities ||
+            {};
+
+        // Save original positions for stable sorting.
+        const originalPositions = new Map(
+            originalOrder.map((product, index) => [
+                product.id,
+                index,
+            ])
+        );
 
         return [...originalOrder].sort((a, b) => {
+            const aIsService =
+                a.type === "service" ||
+                a.detailed_type === "service";
 
-            const aIsService = this.q9IsServiceProduct(a);
-            const bIsService = this.q9IsServiceProduct(b);
+            const bIsService =
+                b.type === "service" ||
+                b.detailed_type === "service";
 
-            // Services always at the end.
+            // Services always come last.
             if (aIsService !== bIsService) {
                 return aIsService ? 1 : -1;
             }
 
-            // Stockable products: descending quantity.
-            if (!aIsService) {
-                const aQty = Number(stockByTemplate[a.id] ?? 0);
-                const bQty = Number(stockByTemplate[b.id] ?? 0);
+            // Sort normal products by available stock descending.
+            if (!aIsService && !bIsService) {
+                const aQty = Number(
+                    stockByTemplate[a.id] ?? 0
+                );
+
+                const bQty = Number(
+                    stockByTemplate[b.id] ?? 0
+                );
 
                 if (aQty !== bQty) {
                     return bQty - aQty;
                 }
             }
 
-            // Keep Odoo's original order when quantities are equal.
-            return originalOrder.indexOf(a) -
-                originalOrder.indexOf(b);
-        });
-    },
-
-
-    /**
-     * Filter all eligible products, sort the complete collection
-     * by stock first, then take Odoo's first 100 display records.
-     *
-     * This avoids Odoo taking the first 100 products before
-     * applying the stock sorting.
-     */
-    filterExcludedProducts(products) {
-        const filteredList = [];
-
-        const excludedProductIds = new Set(
-            this.getExcludedProductIds()
-        );
-
-        const availableCateg = new Set(
-            (this.config.iface_available_categ_ids || [])
-                .map(category => category.id)
-        );
-
-        for (const product of products) {
-
-            if (
-                excludedProductIds.has(product.id) ||
-                !product.canBeDisplayed
-            ) {
-                continue;
-            }
-
-            if (
-                availableCateg.size &&
-                !this.config._pos_special_display_products_ids?.includes(
-                    product.id
-                ) &&
-                !product.pos_categ_ids.some(
-                    category => availableCateg.has(category.id)
-                )
-            ) {
-                continue;
-            }
-
-            filteredList.push(product);
-        }
-
-        // Apply the global stock order before limiting the displayed list.
-        const searchMode = Boolean(
-            this.searchProductWord?.trim()
-        );
-
-        filteredList.sort((a, b) => {
-
-            const aIsService = this.q9IsServiceProduct(a);
-            const bIsService = this.q9IsServiceProduct(b);
-
-            if (aIsService !== bIsService) {
-                return aIsService ? 1 : -1;
-            }
-
-            if (!aIsService) {
-                const aQty = this.q9GetProductAvailableQty(a);
-                const bQty = this.q9GetProductAvailableQty(b);
-
-                if (aQty !== bQty) {
-                    return bQty - aQty;
-                }
-            }
-
-            // Same-quantity tie-breaker.
-            if (searchMode) {
-                return (
-                    Number(b.is_favorite || 0) -
-                    Number(a.is_favorite || 0)
-                );
-            }
-
-            if (a.is_favorite !== b.is_favorite) {
-                return (
-                    Number(b.is_favorite || 0) -
-                    Number(a.is_favorite || 0)
-                );
-            }
-
-            if (a.pos_sequence !== b.pos_sequence) {
-                return (
-                    Number(a.pos_sequence || 0) -
-                    Number(b.pos_sequence || 0)
-                );
-            }
-
-            return String(a.name || "").localeCompare(
-                String(b.name || "")
+            // Preserve Odoo's original order for equal quantities.
+            return (
+                originalPositions.get(a.id) -
+                originalPositions.get(b.id)
             );
         });
-
-        // Keep Odoo's standard display limit.
-        return filteredList.slice(0, 100);
     },
-
-
-    /**
-     * Force one global product list.
-     * Do not split products into separate category sections.
-     *
-     * Selecting a category still filters products normally
-     * through Odoo's productsToDisplay getter.
-     */
-    get productToDisplayByCateg() {
-        const products = this.productsToDisplay;
-
-        return products.length
-            ? [["0", products]]
-            : [];
-    },
-
 });
