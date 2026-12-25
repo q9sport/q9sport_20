@@ -199,36 +199,46 @@ class Q9WarehousePortal(models.Model):
                 'pending_transfers': [], 'pending_transfer_count': 0,
             }
 
-        quant_domain = [
-            ('location_id.usage', '=', 'internal'),
-            ('location_id.warehouse_id', 'in', warehouse_ids),
-            ('quantity', '!=', 0),
-        ]
-        quants = Quant.search(quant_domain, order='product_id, location_id', limit=30000)
+        # Find quants by the warehouse view-location tree. Do not depend on
+        # location.warehouse_id: child BIN locations are not always populated
+        # with that related warehouse field in customized databases.
         grouped = {}
-        for quant in quants:
-            warehouse = quant.location_id.warehouse_id
-            if not warehouse:
-                continue
-            # Keep each internal storage location separate so the employee
-            # can see the actual Odoo bin/location instead of a warehouse total.
-            location = quant.location_id
-            key = (quant.product_id.id, warehouse.id, location.id)
-            if key not in grouped:
-                grouped[key] = {
-                    'product_id': quant.product_id.id,
-                    'product_name': quant.product_id.display_name,
-                    'product_image_url': f'/web/image/product.product/{quant.product_id.id}/image_128',
-                    'uom_name': quant.product_id.uom_id.name or '',
-                    'warehouse_id': warehouse.id,
-                    'warehouse_name': warehouse.display_name,
-                    'bin_name': location.complete_name or location.display_name,
-                    'location_id': location.id,
-                    'quantity': 0.0,
-                    'reserved_quantity': 0.0,
-                }
-            grouped[key]['quantity'] += quant.quantity
-            grouped[key]['reserved_quantity'] += quant.reserved_quantity
+        for warehouse in warehouses.filtered(lambda w: w.view_location_id):
+            quant_domain = [
+                ('location_id', 'child_of', warehouse.view_location_id.id),
+                ('location_id.usage', '=', 'internal'),
+                ('quantity', '!=', 0),
+            ]
+            quants = Quant.search(quant_domain, order='product_id, location_id', limit=30000)
+            for quant in quants:
+                key = (quant.product_id.id, warehouse.id)
+                if key not in grouped:
+                    grouped[key] = {
+                        'product_id': quant.product_id.id,
+                        'product_name': quant.product_id.display_name,
+                        'product_image_url': f'/web/image/product.product/{quant.product_id.id}/image_128',
+                        'uom_name': quant.product_id.uom_id.name or '',
+                        'warehouse_id': warehouse.id,
+                        'warehouse_name': warehouse.display_name,
+                        'quantity': 0.0,
+                        'reserved_quantity': 0.0,
+                        'bins': {},
+                    }
+                row = grouped[key]
+                row['quantity'] += quant.quantity
+                row['reserved_quantity'] += quant.reserved_quantity
+                bin_key = quant.location_id.id
+                if bin_key not in row['bins']:
+                    row['bins'][bin_key] = {
+                        'location_id': bin_key,
+                        'location_name': quant.location_id.complete_name or quant.location_id.display_name,
+                        'quantity': 0.0,
+                        'reserved_quantity': 0.0,
+                    }
+                row['bins'][bin_key]['quantity'] += quant.quantity
+                row['bins'][bin_key]['reserved_quantity'] += quant.reserved_quantity
+        for row in grouped.values():
+            row['bins'] = sorted(row['bins'].values(), key=lambda bin_row: bin_row['location_name'])
 
         physical_inventory = sorted(
             grouped.values(), key=lambda row: (row['warehouse_name'], row['product_name'])
@@ -252,7 +262,7 @@ class Q9WarehousePortal(models.Model):
         pending_transfers = []
         for picking in pending_records:
             transfer_products = []
-            for move in picking.move_ids.filtered(lambda m: m.state != 'cancel'):
+            for move in picking.move_ids:
                 if not move.product_id:
                     continue
                 # Show planned quantity while the transfer is ready but not yet validated.
@@ -264,7 +274,7 @@ class Q9WarehousePortal(models.Model):
                     'product_name': move.product_id.display_name,
                     'product_image_url': f'/web/image/product.product/{move.product_id.id}/image_128',
                     'quantity': done_qty,
-                    'uom_name': move.product_uom.name or move.product_id.uom_id.name or '',
+                    'uom_name': move.product_id.uom_id.name or '',
                 })
             pending_transfers.append({
                 'id': picking.id,

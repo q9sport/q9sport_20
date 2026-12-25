@@ -13,3 +13,6 @@
 
 ## Upgrade
 Upload this addon to the custom addons path, update the Apps list, then upgrade `q9sport_warehouse_control`.
+
+- Physical inventory reads internal quants under every assigned warehouse view-location tree and displays the actual BIN/location per product.
+- Odoo 20 compatible stock move access uses `stock.picking.move_ids` and the product's `uom_id` instead of removed legacy fields.
