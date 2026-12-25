@@ -67,14 +67,15 @@
                 </div>
 
                 <section class="q9-wh-section">
-                    <div class="q9-wh-section-head"><div><h2><span class="q9-wh-glyph" aria-hidden="true">▦</span> Physical Inventory</h2><p>Actual on-hand quantity grouped by product and warehouse. View only — no stock adjustments.</p></div></div>
+                    <div class="q9-wh-section-head"><div><h2><span class="q9-wh-glyph" aria-hidden="true">▦</span> Physical Inventory</h2><p>Actual on-hand quantity by product and Odoo storage bin/location. View only — no stock adjustments.</p></div></div>
                     <div t-if="this.state.dashboard.physical_inventory.length" class="q9-wh-product-grid">
-                        <article t-foreach="this.state.dashboard.physical_inventory" t-as="line" t-key="line.product_id + '-' + line.warehouse_id" class="q9-wh-product-card">
+                        <article t-foreach="this.state.dashboard.physical_inventory" t-as="line" t-key="line.product_id + '-' + line.warehouse_id + '-' + line.location_id" class="q9-wh-product-card">
                             <div class="q9-wh-product-image-wrap">
                                 <img t-att-src="line.product_image_url" t-att-alt="line.product_name" class="q9-wh-product-image" loading="lazy"/>
                             </div>
                             <div class="q9-wh-product-info">
                                 <small class="q9-wh-product-warehouse" t-out="line.warehouse_name"/>
+                                <small class="q9-wh-product-bin">BIN: <t t-out="line.bin_name"/></small>
                                 <strong class="q9-wh-product-name" t-out="line.product_name"/>
                                 <div class="q9-wh-qty-main"><span>On Hand</span><strong><t t-out="line.quantity.toFixed(2)"/> <small t-out="line.uom_name"/></strong></div>
                                 <div class="q9-wh-qty-details"><span>Reserved: <b t-out="line.reserved_quantity.toFixed(2)"/></span><span>Available: <b t-out="(line.quantity - line.reserved_quantity).toFixed(2)"/></span></div>

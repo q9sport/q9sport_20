@@ -210,7 +210,10 @@ class Q9WarehousePortal(models.Model):
             warehouse = quant.location_id.warehouse_id
             if not warehouse:
                 continue
-            key = (quant.product_id.id, warehouse.id)
+            # Keep each internal storage location separate so the employee
+            # can see the actual Odoo bin/location instead of a warehouse total.
+            location = quant.location_id
+            key = (quant.product_id.id, warehouse.id, location.id)
             if key not in grouped:
                 grouped[key] = {
                     'product_id': quant.product_id.id,
@@ -219,6 +222,8 @@ class Q9WarehousePortal(models.Model):
                     'uom_name': quant.product_id.uom_id.name or '',
                     'warehouse_id': warehouse.id,
                     'warehouse_name': warehouse.display_name,
+                    'bin_name': location.complete_name or location.display_name,
+                    'location_id': location.id,
                     'quantity': 0.0,
                     'reserved_quantity': 0.0,
                 }
@@ -247,7 +252,7 @@ class Q9WarehousePortal(models.Model):
         pending_transfers = []
         for picking in pending_records:
             transfer_products = []
-            for move in picking.move_ids_without_package:
+            for move in picking.move_ids.filtered(lambda m: m.state != 'cancel'):
                 if not move.product_id:
                     continue
                 # Show planned quantity while the transfer is ready but not yet validated.
