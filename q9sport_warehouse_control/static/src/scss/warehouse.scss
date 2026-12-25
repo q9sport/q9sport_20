@@ -160,3 +160,40 @@
     background-color: #ffffff !important;
     color: #34465f !important;
 }
+/* FIX: Search input must ALWAYS have dark text */
+
+.q9-wh-page .q9-wh-search-box {
+    background: #ffffff !important;
+    color: #34465f !important;
+}
+
+.q9-wh-page .q9-wh-search-box input,
+.q9-wh-page .q9-wh-search-box input.form-control,
+.q9-wh-page .q9-wh-search-box input[type="text"] {
+    background: #ffffff !important;
+    color: #243247 !important;
+    -webkit-text-fill-color: #243247 !important;
+    caret-color: #2563eb !important;
+    opacity: 1 !important;
+}
+
+.q9-wh-page .q9-wh-search-box input::placeholder {
+    color: #8292a8 !important;
+    -webkit-text-fill-color: #8292a8 !important;
+    opacity: 1 !important;
+}
+
+.q9-wh-page .q9-wh-search-box input:focus,
+.q9-wh-page .q9-wh-search-box input:active {
+    background: #ffffff !important;
+    color: #243247 !important;
+    -webkit-text-fill-color: #243247 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Keep search icon visible */
+.q9-wh-page .q9-wh-search-box,
+.q9-wh-page .q9-wh-search-box .q9-wh-glyph {
+    color: #52647a !important;
+}
