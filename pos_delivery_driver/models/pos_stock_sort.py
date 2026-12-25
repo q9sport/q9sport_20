@@ -8,15 +8,13 @@ class PosSession(models.Model):
     @api.model
     def q9_get_product_stock_quantities(self, session_id):
         """
-        Return Quantity On Hand grouped by product.product ID.
+        Return Quantity On Hand grouped by product.template ID.
 
-        Stock location:
-        POS picking type source location and all its
-        internal child locations.
+        Stock source:
+        POS picking type source location and all internal child locations.
 
         Quantity:
-        stock.quant.quantity (on hand).
-        Reserved quantity is NOT subtracted.
+        stock.quant.quantity (without subtracting reserved quantity).
         """
 
         session = self.browse(
@@ -54,12 +52,38 @@ class PosSession(models.Model):
             ["quantity:sum"],
         )
 
+        product_ids = [
+            product.id
+            for product, quantity in grouped
+            if product
+        ]
+
+        products = self.env["product.product"].sudo().browse(
+            product_ids
+        )
+
+        # Map product.product ID to product.template ID.
+        template_by_product = {
+            product.id: product.product_tmpl_id.id
+            for product in products
+            if product.product_tmpl_id
+        }
+
         quantities = {}
 
         for product, quantity in grouped:
             if not product:
                 continue
 
-            quantities[product.id] = quantity or 0.0
+            template_id = template_by_product.get(product.id)
+
+            if not template_id:
+                continue
+
+            # Sum all variants belonging to the same template.
+            quantities[template_id] = (
+                quantities.get(template_id, 0.0)
+                + (quantity or 0.0)
+            )
 
         return quantities
