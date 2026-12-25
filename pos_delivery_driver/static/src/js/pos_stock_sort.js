@@ -1,16 +1,28 @@
 /** @odoo-module **/
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
-import { onMounted } from "@odoo/owl";
+import { onMounted, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 
 
-/**
- * Q9SPORT - Load stock quantities from POS warehouse.
- */
+/* =========================================================
+   Q9SPORT - WAREHOUSE STOCK LOADING
+========================================================= */
+
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
+
+        const pos = this.pos;
+
+        // Initialize reactive stock state on the POS store.
+        if (!pos.q9StockSortState) {
+            pos.q9StockSortState = useState({
+                quantities: {},
+                ready: false,
+                loading: false,
+            });
+        }
 
         onMounted(() => {
             void this.q9LoadProductStockForSorting();
@@ -19,12 +31,13 @@ patch(ProductScreen.prototype, {
 
     async q9LoadProductStockForSorting() {
         const pos = this.pos;
+        const state = pos.q9StockSortState;
 
-        if (pos.q9StockSortLoading || pos.q9StockSortReady) {
+        if (!state || state.loading || state.ready) {
             return;
         }
 
-        pos.q9StockSortLoading = true;
+        state.loading = true;
 
         try {
             const quantities = await pos.data.call(
@@ -33,48 +46,51 @@ patch(ProductScreen.prototype, {
                 [pos.session.id]
             );
 
-            pos.q9StockQuantities =
+            state.quantities =
                 quantities && typeof quantities === "object"
                     ? quantities
                     : {};
 
-            pos.q9StockSortReady = true;
+            state.ready = true;
+
+            // Keep the stock data accessible from the POS store.
+            pos.q9StockQuantities = state.quantities;
 
             console.log(
-                "Q9SPORT: Warehouse stock loaded",
-                Object.keys(pos.q9StockQuantities).length
+                "Q9SPORT: Quantity On Hand loaded",
+                Object.keys(state.quantities).length
             );
 
         } catch (error) {
             console.error(
-                "Q9SPORT: Stock loading failed",
+                "Q9SPORT: Failed to load Quantity On Hand",
                 error
             );
 
+            state.quantities = {};
+            state.ready = true;
             pos.q9StockQuantities = {};
-            pos.q9StockSortReady = true;
 
         } finally {
-            pos.q9StockSortLoading = false;
+            state.loading = false;
         }
     },
 });
 
 
-/**
- * Q9SPORT - Sort products by warehouse stock.
- *
- * Positive stock: highest to lowest.
- * Zero stock: after available products.
- * Negative stock: after zero stock.
- * Services: always last.
- */
+/* =========================================================
+   Q9SPORT - STOCK DESCENDING PRODUCT ORDER
+========================================================= */
+
 patch(PosStore.prototype, {
     orderProductBySequenceAndFav(products) {
         const originalOrder =
             super.orderProductBySequenceAndFav(...arguments);
 
-        const stock = this.q9StockQuantities || {};
+        const stock =
+            this.q9StockSortState?.quantities ||
+            this.q9StockQuantities ||
+            {};
 
         const originalPositions = new Map(
             originalOrder.map((product, index) => [
@@ -84,30 +100,31 @@ patch(PosStore.prototype, {
         );
 
         return [...originalOrder].sort((a, b) => {
-            const aService =
+            const aIsService =
                 a.type === "service" ||
                 a.detailed_type === "service";
 
-            const bService =
+            const bIsService =
                 b.type === "service" ||
                 b.detailed_type === "service";
 
-            // Services always at the end.
-            if (aService !== bService) {
-                return aService ? 1 : -1;
+            // Services always appear last.
+            if (aIsService !== bIsService) {
+                return aIsService ? 1 : -1;
             }
 
-            // Sort regular products by stock descending.
-            if (!aService && !bService) {
+            // Read stock using product.product ID.
+            if (!aIsService && !bIsService) {
                 const aQty = Number(stock[a.id] ?? 0);
                 const bQty = Number(stock[b.id] ?? 0);
 
+                // Highest Quantity On Hand first.
                 if (aQty !== bQty) {
                     return bQty - aQty;
                 }
             }
 
-            // Keep Odoo's original order for equal quantities.
+            // Preserve Odoo original order on equal quantities.
             return (
                 originalPositions.get(a.id) -
                 originalPositions.get(b.id)
