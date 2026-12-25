@@ -35,6 +35,15 @@
         flex: 0 0 330px;
         min-width: 330px;
         max-width: 330px;
+       /* Hide Quantity On Hand from POS Product Cards */
+       
+.pos .product .product-stock,
+.pos .product .product-quantity,
+.pos .product .q9-product-stock,
+.pos .product .q9-stock-quantity,
+.pos .product .product-stock-qty {
+    display: none !important;
+}
         margin: 0 4px;
         overflow: hidden;
         border: 1px solid #e0e5ed;
