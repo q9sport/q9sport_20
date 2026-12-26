@@ -2,30 +2,13 @@
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { patch } from "@web/core/utils/patch";
-import { proxy, onWillUnmount } from "@odoo/owl";
 
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
-
-        // The variant cards read quantities from the active POS order. Those
-        // values can change without ProductScreen receiving a render signal
-        // (for example when +/- is pressed in the order panel). Keep a small
-        // reactive revision counter so the cards refresh while this screen is
-        // visible, without changing Odoo's order/stock logic.
-        this.q9VariantRefresh = proxy({ revision: 0 });
-        this.q9VariantRefreshTimer = setInterval(() => {
-            if (this.q9VariantRefresh) {
-                this.q9VariantRefresh.revision++;
-            }
-        }, 100);
-        onWillUnmount(() => {
-            if (this.q9VariantRefreshTimer) {
-                clearInterval(this.q9VariantRefreshTimer);
-                this.q9VariantRefreshTimer = null;
-            }
-        });
-
+        // Do not create a second OWL state hook in ProductScreen.setup.
+        // Odoo 20 already manages the screen lifecycle; this patch only loads
+        // the stock map and lets native POS updates refresh the order display.
         void this.q9LoadProductStockForSorting();
     },
 
@@ -40,14 +23,9 @@ patch(ProductScreen.prototype, {
             pos.q9StockQuantities = quantities && typeof quantities === "object" ? quantities : {};
             pos.q9StockSortReady = true;
         } catch (error) {
-            // Odoo may abort an in-flight RPC when the POS screen is being
-            // destroyed or navigation is interrupted. This is not a stock
-            // loading failure and should not pollute the console.
-            if (error?.name !== "AbortError") {
-                console.error("Q9SPORT: Stock loading failed", error);
-                pos.q9StockQuantities = {};
-                pos.q9StockSortReady = true;
-            }
+            console.error("Q9SPORT: Stock loading failed", error);
+            pos.q9StockQuantities = {};
+            pos.q9StockSortReady = true;
         } finally {
             pos.q9StockSortLoading = false;
         }
@@ -85,10 +63,6 @@ patch(ProductScreen.prototype, {
         return [...groups.values()];
     },
 
-    q9IsWideGroup(group) {
-        return Boolean(group?.variants?.some((entry) => (entry.size || "").length > 6));
-    },
-
     q9GetVariantLabel(variant) {
         const values = variant.product_template_attribute_value_ids || [];
         const labels = values.map((value) => value.name || value.product_attribute_value_id?.name).filter(Boolean);
@@ -109,11 +83,6 @@ patch(ProductScreen.prototype, {
     },
 
     q9GetVariantCartQty(variant) {
-        // Reading the revision registers this getter as an OWL reactive
-        // dependency. Additions, removals and +/- quantity edits are therefore
-        // reflected on the cards on the next short refresh tick.
-        const revision = this.q9VariantRefresh?.revision;
-        void revision;
         return this.q9GetCurrentOrderLines().reduce((total, line) => {
             const product = line.product_id || line.product;
             return product?.id === variant.id ? total + Number(line.qty || 0) : total;
@@ -131,10 +100,6 @@ patch(ProductScreen.prototype, {
         // Do not block sales at zero/negative stock: QOH is allowed to go below zero.
         // Keep Odoo's native add flow for warnings, variants and product configuration.
         await this.addProductToOrder(variant);
-        // Force the just-added variant's Ord/Left values to repaint immediately.
-        if (this.q9VariantRefresh) {
-            this.q9VariantRefresh.revision++;
-        }
     },
 });
 
