@@ -1466,7 +1466,7 @@
             .pos .pos-search-bar .filter .options {
                 position: absolute !important;
                 z-index: 2600 !important;
-                max-height: min(70vh, 520px) !important;
+                max-height: 520px !important;
                 overflow-y: auto !important;
             }
             .pos.q9-online-wide .q9-online-group-toolbar {
@@ -1757,7 +1757,7 @@
                 flex: 0 1 280px !important;
                 width: 280px !important;
                 min-width: 150px !important;
-                max-width: min(32vw, 320px) !important;
+                max-width: 320px !important;
                 height: 40px !important;
                 margin: 0 !important;
                 box-sizing: border-box !important;
@@ -1765,8 +1765,8 @@
             .pos.q9-online-wide .pos-search-bar .filter .options {
                 position: absolute !important;
                 z-index: 9999 !important;
-                max-width: min(280px, calc(100vw - 24px)) !important;
-                max-height: min(65vh, 480px) !important;
+                max-width: 280px !important; width: calc(100vw - 24px) !important;
+                max-height: 480px !important;
                 overflow-y: auto !important;
             }
             .pos .q9-online-group-toolbar {
@@ -1814,7 +1814,7 @@
                 min-width: 0 !important;
                 max-width: 0 !important;
                 padding: 7px 4px !important;
-                font-size: clamp(9px, .72vw, 12px) !important;
+                font-size: 11px !important;
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
                 overflow-wrap: anywhere !important;
@@ -1825,7 +1825,7 @@
                 width: 100% !important;
                 max-width: 100vw !important;
                 min-width: 0 !important;
-                padding: 10px clamp(6px, 1vw, 14px) 16px !important;
+                padding: 10px 10px 16px !important;
                 overflow-x: hidden !important;
                 box-sizing: border-box !important;
             }
