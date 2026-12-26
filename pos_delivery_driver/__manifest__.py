@@ -1,6 +1,6 @@
 {
     "name": "POS Delivery Driver Management",
-    "version": "20.0.4.0.8",
+    "version": "20.0.4.0.9",
     "category": "Sales/Point of Sale",
     "summary": "Assign and track delivery drivers from Point of Sale",
     "author": "Custom Development",
