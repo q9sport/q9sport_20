@@ -8,25 +8,36 @@
                 <div class="q9-variant-product-head">
                     <img t-if="this.pos.config.show_product_images"
                          t-att-src="this.getProductImage(group.image)"
-                         class="q9-variant-product-image rounded"
-                         style="width:92px;height:92px;object-fit:contain"/>
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="fw-bold q9-variant-product-title" t-out="group.name"/>
-                        <small class="text-muted">Select size</small>
-                    </div>
+                         class="q9-variant-product-image rounded"/>
+                    <div class="q9-variant-product-title" t-out="group.name"/>
                 </div>
-                <div class="q9-variant-size-grid d-flex flex-wrap gap-2">
+                <div class="q9-variant-size-table"
+                     t-att-style="'grid-template-columns: 44px repeat(' + group.variants.length + ', minmax(0, 1fr))'">
+                    <div class="q9-variant-table-corner">Size</div>
                     <t t-foreach="group.variants" t-as="entry" t-key="entry.product.id">
-                        <button type="button" class="q9-variant-size-btn btn btn-sm border"
-                                t-att-class="this.q9GetVariantRemainingStock(entry.product) &lt;= 0 ? 'btn-outline-danger' : 'btn-outline-primary'"
+                        <button type="button" class="q9-variant-size-head"
+                                t-att-class="this.q9GetVariantRemainingStock(entry.product) &lt;= 0 ? 'is-out-of-stock' : ''"
                                 t-on-click="() => this.q9AddVariantToOrder(entry.product)">
-                            <span class="fw-bold" t-out="entry.size"/>
-                            <span class="q9-variant-stock-row">
-                                <span>QOH: <t t-out="this.q9GetVariantStock(entry.product)"/></span>
-                                <span class="text-success">Ord: <t t-out="this.q9GetVariantCartQty(entry.product)"/></span>
-                                <span t-att-class="this.q9GetVariantRemainingStock(entry.product) &lt; 0 ? 'q9-variant-stock-negative' : ''">Left: <t t-out="this.q9GetVariantRemainingStock(entry.product)"/></span>
-                            </span>
+                            <t t-out="entry.size"/>
                         </button>
+                    </t>
+
+                    <div class="q9-variant-row-label">QOH</div>
+                    <t t-foreach="group.variants" t-as="entry" t-key="'qoh-' + entry.product.id">
+                        <div class="q9-variant-cell q9-variant-qoh"><t t-out="this.q9GetVariantStock(entry.product)"/></div>
+                    </t>
+
+                    <div class="q9-variant-row-label">Ord</div>
+                    <t t-foreach="group.variants" t-as="entry" t-key="'ord-' + entry.product.id">
+                        <div class="q9-variant-cell q9-variant-ord"><t t-out="this.q9GetVariantCartQty(entry.product)"/></div>
+                    </t>
+
+                    <div class="q9-variant-row-label">Left</div>
+                    <t t-foreach="group.variants" t-as="entry" t-key="'left-' + entry.product.id">
+                        <div class="q9-variant-cell q9-variant-left"
+                             t-att-class="this.q9GetVariantRemainingStock(entry.product) &lt; 0 ? 'q9-variant-stock-negative' : ''">
+                            <t t-out="this.q9GetVariantRemainingStock(entry.product)"/>
+                        </div>
                     </t>
                 </div>
             </div>
