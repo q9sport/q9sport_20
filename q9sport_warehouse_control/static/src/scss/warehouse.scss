@@ -12,10 +12,14 @@
 /* Product image cards and employee transfer receipt cards */
 .q9-wh-product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}.q9-wh-product-card{display:flex;gap:13px;min-width:0;padding:12px;border:1px solid #e2eaf4;border-radius:10px;background:#fff}.q9-wh-product-image-wrap{flex:0 0 92px;width:92px;height:104px;display:grid;place-items:center;overflow:hidden;border:1px solid #edf1f6;border-radius:8px;background:#f7f9fc}.q9-wh-product-image{width:100%;height:100%;object-fit:contain}.q9-wh-product-info{flex:1;min-width:0}.q9-wh-product-warehouse{display:block;margin-bottom:4px;color:#7b8ba1;font-size:10px}.q9-wh-product-name{display:-webkit-box;overflow:hidden;color:#263d5b;font-size:12px;line-height:1.4;-webkit-line-clamp:2;-webkit-box-orient:vertical}.q9-wh-qty-main{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;padding-top:7px;border-top:1px solid #edf1f6;color:#718096;font-size:10px}.q9-wh-qty-main strong{color:#2563eb;font-size:17px;font-variant-numeric:tabular-nums}.q9-wh-qty-main strong small{color:#718096;font-size:10px;font-weight:500}.q9-wh-qty-details{display:flex;justify-content:space-between;gap:6px;margin-top:5px;color:#8391a4;font-size:9px}.q9-wh-qty-details b{color:#40536d;font-weight:700}.q9-wh-transfer-list{display:grid;gap:12px}.q9-wh-transfer-card{overflow:hidden;border:1px solid #dfe8f3;border-radius:10px;background:#fff}.q9-wh-transfer-head{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#f7f9fc;border-bottom:1px solid #e9eff6}.q9-wh-transfer-head>div:first-child strong,.q9-wh-transfer-head small{display:block}.q9-wh-transfer-head>div:first-child strong{color:#203653;font-size:13px}.q9-wh-transfer-head small{margin-top:3px;color:#8190a4;font-size:10px}.q9-wh-transfer-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#71839b;font-size:10px;text-align:right}.q9-wh-transfer-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:12px}.q9-wh-transfer-product{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid #edf1f6;border-radius:8px}.q9-wh-transfer-product img{flex:0 0 54px;width:54px;height:54px;object-fit:contain;border-radius:6px;background:#f7f9fc}.q9-wh-transfer-product>div{flex:1;min-width:0}.q9-wh-transfer-product>div strong,.q9-wh-transfer-product>div small{display:block}.q9-wh-transfer-product>div strong{overflow:hidden;color:#34465f;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.q9-wh-transfer-product>div small{margin-top:3px;color:#8a98aa;font-size:9px}.q9-wh-transfer-qty{color:#2563eb;font-size:13px;white-space:nowrap}.q9-wh-transfer-qty small{color:#718096;font-size:9px;font-weight:500}.q9-wh-no-lines{padding:8px;color:#8190a4;font-size:11px}.q9-wh-transfer-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #edf1f6;color:#8190a4;font-size:10px}@media(max-width:600px){.q9-wh-product-grid{grid-template-columns:1fr}.q9-wh-transfer-head,.q9-wh-transfer-footer{align-items:flex-start;flex-direction:column}.q9-wh-transfer-meta{align-items:flex-start;text-align:left}.q9-wh-transfer-products{grid-template-columns:1fr}.q9-wh-transfer-footer .q9-wh-approve{width:100%}}
 
+
 /* Incoming transfers: plain Odoo-style table, one independent approval per transfer. */
 .q9-wh-transfer-table-wrap {
     width: 100%;
-    overflow-x: auto;
+    max-height: 58vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     border: 1px solid #d8dee8;
     border-radius: 10px;
     background: #fff;
@@ -72,7 +76,8 @@
     .q9-wh-transfer-table { min-width: 760px; }
 }
 
-/* Large inventory: natural page flow + server-side pagination. The Odoo page scrolls. */
+
+/* Inventory and transfer panels keep their own scrollbars; the full Odoo page remains scrollable. */
 .q9-wh-inventory-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #dce5f0;border-radius:9px;background:#f8fafc}
 .q9-wh-search-box{display:flex;align-items:center;gap:8px;flex:1 1 340px;min-width:220px;padding:0 10px;border:1px solid #d6dfeb;border-radius:7px;background:#fff;color:#6c7d92}
 .q9-wh-search-box input{height:36px;padding:6px 2px;border:0;background:transparent;box-shadow:none;color:#263d5b;font-size:12px}
@@ -81,119 +86,39 @@
 .q9-wh-search-button,.q9-wh-clear-button{height:37px;padding:7px 13px;border:1px solid #2563eb;border-radius:7px;background:#2563eb;color:#fff;font-size:11px;font-weight:700}
 .q9-wh-clear-button{border-color:#d6dfeb;background:#fff;color:#52647a}
 .q9-wh-result-count{margin-left:auto;color:#71839b;font-size:11px;white-space:nowrap}
-.q9-wh-inventory-scroll{height:auto;max-height:none;min-height:0;overflow:visible;padding:2px 1px 12px}
+.q9-wh-inventory-scroll{height:auto;max-height:68vh;min-height:180px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 12px 1px;scrollbar-gutter:stable}
+.q9-wh-inventory-scroll::-webkit-scrollbar,.q9-wh-transfer-table-wrap::-webkit-scrollbar{width:9px;height:9px}
+.q9-wh-inventory-scroll::-webkit-scrollbar-thumb,.q9-wh-transfer-table-wrap::-webkit-scrollbar-thumb{border-radius:8px;background:#c4d2e3}
+.q9-wh-inventory-scroll::-webkit-scrollbar-track,.q9-wh-transfer-table-wrap::-webkit-scrollbar-track{background:#f1f5fa;border-radius:8px}
 .q9-wh-inventory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 3px 0;border-top:1px solid #e8eef5;color:#71839b;font-size:11px}
 .q9-wh-inventory-pagination b{color:#263d5b}
 @media(max-width:600px){.q9-wh-result-count{width:100%;margin-left:0}.q9-wh-search-box{flex-basis:100%}.q9-wh-filter{flex:1 1 100%}.q9-wh-inventory-pagination{align-items:flex-start;flex-direction:column}}
 
-/* =====================================================
-   Q9SPORT - FULL PAGE SCROLL IN ODOO 20
-   ===================================================== */
 
-/* Let the Odoo action viewport scroll vertically */
+/* Full dashboard page scrolling inside the Odoo backend action area. */
 .o_action_manager:has(.q9-wh-page) {
     min-height: 0 !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
 }
-
-/* Main action container */
-.o_action:has(.q9-wh-page) {
+.o_action:has(.q9-wh-page),
+.o_content:has(.q9-wh-page),
+.o_view_controller:has(.q9-wh-page) {
     height: auto !important;
     min-height: 100% !important;
+    max-height: none !important;
     overflow: visible !important;
 }
-
-/* Odoo content container */
-.o_content:has(.q9-wh-page) {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow: visible !important;
-}
-
-/* Q9SPORT page and dashboard must grow with content */
 .q9-wh-page {
     display: flow-root !important;
     width: 100%;
     height: auto !important;
-    min-height: 100%;
+    min-height: 100vh !important;
     max-height: none !important;
     overflow: visible !important;
 }
-
 .q9-wh-dashboard {
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
-}
-
-/* No nested vertical scrolling inside inventory */
-.q9-wh-inventory-scroll {
-    height: auto !important;
-    max-height: none !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-    overflow-x: visible !important;
-}
-
-/* =====================================================
-   Q9SPORT - NORMAL LIGHT DROPDOWNS
-   ===================================================== */
-
-.q9-wh-page select,
-.q9-wh-page .form-select {
-    color-scheme: light !important;
-    background-color: #ffffff !important;
-    color: #34465f !important;
-    border: 1px solid #d6dfeb !important;
-    box-shadow: none !important;
-}
-
-.q9-wh-page select option,
-.q9-wh-page .form-select option {
-    background-color: #ffffff !important;
-    color: #34465f !important;
-}
-
-.q9-wh-filter {
-    background-color: #ffffff !important;
-    color: #34465f !important;
-}
-/* FIX: Search input must ALWAYS have dark text */
-
-.q9-wh-page .q9-wh-search-box {
-    background: #ffffff !important;
-    color: #34465f !important;
-}
-
-.q9-wh-page .q9-wh-search-box input,
-.q9-wh-page .q9-wh-search-box input.form-control,
-.q9-wh-page .q9-wh-search-box input[type="text"] {
-    background: #ffffff !important;
-    color: #243247 !important;
-    -webkit-text-fill-color: #243247 !important;
-    caret-color: #2563eb !important;
-    opacity: 1 !important;
-}
-
-.q9-wh-page .q9-wh-search-box input::placeholder {
-    color: #8292a8 !important;
-    -webkit-text-fill-color: #8292a8 !important;
-    opacity: 1 !important;
-}
-
-.q9-wh-page .q9-wh-search-box input:focus,
-.q9-wh-page .q9-wh-search-box input:active {
-    background: #ffffff !important;
-    color: #243247 !important;
-    -webkit-text-fill-color: #243247 !important;
-    outline: none !important;
-    box-shadow: none !important;
-}
-
-/* Keep search icon visible */
-.q9-wh-page .q9-wh-search-box,
-.q9-wh-page .q9-wh-search-box .q9-wh-glyph {
-    color: #52647a !important;
 }
