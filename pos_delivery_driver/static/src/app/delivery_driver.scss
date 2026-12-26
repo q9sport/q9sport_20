@@ -3093,3 +3093,134 @@
     .q9-variant-product-image { flex-basis: 80px !important; width: 80px !important; height: 80px !important; }
     .q9-variant-product-head { min-height: 80px !important; }
 }
+
+
+/* =========================================================
+   Q9SPORT VARIANT CARDS — READABLE RESPONSIVE LAYOUT
+   Keep the product groups wide enough for all six size buttons.
+   The number of columns is decided by the actual POS pane width:
+   3 columns on wide panes, 2 on medium panes, 1 on narrow panes.
+   ========================================================= */
+.product-list:has(.q9-variant-product-card),
+.product-grid:has(.q9-variant-product-card),
+.products-widget:has(.q9-variant-product-card) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important;
+    align-items: start !important;
+    align-content: start !important;
+    gap: 14px !important;
+    width: 100% !important;
+}
+
+.q9-variant-product-card {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px !important;
+    gap: 10px !important;
+    overflow: visible !important;
+}
+
+.q9-variant-product-head {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 92px !important;
+}
+
+.q9-variant-product-image {
+    display: block !important;
+    flex: 0 0 92px !important;
+    width: 92px !important;
+    height: 92px !important;
+    object-fit: contain !important;
+    box-sizing: border-box !important;
+    padding: 3px !important;
+    background: #f2f7fd !important;
+    border: 1px solid #dce7f3 !important;
+    border-radius: 9px !important;
+}
+
+.q9-variant-product-head > .min-w-0 {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+.q9-variant-product-title {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    overflow: hidden !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    max-width: none !important;
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+}
+
+.q9-variant-size-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 5px !important;
+}
+
+.q9-variant-size-btn {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 70px !important;
+    padding: 6px 2px !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+    border-radius: 8px !important;
+}
+
+.q9-variant-size-btn > .fw-bold {
+    display: block !important;
+    margin-bottom: 3px !important;
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+}
+
+.q9-variant-stock-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+}
+
+.q9-variant-stock-row span {
+    display: block !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    font-size: inherit !important;
+}
+
+@media (max-width: 720px) {
+    .product-list:has(.q9-variant-product-card),
+    .product-grid:has(.q9-variant-product-card),
+    .products-widget:has(.q9-variant-product-card) {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .q9-variant-size-btn { min-height: 64px !important; }
+}
