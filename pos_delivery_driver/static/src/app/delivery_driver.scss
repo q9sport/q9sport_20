@@ -2998,3 +2998,98 @@
     .q9-variant-size-btn { padding: 4px 1px !important; font-size: 9px !important; }
     .q9-variant-stock-row { font-size: 7px !important; }
 }
+
+
+/* Q9SPORT 20 - responsive wide variant group cards (six sizes) */
+.product-list:has(.q9-variant-product-card),
+.product-grid:has(.q9-variant-product-card),
+.products-widget:has(.q9-variant-product-card) {
+    display: grid !important;
+    /* Fit as many full-width group cards as the available POS pane allows. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)) !important;
+    align-items: start !important;
+    align-content: start !important;
+    gap: 14px !important;
+    width: 100% !important;
+}
+.q9-variant-product-card {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px !important;
+    gap: 10px !important;
+    overflow: visible !important;
+    border: 1px solid #cbdced !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 3px 12px rgba(31, 75, 125, .09) !important;
+}
+.q9-variant-product-head {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: 92px !important;
+    width: 100% !important;
+}
+.q9-variant-product-image {
+    display: block !important;
+    flex: 0 0 92px !important;
+    width: 92px !important;
+    height: 92px !important;
+    object-fit: contain !important;
+    padding: 3px !important;
+    background: #f2f7fd !important;
+    border: 1px solid #e1eaf4 !important;
+    border-radius: 9px !important;
+}
+.q9-variant-product-title {
+    max-width: none !important;
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+    -webkit-line-clamp: 3 !important;
+}
+.q9-variant-size-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 7px !important;
+}
+.q9-variant-size-btn {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 66px !important;
+    padding: 7px 4px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    white-space: normal !important;
+}
+.q9-variant-stock-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 3px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+}
+.q9-variant-stock-row span { white-space: nowrap !important; }
+@media (max-width: 760px) {
+    .product-list:has(.q9-variant-product-card),
+    .product-grid:has(.q9-variant-product-card),
+    .products-widget:has(.q9-variant-product-card) {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .q9-variant-size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .q9-variant-product-image { flex-basis: 80px !important; width: 80px !important; height: 80px !important; }
+    .q9-variant-product-head { min-height: 80px !important; }
+}
