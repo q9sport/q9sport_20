@@ -3,8 +3,9 @@
     <t t-name="pos_delivery_driver.ProductScreenVariantCards"
        t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
         <xpath expr="//ProductCard" position="replace">
-            <div t-foreach="this.q9GroupProducts(productCateg[1])" t-as="group" t-key="group.key"
-                 class="q9-variant-product-card bg-view rounded-3 border p-2">
+            <div class="q9-variant-catalogue">
+              <div t-foreach="this.q9GroupProducts(productCateg[1])" t-as="group" t-key="group.key"
+                   class="q9-variant-product-card bg-view rounded-3 border p-2">
                 <div class="q9-variant-product-head">
                     <img t-if="this.pos.config.show_product_images"
                          t-att-src="this.getProductImage(group.image)"
@@ -29,6 +30,7 @@
                         </button>
                     </t>
                 </div>
+              </div>
             </div>
         </xpath>
     </t>
