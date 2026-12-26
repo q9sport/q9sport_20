@@ -4,11 +4,10 @@ import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { onMounted } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 
-/* Q9SPORT: load free stock by exact product variant. */
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
-        onMounted(async () => this.q9LoadProductStockForSorting());
+        onMounted(() => this.q9LoadProductStockForSorting());
     },
 
     async q9LoadProductStockForSorting() {
@@ -30,6 +29,27 @@ patch(ProductScreen.prototype, {
         }
     },
 
+    // Group only variants sharing the exact full product name before #.
+    // Example: "Arsenal Originals 25/26 TS FZ #S" -> group title
+    // "Arsenal Originals 25/26 TS FZ". The 23/24 season remains a separate card.
+    q9GroupProducts(products) {
+        const groups = new Map();
+        for (const variant of products || []) {
+            const fullName = String(variant.name || variant.display_name || "").trim();
+            const hashIndex = fullName.lastIndexOf("#");
+            const groupName = (hashIndex >= 0 ? fullName.slice(0, hashIndex) : fullName).trim();
+            const size = hashIndex >= 0
+                ? fullName.slice(hashIndex + 1).trim()
+                : this.q9GetVariantLabel(variant);
+            const key = groupName.toLocaleLowerCase();
+            if (!groups.has(key)) {
+                groups.set(key, { key, name: groupName || fullName, variants: [], image: variant });
+            }
+            groups.get(key).variants.push({ product: variant, size: size || "—" });
+        }
+        return [...groups.values()];
+    },
+
     q9GetVariantLabel(variant) {
         const values = variant.product_template_attribute_value_ids || [];
         const labels = values.map((value) => value.name || value.product_attribute_value_id?.name).filter(Boolean);
@@ -41,29 +61,27 @@ patch(ProductScreen.prototype, {
     },
 
     q9GetVariantCartQty(variant) {
-        return this.currentOrder?.lines?.reduce((total, line) => {
-            return line.product_id?.id === variant.id ? total + Number(line.qty || 0) : total;
-        }, 0) || 0;
+        return this.currentOrder?.lines?.reduce((total, line) =>
+            line.product_id?.id === variant.id ? total + Number(line.qty || 0) : total, 0
+        ) || 0;
     },
 
-    async q9AddVariantToOrder(template, variant) {
-        if (!variant || !(await this.pos.canAddProductToCurrentOrder(template))) return;
+    async q9AddVariantToOrder(variant) {
+        if (!variant) return;
+        if (!(await this.pos.canAddProductToCurrentOrder(variant))) return;
         const stock = this.q9GetVariantStock(variant);
-        const inCart = this.q9GetVariantCartQty(variant);
-        if (!this.pos.config.allow_order_when_product_out_of_stock && stock <= inCart) {
+        const ordered = this.q9GetVariantCartQty(variant);
+        if (!this.pos.config.allow_order_when_product_out_of_stock && stock <= ordered) {
             this.notification.add("No available stock for this size.", { type: "warning" });
             return;
         }
         const line = await this.pos.addLineToCurrentOrder(
-            { product_id: variant, product_tmpl_id: template },
-            {},
-            variant.needToConfigure()
+            { product_id: variant }, {}, variant.needToConfigure()
         );
-        if (line) this.showOptionalProductPopupIfNeeded(template);
+        if (line) this.showOptionalProductPopupIfNeeded(variant);
     },
 });
 
-/* Keep the existing global list and sort templates by their total variant stock. */
 patch(PosStore.prototype, {
     get productToDisplayByCateg() {
         const products = this.productsToDisplay || [];
@@ -73,15 +91,12 @@ patch(PosStore.prototype, {
     orderProductBySequenceAndFav(products) {
         const originalOrder = super.orderProductBySequenceAndFav(...arguments);
         const stock = this.q9StockQuantities || {};
-        const templateStock = (template) => (template.product_variant_ids || []).reduce(
-            (sum, variant) => sum + Number(stock[variant.id] ?? 0), 0
-        );
         const originalPositions = new Map(originalOrder.map((product, index) => [product.id, index]));
         return [...originalOrder].sort((a, b) => {
             const aService = a.type === "service" || a.detailed_type === "service";
             const bService = b.type === "service" || b.detailed_type === "service";
             if (aService !== bService) return aService ? 1 : -1;
-            const difference = templateStock(b) - templateStock(a);
+            const difference = Number(stock[b.id] || 0) - Number(stock[a.id] || 0);
             return difference || ((originalPositions.get(a.id) ?? 0) - (originalPositions.get(b.id) ?? 0));
         });
     },

@@ -3,30 +3,27 @@
     <t t-name="pos_delivery_driver.ProductScreenVariantCards"
        t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
         <xpath expr="//ProductCard" position="replace">
-            <div t-foreach="productCateg[1]" t-as="product" t-key="product.id"
+            <div t-foreach="this.q9GroupProducts(productCateg[1])" t-as="group" t-key="group.key"
                  class="q9-variant-product-card bg-view rounded-3 border p-2">
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <img t-if="this.pos.config.show_product_images"
-                         t-att-src="this.getProductImage(product)"
+                         t-att-src="this.getProductImage(group.image)"
                          class="q9-variant-product-image rounded"
                          style="width:42px;height:42px;object-fit:contain"/>
                     <div class="min-w-0 flex-grow-1">
-                        <div class="fw-bold text-truncate" t-out="product.name"/>
-                        <small class="text-muted">Choose size</small>
+                        <div class="fw-bold text-truncate" t-out="group.name"/>
+                        <small class="text-muted">Select size</small>
                     </div>
                 </div>
-                <div class="q9-variant-size-grid d-flex flex-wrap gap-1">
-                    <t t-foreach="product.product_variant_ids" t-as="variant" t-key="variant.id">
-                        <button type="button"
-                                class="q9-variant-size-btn btn btn-sm"
-                                t-att-class="this.q9GetVariantStock(variant) &gt; this.q9GetVariantCartQty(variant) ? 'btn-outline-primary' : 'btn-outline-secondary'"
-                                t-att-disabled="this.q9GetVariantStock(variant) &lt;= 0 &amp;&amp; !this.pos.config.allow_order_when_product_out_of_stock"
-                                t-on-click="() => this.q9AddVariantToOrder(product, variant)">
-                            <span class="fw-bold" t-out="this.q9GetVariantLabel(variant)"/>
-                            <span class="q9-variant-stock ms-1" t-out="this.q9GetVariantStock(variant)"/>
-                            <span class="q9-variant-cart ms-1" t-if="this.q9GetVariantCartQty(variant) &gt; 0">
-                                (+<t t-out="this.q9GetVariantCartQty(variant)"/>)
-                            </span>
+                <div class="q9-variant-size-grid d-flex flex-wrap gap-2">
+                    <t t-foreach="group.variants" t-as="entry" t-key="entry.product.id">
+                        <button type="button" class="q9-variant-size-btn btn btn-sm border"
+                                t-att-class="this.q9GetVariantStock(entry.product) &gt; this.q9GetVariantCartQty(entry.product) ? 'btn-outline-primary' : 'btn-outline-secondary'"
+                                t-att-disabled="this.q9GetVariantStock(entry.product) &lt;= this.q9GetVariantCartQty(entry.product) &amp;&amp; !this.pos.config.allow_order_when_product_out_of_stock"
+                                t-on-click="() => this.q9AddVariantToOrder(entry.product)">
+                            <span class="fw-bold" t-out="entry.size"/>
+                            <span class="d-block small">QOH: <t t-out="this.q9GetVariantStock(entry.product)"/></span>
+                            <span class="d-block small text-success">Ordered: <t t-out="this.q9GetVariantCartQty(entry.product)"/></span>
                         </button>
                     </t>
                 </div>
