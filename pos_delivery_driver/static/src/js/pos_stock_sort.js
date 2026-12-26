@@ -40,9 +40,14 @@ patch(ProductScreen.prototype, {
             pos.q9StockQuantities = quantities && typeof quantities === "object" ? quantities : {};
             pos.q9StockSortReady = true;
         } catch (error) {
-            console.error("Q9SPORT: Stock loading failed", error);
-            pos.q9StockQuantities = {};
-            pos.q9StockSortReady = true;
+            // Odoo may abort an in-flight RPC when the POS screen is being
+            // destroyed or navigation is interrupted. This is not a stock
+            // loading failure and should not pollute the console.
+            if (error?.name !== "AbortError") {
+                console.error("Q9SPORT: Stock loading failed", error);
+                pos.q9StockQuantities = {};
+                pos.q9StockSortReady = true;
+            }
         } finally {
             pos.q9StockSortLoading = false;
         }
@@ -78,6 +83,10 @@ patch(ProductScreen.prototype, {
             });
         }
         return [...groups.values()];
+    },
+
+    q9IsWideGroup(group) {
+        return Boolean(group?.variants?.some((entry) => (entry.size || "").length > 6));
     },
 
     q9GetVariantLabel(variant) {
