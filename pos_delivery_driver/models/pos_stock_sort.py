@@ -7,35 +7,15 @@ class PosSession(models.Model):
 
     @api.model
     def q9_get_product_stock_quantities(self, session_id):
-        """
-        Return Quantity On Hand grouped by product.template ID.
-
-        Stock source:
-        POS picking type source location and all internal child locations.
-
-        Quantity:
-        stock.quant.quantity (without subtracting reserved quantity).
-        """
-
-        session = self.browse(
-            int(session_id or 0)
-        ).exists()
-
+        """Return available stock per product.product variant for this POS source."""
+        session = self.browse(int(session_id or 0)).exists()
         if not session:
             return {}
-
         company = session.config_id.company_id
-
         if company not in self.env.companies:
             return {}
-
         picking_type = session.config_id.picking_type_id
-
-        if not picking_type:
-            return {}
-
-        source_location = picking_type.default_location_src_id
-
+        source_location = picking_type.default_location_src_id if picking_type else False
         if not source_location:
             return {}
 
@@ -45,45 +25,14 @@ class PosSession(models.Model):
             ("company_id", "=", company.id),
             ("product_id", "!=", False),
         ]
-
         grouped = self.env["stock.quant"].sudo()._read_group(
             domain,
             ["product_id"],
-            ["quantity:sum"],
+            ["quantity:sum", "reserved_quantity:sum"],
         )
-
-        product_ids = [
-            product.id
-            for product, quantity in grouped
+        # Use free quantity (on hand minus reserved), never combine variants.
+        return {
+            product.id: max((quantity or 0.0) - (reserved or 0.0), 0.0)
+            for product, quantity, reserved in grouped
             if product
-        ]
-
-        products = self.env["product.product"].sudo().browse(
-            product_ids
-        )
-
-        # Map product.product ID to product.template ID.
-        template_by_product = {
-            product.id: product.product_tmpl_id.id
-            for product in products
-            if product.product_tmpl_id
         }
-
-        quantities = {}
-
-        for product, quantity in grouped:
-            if not product:
-                continue
-
-            template_id = template_by_product.get(product.id)
-
-            if not template_id:
-                continue
-
-            # Sum all variants belonging to the same template.
-            quantities[template_id] = (
-                quantities.get(template_id, 0.0)
-                + (quantity or 0.0)
-            )
-
-        return quantities
