@@ -3587,71 +3587,119 @@
 }
 
 /* =========================================================
-   Q9SPORT CATEGORY BOARD — spacious layout correction
-   Do not force 3 columns into a narrow POS product pane.
-   Each category gets at least 440px; the board uses at most 3 columns.
+   Q9SPORT CATEGORY BOARD — FIXED THREE-COLUMN ALIGNMENT
+   Exactly three large category cards per row. Each category
+   contains five readable variant buttons per row.
+   No auto-fit, max-width centering, or responsive column collapse.
    ========================================================= */
 .pos .q9-variant-catalogue {
     display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)) !important;
-    gap: 18px !important;
-    width: 100% !important;
-    max-width: 1500px !important;
-    min-width: 0 !important;
-    margin-inline: auto !important;
-    padding: 8px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
     align-items: start !important;
-    justify-content: center !important;
+    align-content: start !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    gap: 16px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    position: relative !important;
+    inset-inline-start: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    transform: none !important;
+    box-sizing: border-box !important;
 }
-.pos .q9-variant-catalogue > .q9-variant-product-card {
+.pos .q9-variant-catalogue > .q9-variant-product-card,
+.pos .q9-variant-catalogue > .q9-variant-card-wide {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-column: auto !important;
+    justify-self: stretch !important;
+    align-self: start !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
-    padding: 16px !important;
-    gap: 14px !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    border: 1px solid #d4e2ef !important;
     border-radius: 14px !important;
+    background: #f8fbff !important;
+    overflow: visible !important;
 }
 .pos .q9-variant-catalogue .q9-variant-product-head {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
     min-height: 82px !important;
-    gap: 14px !important;
-    padding-bottom: 12px !important;
+    gap: 12px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid #e2ebf4 !important;
 }
 .pos .q9-variant-catalogue .q9-variant-product-image {
-    flex: 0 0 76px !important;
-    width: 76px !important;
-    height: 76px !important;
+    flex: 0 0 72px !important;
+    width: 72px !important;
+    height: 72px !important;
+    object-fit: contain !important;
 }
 .pos .q9-variant-catalogue .q9-variant-product-title {
-    font-size: 16px !important;
-    line-height: 1.4 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
 }
 .pos .q9-variant-catalogue .q9-variant-size-grid {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 9px !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
 }
 .pos .q9-variant-catalogue .q9-variant-size-btn {
-    min-height: 94px !important;
-    padding: 9px 5px !important;
-    border-radius: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 88px !important;
+    padding: 8px 4px !important;
+    box-sizing: border-box !important;
+    border-radius: 9px !important;
+    white-space: normal !important;
+    overflow: visible !important;
 }
 .pos .q9-variant-catalogue .q9-variant-size-btn > .fw-bold {
-    font-size: 14px !important;
-    margin-bottom: 7px !important;
+    display: block !important;
+    max-width: 100% !important;
+    margin: 0 0 6px !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
 }
 .pos .q9-variant-catalogue .q9-variant-stock-row {
-    gap: 4px !important;
-    font-size: 11px !important;
-    line-height: 1.35 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    font-variant-numeric: tabular-nums !important;
 }
-@media (max-width: 900px) {
-    .pos .q9-variant-catalogue {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        max-width: 100% !important;
-    }
-}
-@media (max-width: 560px) {
-    .pos .q9-variant-catalogue {
-        grid-template-columns: minmax(0, 1fr) !important;
-    }
+.pos .q9-variant-catalogue .q9-variant-stock-row span {
+    display: block !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    font-size: inherit !important;
 }
