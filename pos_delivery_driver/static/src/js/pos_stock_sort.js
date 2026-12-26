@@ -18,7 +18,7 @@ patch(ProductScreen.prototype, {
             if (this.q9VariantRefresh) {
                 this.q9VariantRefresh.revision++;
             }
-        }, 250);
+        }, 100);
         onWillUnmount(() => {
             if (this.q9VariantRefreshTimer) {
                 clearInterval(this.q9VariantRefreshTimer);
@@ -131,6 +131,10 @@ patch(ProductScreen.prototype, {
         // Do not block sales at zero/negative stock: QOH is allowed to go below zero.
         // Keep Odoo's native add flow for warnings, variants and product configuration.
         await this.addProductToOrder(variant);
+        // Force the just-added variant's Ord/Left values to repaint immediately.
+        if (this.q9VariantRefresh) {
+            this.q9VariantRefresh.revision++;
+        }
     },
 });
 
