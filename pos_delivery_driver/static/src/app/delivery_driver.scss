@@ -2723,24 +2723,36 @@
     font-weight: 800;
 }
 
-/* Q9SPORT - grouped product card with per-size stock and cart quantities */
+/* Q9SPORT - compact grouped variant cards: content-sized, never stretched tall */
 .q9-variant-product-card {
+    box-sizing: border-box;
+    width: 100%;
     min-width: 0;
+    min-height: 0 !important;
+    height: fit-content !important;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border-color: #d8e3f0 !important;
+    border-radius: 10px !important;
     box-shadow: 0 2px 7px rgba(20, 55, 95, 0.07);
 }
-.q9-variant-product-image { flex: 0 0 42px; background: #f3f7fc; }
-.q9-variant-size-grid { align-items: stretch; }
+.q9-variant-product-card > .d-flex { min-height: 34px; margin-bottom: 7px !important; }
+.q9-variant-product-image { flex: 0 0 34px; width: 34px; height: 34px; background: #f3f7fc; }
+.q9-variant-size-grid { align-items: flex-start; align-content: flex-start; gap: 6px !important; }
 .q9-variant-size-btn {
-    min-width: 58px;
-    min-height: 38px;
-    border-radius: 8px;
+    flex: 0 0 auto;
+    min-width: 64px;
+    min-height: 0 !important;
+    height: auto !important;
+    border-radius: 7px;
     padding: 5px 7px;
-    font-size: 12px;
-    line-height: 1.2;
+    font-size: 11px;
+    line-height: 1.15;
     white-space: nowrap;
 }
+.q9-variant-size-btn .small { font-size: 9px; line-height: 1.25; }
 .q9-variant-size-btn:disabled { opacity: .45; cursor: not-allowed; }
 .q9-variant-stock { font-weight: 700; color: #1672c4; }
 .q9-variant-cart { font-weight: 700; color: #13865c; }

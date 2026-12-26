@@ -75,10 +75,10 @@ patch(ProductScreen.prototype, {
             this.notification.add("No available stock for this size.", { type: "warning" });
             return;
         }
-        const line = await this.pos.addLineToCurrentOrder(
-            { product_id: variant }, {}, variant.needToConfigure()
-        );
-        if (line) this.showOptionalProductPopupIfNeeded(variant);
+        // Use ProductScreen's native add flow. It supplies the complete
+        // product context expected by Odoo 20 and runs warning/configuration
+        // checks before the line is created.
+        await this.addProductToOrder(variant);
     },
 });
 
