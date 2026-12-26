@@ -93,3 +93,32 @@
 .q9-wh-inventory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 3px 0;border-top:1px solid #e8eef5;color:#71839b;font-size:11px}
 .q9-wh-inventory-pagination b{color:#263d5b}
 @media(max-width:600px){.q9-wh-result-count{width:100%;margin-left:0}.q9-wh-search-box{flex-basis:100%}.q9-wh-filter{flex:1 1 100%}.q9-wh-inventory-pagination{align-items:flex-start;flex-direction:column}}
+
+
+/* Full dashboard page scrolling inside the Odoo backend action area. */
+.o_action_manager:has(.q9-wh-page) {
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+.o_action:has(.q9-wh-page),
+.o_content:has(.q9-wh-page),
+.o_view_controller:has(.q9-wh-page) {
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+.q9-wh-page {
+    display: flow-root !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+.q9-wh-dashboard {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
