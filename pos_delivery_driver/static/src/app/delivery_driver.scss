@@ -3403,8 +3403,11 @@
 /* Q9SPORT FINAL CARD SPACING FIX — preserve roomy cards and prevent overlap. */
 .pos .q9-variant-catalogue {
     display: grid !important;
-    /* 1 card on narrow panes, 2 on normal panes, 3 only when there is real room. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)) !important;
+    /* Avoid Sass min(100%, 460px): Sass treats px and % as incompatible units.
+       Use the actual catalogue width to choose 1, 2 or 3 spacious columns. */
+    grid-template-columns: minmax(0, 1fr) !important;
+    container-type: inline-size;
+    container-name: q9-variant-catalogue;
     align-items: start !important;
     align-content: start !important;
     justify-content: start !important;
@@ -3445,4 +3448,16 @@
 @media (max-width: 700px) {
     .pos .q9-variant-catalogue { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
     .pos .q9-variant-catalogue .q9-variant-size-btn { min-height: 76px !important; }
+}
+
+/* Responsive card columns based on the product pane, not the whole browser. */
+@container q9-variant-catalogue (min-width: 940px) {
+    .pos .q9-variant-catalogue {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+@container q9-variant-catalogue (min-width: 1420px) {
+    .pos .q9-variant-catalogue {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
 }
