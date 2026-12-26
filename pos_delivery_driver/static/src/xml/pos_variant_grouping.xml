@@ -11,7 +11,7 @@
                          class="q9-variant-product-image rounded"
                          style="width:42px;height:42px;object-fit:contain"/>
                     <div class="min-w-0 flex-grow-1">
-                        <div class="fw-bold text-truncate" t-esc="product.name"/>
+                        <div class="fw-bold text-truncate" t-out="product.name"/>
                         <small class="text-muted">Choose size</small>
                     </div>
                 </div>
@@ -20,12 +20,12 @@
                         <button type="button"
                                 class="q9-variant-size-btn btn btn-sm"
                                 t-att-class="this.q9GetVariantStock(variant) &gt; this.q9GetVariantCartQty(variant) ? 'btn-outline-primary' : 'btn-outline-secondary'"
-                                t-att-disabled="this.q9GetVariantStock(variant) &lt;= 0 and not this.pos.config.allow_order_when_product_out_of_stock"
+                                t-att-disabled="this.q9GetVariantStock(variant) &lt;= 0 &amp;&amp; !this.pos.config.allow_order_when_product_out_of_stock"
                                 t-on-click="() => this.q9AddVariantToOrder(product, variant)">
-                            <span class="fw-bold" t-esc="this.q9GetVariantLabel(variant)"/>
-                            <span class="q9-variant-stock ms-1" t-esc="this.q9GetVariantStock(variant)"/>
+                            <span class="fw-bold" t-out="this.q9GetVariantLabel(variant)"/>
+                            <span class="q9-variant-stock ms-1" t-out="this.q9GetVariantStock(variant)"/>
                             <span class="q9-variant-cart ms-1" t-if="this.q9GetVariantCartQty(variant) &gt; 0">
-                                (+<t t-esc="this.q9GetVariantCartQty(variant)"/>)
+                                (+<t t-out="this.q9GetVariantCartQty(variant)"/>)
                             </span>
                         </button>
                     </t>
