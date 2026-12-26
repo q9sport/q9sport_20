@@ -2,13 +2,30 @@
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { patch } from "@web/core/utils/patch";
+import { useState, onWillUnmount } from "@odoo/owl";
 
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
-        // Do not create a second OWL state hook in ProductScreen.setup.
-        // Odoo 20 already manages the screen lifecycle; this patch only loads
-        // the stock map and lets native POS updates refresh the order display.
+
+        // The variant cards read quantities from the active POS order. Those
+        // values can change without ProductScreen receiving a render signal
+        // (for example when +/- is pressed in the order panel). Keep a small
+        // reactive revision counter so the cards refresh while this screen is
+        // visible, without changing Odoo's order/stock logic.
+        this.q9VariantRefresh = useState({ revision: 0 });
+        this.q9VariantRefreshTimer = setInterval(() => {
+            if (this.q9VariantRefresh) {
+                this.q9VariantRefresh.revision++;
+            }
+        }, 250);
+        onWillUnmount(() => {
+            if (this.q9VariantRefreshTimer) {
+                clearInterval(this.q9VariantRefreshTimer);
+                this.q9VariantRefreshTimer = null;
+            }
+        });
+
         void this.q9LoadProductStockForSorting();
     },
 
@@ -83,6 +100,11 @@ patch(ProductScreen.prototype, {
     },
 
     q9GetVariantCartQty(variant) {
+        // Reading the revision registers this getter as an OWL reactive
+        // dependency. Additions, removals and +/- quantity edits are therefore
+        // reflected on the cards on the next short refresh tick.
+        const revision = this.q9VariantRefresh?.revision;
+        void revision;
         return this.q9GetCurrentOrderLines().reduce((total, line) => {
             const product = line.product_id || line.product;
             return product?.id === variant.id ? total + Number(line.qty || 0) : total;

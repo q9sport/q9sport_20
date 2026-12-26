@@ -3338,5 +3338,64 @@
     }
 }
 
-/* At least 460px per group: 2 columns at normal widths,
-   3 only when the product pane genuinely has enough space. */
+/* Q9SPORT FINAL TUNING — 3 compact cards, with long attributes promoted to full width. */
+.pos .q9-variant-catalogue {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: start !important;
+}
+.pos .q9-variant-catalogue > .q9-variant-product-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 9px !important;
+    gap: 8px !important;
+    border-radius: 10px !important;
+}
+/* A long size/attribute label needs more horizontal room: let its card use the full row. */
+.pos .q9-variant-catalogue > .q9-variant-card-wide {
+    grid-column: 1 / -1 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-head {
+    min-height: 76px !important;
+    gap: 9px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-image {
+    flex: 0 0 72px !important;
+    width: 72px !important;
+    height: 72px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-title {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn {
+    min-height: 76px !important;
+    padding: 6px 3px !important;
+    border-radius: 7px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn > .fw-bold {
+    font-size: 12px !important;
+    margin-bottom: 4px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-stock-row {
+    gap: 3px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn,
+.pos .q9-variant-catalogue .q9-variant-size-btn * {
+    overflow-wrap: anywhere !important;
+}
+@media (max-width: 820px) {
+    .pos .q9-variant-catalogue { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+    .pos .q9-variant-catalogue { grid-template-columns: minmax(0, 1fr) !important; }
+    .pos .q9-variant-catalogue .q9-variant-size-btn { min-height: 70px !important; }
+}
