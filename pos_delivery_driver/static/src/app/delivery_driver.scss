@@ -2869,7 +2869,7 @@
 .product-grid:has(.q9-variant-product-card),
 .products-widget:has(.q9-variant-product-card) {
     display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
     align-content: start !important;
     align-items: start !important;
     gap: 9px !important;
@@ -2940,25 +2940,25 @@
     font-size: 9px !important;
     line-height: 1.15 !important;
 }
-@media (min-width: 1500px) {
+@media (min-width: 1600px) {
     .product-list:has(.q9-variant-product-card),
     .product-grid:has(.q9-variant-product-card),
     .products-widget:has(.q9-variant-product-card) {
-        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     }
 }
-@media (min-width: 1050px) and (max-width: 1499px) {
+@media (min-width: 1100px) and (max-width: 1599px) {
     .product-list:has(.q9-variant-product-card),
     .product-grid:has(.q9-variant-product-card),
     .products-widget:has(.q9-variant-product-card) {
-        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     }
 }
-@media (max-width: 1049px) {
+@media (max-width: 1099px) {
     .product-list:has(.q9-variant-product-card),
     .product-grid:has(.q9-variant-product-card),
     .products-widget:has(.q9-variant-product-card) {
-        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)) !important;
+        grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)) !important;
     }
 }
 

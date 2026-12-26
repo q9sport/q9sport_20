@@ -1,28 +1,15 @@
 /** @odoo-module **/
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
-import { onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
-        // A tiny reactive revision keeps the catalogue counters in sync with
-        // order-line changes made anywhere in the POS (add, +, -, remove).
-        this.q9Reactive = useState({ revision: 0 });
-        this.q9RefreshTimer = null;
-        onMounted(() => {
-            this.q9LoadProductStockForSorting();
-            this.q9RefreshTimer = setInterval(() => {
-                this.q9Reactive.revision++;
-            }, 150);
-        });
-        onWillUnmount(() => {
-            if (this.q9RefreshTimer) {
-                clearInterval(this.q9RefreshTimer);
-                this.q9RefreshTimer = null;
-            }
-        });
+        // Do not create a second OWL state hook in ProductScreen.setup.
+        // Odoo 20 already manages the screen lifecycle; this patch only loads
+        // the stock map and lets native POS updates refresh the order display.
+        void this.q9LoadProductStockForSorting();
     },
 
     async q9LoadProductStockForSorting() {
@@ -92,9 +79,6 @@ patch(ProductScreen.prototype, {
 
     // Physical on-hand quantity for this exact product variant.
     q9GetVariantStock(variant) {
-        // Read the reactive revision so Owl tracks this component as dependent
-        // on the live order counters.
-        void this.q9Reactive?.revision;
         return Number(this.pos.q9StockQuantities?.[variant.id] ?? 0);
     },
 
@@ -116,7 +100,6 @@ patch(ProductScreen.prototype, {
         // Do not block sales at zero/negative stock: QOH is allowed to go below zero.
         // Keep Odoo's native add flow for warnings, variants and product configuration.
         await this.addProductToOrder(variant);
-        this.q9Reactive.revision++;
     },
 });
 
