@@ -1,7 +1,7 @@
 
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 
 export class DeliveryDriverPopup extends Component {
@@ -13,7 +13,7 @@ export class DeliveryDriverPopup extends Component {
     };
 
     setup() {
-        this.state = useState({
+        this.state = proxy({
             isCashOnDelivery: this.props.isCashOnDelivery !== false,
         });
     }

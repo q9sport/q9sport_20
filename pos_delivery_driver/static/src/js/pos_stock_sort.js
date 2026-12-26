@@ -2,7 +2,7 @@
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { patch } from "@web/core/utils/patch";
-import { useState, onWillUnmount } from "@odoo/owl";
+import { proxy, onWillUnmount } from "@odoo/owl";
 
 patch(ProductScreen.prototype, {
     setup() {
@@ -13,7 +13,7 @@ patch(ProductScreen.prototype, {
         // (for example when +/- is pressed in the order panel). Keep a small
         // reactive revision counter so the cards refresh while this screen is
         // visible, without changing Odoo's order/stock logic.
-        this.q9VariantRefresh = useState({ revision: 0 });
+        this.q9VariantRefresh = proxy({ revision: 0 });
         this.q9VariantRefreshTimer = setInterval(() => {
             if (this.q9VariantRefresh) {
                 this.q9VariantRefresh.revision++;
