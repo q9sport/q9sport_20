@@ -3703,3 +3703,205 @@
     white-space: nowrap !important;
     font-size: inherit !important;
 }
+
+
+/* =========================================================
+   Q9SPORT POS CATALOGUE — RESPONSIVE GROUPS + 4 VARIANTS
+   Fix: the native product-list grid was constraining the
+   catalogue wrapper to a narrow product tile. Make that
+   parent a full-width block, then lay out category groups.
+   ========================================================= */
+
+/* Let the catalogue occupy the complete product pane. */
+.pos .product-list:has(.q9-variant-catalogue),
+.pos .product-grid:has(.q9-variant-catalogue),
+.pos .products-widget:has(.q9-variant-catalogue) {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+    padding-inline: 8px !important;
+    box-sizing: border-box !important;
+}
+
+.pos .q9-variant-catalogue {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    align-items: start !important;
+    justify-items: stretch !important;
+    align-content: start !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    transform: none !important;
+}
+
+/* Every product group is a full-width card inside its grid cell. */
+.pos .q9-variant-catalogue > .q9-variant-product-card,
+.pos .q9-variant-catalogue > .q9-variant-card-wide {
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: start !important;
+    justify-self: stretch !important;
+    grid-column: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border: 1px solid #d6e2ef !important;
+    border-radius: 13px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%) !important;
+    box-shadow: 0 3px 12px rgba(28, 58, 91, .08) !important;
+}
+
+/* Product image and title remain side-by-side and readable. */
+.pos .q9-variant-catalogue .q9-variant-product-head {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 76px !important;
+    gap: 10px !important;
+    padding-bottom: 9px !important;
+    border-bottom: 1px solid #e5edf5 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-image {
+    display: block !important;
+    flex: 0 0 72px !important;
+    width: 72px !important;
+    height: 72px !important;
+    max-width: 72px !important;
+    object-fit: contain !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-head > .min-w-0 {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-title {
+    display: block !important;
+    max-width: 100% !important;
+    color: #203a58 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+}
+
+/* Four size/product buttons in every row. */
+.pos .q9-variant-catalogue .q9-variant-size-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 82px !important;
+    height: auto !important;
+    padding: 8px 4px !important;
+    box-sizing: border-box !important;
+    border: 1px solid #d5e0ed !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    gap: 5px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn > .fw-bold {
+    display: block !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    color: #315b86 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
+}
+.pos .q9-variant-catalogue .q9-variant-stock-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+.pos .q9-variant-catalogue .q9-variant-stock-row span {
+    display: block !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+    font-size: inherit !important;
+}
+
+/* Medium POS product pane: two spacious group columns. */
+@media (max-width: 1100px) {
+    .pos .q9-variant-catalogue {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+}
+
+/* Small POS pane: one full-width group column. */
+@media (max-width: 650px) {
+    .pos .q9-variant-catalogue {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 10px !important;
+        padding: 5px !important;
+    }
+    .pos .q9-variant-catalogue > .q9-variant-product-card,
+    .pos .q9-variant-catalogue > .q9-variant-card-wide {
+        padding: 10px !important;
+    }
+    .pos .q9-variant-catalogue .q9-variant-size-btn {
+        min-height: 76px !important;
+        padding: 6px 3px !important;
+    }
+}
+
+/* Extra narrow mobile screens: keep four columns, compact the labels. */
+@media (max-width: 380px) {
+    .pos .q9-variant-catalogue .q9-variant-size-grid {
+        gap: 4px !important;
+    }
+    .pos .q9-variant-catalogue .q9-variant-size-btn {
+        min-height: 70px !important;
+        padding: 5px 2px !important;
+    }
+    .pos .q9-variant-catalogue .q9-variant-stock-row {
+        font-size: 8px !important;
+    }
+}
