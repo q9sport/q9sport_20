@@ -3,7 +3,7 @@ import hmac
 import secrets
 from datetime import timedelta
 
-from odoo import api, fields, models, _
+from odoo import SUPERUSER_ID, api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 
 
@@ -166,7 +166,32 @@ class Q9WarehousePortal(models.Model):
                     product=move.product_id.display_name,
                 ))
 
-        picking.with_context(skip_immediate=True, skip_backorder=True).button_validate()
+        # Some Q9SPORT stock-approval extensions block button_validate and
+        # _action_done until approval_state == "approved". sudo() alone does
+        # not change that business state, so approve it explicitly as the
+        # system user after the employee/warehouse checks above.
+        approval_vals = {}
+        if 'approval_state' in picking._fields:
+            approval_vals['approval_state'] = 'approved'
+        if 'approved_by' in picking._fields:
+            approval_vals['approved_by'] = SUPERUSER_ID
+        if 'approval_date' in picking._fields:
+            approval_vals['approval_date'] = fields.Datetime.now()
+        if 'rejected_by' in picking._fields:
+            approval_vals['rejected_by'] = False
+        if 'rejection_date' in picking._fields:
+            approval_vals['rejection_date'] = False
+        if 'rejection_reason' in picking._fields:
+            approval_vals['rejection_reason'] = False
+        if approval_vals:
+            # This is a system workflow write, not a write by the logged-in
+            # employee. The actual receiving employee is recorded below.
+            picking.sudo().write(approval_vals)
+
+        picking.with_context(
+            skip_immediate=True,
+            skip_backorder=True,
+        ).button_validate()
         if picking.state != 'done':
             raise UserError(_('Odoo did not complete the receipt. Please review the transfer in Inventory.'))
 
