@@ -22,8 +22,9 @@
                                 t-on-click="() => this.q9AddVariantToOrder(entry.product)">
                             <span class="fw-bold" t-out="entry.size"/>
                             <span class="q9-variant-stock-row">
-                                <span t-att-class="this.q9GetVariantRemainingStock(entry.product) &lt; 0 ? 'q9-variant-stock-negative' : ''">QOH: <t t-out="this.q9GetVariantRemainingStock(entry.product)"/></span>
+                                <span>QOH: <t t-out="this.q9GetVariantStock(entry.product)"/></span>
                                 <span class="text-success">Ord: <t t-out="this.q9GetVariantCartQty(entry.product)"/></span>
+                                <span t-att-class="this.q9GetVariantRemainingStock(entry.product) &lt; 0 ? 'q9-variant-stock-negative' : ''">Left: <t t-out="this.q9GetVariantRemainingStock(entry.product)"/></span>
                             </span>
                         </button>
                     </t>

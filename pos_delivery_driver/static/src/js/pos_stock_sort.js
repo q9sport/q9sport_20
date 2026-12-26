@@ -1,13 +1,28 @@
 /** @odoo-module **/
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
-import { onMounted } from "@odoo/owl";
+import { onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 
 patch(ProductScreen.prototype, {
     setup() {
         super.setup(...arguments);
-        onMounted(() => this.q9LoadProductStockForSorting());
+        // A tiny reactive revision keeps the catalogue counters in sync with
+        // order-line changes made anywhere in the POS (add, +, -, remove).
+        this.q9Reactive = useState({ revision: 0 });
+        this.q9RefreshTimer = null;
+        onMounted(() => {
+            this.q9LoadProductStockForSorting();
+            this.q9RefreshTimer = setInterval(() => {
+                this.q9Reactive.revision++;
+            }, 150);
+        });
+        onWillUnmount(() => {
+            if (this.q9RefreshTimer) {
+                clearInterval(this.q9RefreshTimer);
+                this.q9RefreshTimer = null;
+            }
+        });
     },
 
     async q9LoadProductStockForSorting() {
@@ -47,6 +62,17 @@ patch(ProductScreen.prototype, {
             }
             groups.get(key).variants.push({ product: variant, size: size || "—" });
         }
+        const sizeOrder = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "3XL", "4XL"];
+        for (const group of groups.values()) {
+            group.variants.sort((a, b) => {
+                const aa = String(a.size).toUpperCase().replace(/^SIZE\s*/, "").trim();
+                const bb = String(b.size).toUpperCase().replace(/^SIZE\s*/, "").trim();
+                const ai = sizeOrder.indexOf(aa);
+                const bi = sizeOrder.indexOf(bb);
+                if (ai !== -1 || bi !== -1) return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+                return aa.localeCompare(bb, undefined, { numeric: true });
+            });
+        }
         return [...groups.values()];
     },
 
@@ -66,6 +92,9 @@ patch(ProductScreen.prototype, {
 
     // Physical on-hand quantity for this exact product variant.
     q9GetVariantStock(variant) {
+        // Read the reactive revision so Owl tracks this component as dependent
+        // on the live order counters.
+        void this.q9Reactive?.revision;
         return Number(this.pos.q9StockQuantities?.[variant.id] ?? 0);
     },
 
@@ -87,6 +116,7 @@ patch(ProductScreen.prototype, {
         // Do not block sales at zero/negative stock: QOH is allowed to go below zero.
         // Keep Odoo's native add flow for warnings, variants and product configuration.
         await this.addProductToOrder(variant);
+        this.q9Reactive.revision++;
     },
 });
 

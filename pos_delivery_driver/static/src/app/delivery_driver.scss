@@ -2961,3 +2961,40 @@
         grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)) !important;
     }
 }
+
+
+/* Q9SPORT: six size buttons in one horizontal row inside each product card. */
+.q9-variant-size-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    gap: 4px !important;
+}
+.q9-variant-size-btn {
+    display: flex !important;
+    flex: none !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 5px 2px !important;
+    font-size: 10px !important;
+    overflow: hidden !important;
+}
+.q9-variant-stock-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+}
+@media (max-width: 480px) {
+    .q9-variant-product-card { min-width: 0 !important; }
+    .q9-variant-size-grid { gap: 2px !important; }
+    .q9-variant-size-btn { padding: 4px 1px !important; font-size: 9px !important; }
+    .q9-variant-stock-row { font-size: 7px !important; }
+}
