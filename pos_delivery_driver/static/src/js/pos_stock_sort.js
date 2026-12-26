@@ -56,28 +56,36 @@ patch(ProductScreen.prototype, {
         return labels.length ? labels.join(" / ") : (variant.default_code || variant.display_name || variant.name);
     },
 
+    q9GetCurrentOrderLines() {
+        const order = this.currentOrder || this.pos.get_order?.();
+        if (!order) return [];
+        if (typeof order.get_orderlines === "function") return order.get_orderlines();
+        if (typeof order.getOrderlines === "function") return order.getOrderlines();
+        return order.lines || [];
+    },
+
+    // Physical on-hand quantity for this exact product variant.
     q9GetVariantStock(variant) {
-        return Math.max(0, Number(this.pos.q9StockQuantities?.[variant.id] ?? 0));
+        return Number(this.pos.q9StockQuantities?.[variant.id] ?? 0);
     },
 
     q9GetVariantCartQty(variant) {
-        return this.currentOrder?.lines?.reduce((total, line) =>
-            line.product_id?.id === variant.id ? total + Number(line.qty || 0) : total, 0
-        ) || 0;
+        return this.q9GetCurrentOrderLines().reduce((total, line) => {
+            const product = line.product_id || line.product;
+            return product?.id === variant.id ? total + Number(line.qty || 0) : total;
+        }, 0);
+    },
+
+    // Remaining QOH for display. It intentionally becomes negative when
+    // the cashier orders more than the physical on-hand quantity.
+    q9GetVariantRemainingStock(variant) {
+        return this.q9GetVariantStock(variant) - this.q9GetVariantCartQty(variant);
     },
 
     async q9AddVariantToOrder(variant) {
         if (!variant) return;
-        if (!(await this.pos.canAddProductToCurrentOrder(variant))) return;
-        const stock = this.q9GetVariantStock(variant);
-        const ordered = this.q9GetVariantCartQty(variant);
-        if (!this.pos.config.allow_order_when_product_out_of_stock && stock <= ordered) {
-            this.notification.add("No available stock for this size.", { type: "warning" });
-            return;
-        }
-        // Use ProductScreen's native add flow. It supplies the complete
-        // product context expected by Odoo 20 and runs warning/configuration
-        // checks before the line is created.
+        // Do not block sales at zero/negative stock: QOH is allowed to go below zero.
+        // Keep Odoo's native add flow for warnings, variants and product configuration.
         await this.addProductToOrder(variant);
     },
 });

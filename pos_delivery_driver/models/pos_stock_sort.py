@@ -7,7 +7,7 @@ class PosSession(models.Model):
 
     @api.model
     def q9_get_product_stock_quantities(self, session_id):
-        """Return available stock per product.product variant for this POS source."""
+        """Return physical on-hand stock per product.product variant for this POS source."""
         session = self.browse(int(session_id or 0)).exists()
         if not session:
             return {}
@@ -28,11 +28,12 @@ class PosSession(models.Model):
         grouped = self.env["stock.quant"].sudo()._read_group(
             domain,
             ["product_id"],
-            ["quantity:sum", "reserved_quantity:sum"],
+            ["quantity:sum"],
         )
-        # Use free quantity (on hand minus reserved), never combine variants.
+        # Return physical quantity, not free quantity. The frontend subtracts
+        # the current order quantity live, allowing the displayed QOH to go negative.
         return {
-            product.id: max((quantity or 0.0) - (reserved or 0.0), 0.0)
-            for product, quantity, reserved in grouped
+            product.id: (quantity or 0.0)
+            for product, quantity in grouped
             if product
         }

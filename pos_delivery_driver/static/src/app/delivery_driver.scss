@@ -2756,3 +2756,108 @@
 .q9-variant-size-btn:disabled { opacity: .45; cursor: not-allowed; }
 .q9-variant-stock { font-weight: 700; color: #1672c4; }
 .q9-variant-cart { font-weight: 700; color: #13865c; }
+
+/* Q9SPORT compact variant cards: content-sized, horizontal and never stretched tall. */
+.q9-variant-product-card {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-self: flex-start !important;
+    justify-self: start !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    padding: 8px !important;
+    gap: 6px !important;
+    overflow: hidden;
+}
+.q9-variant-product-card > .q9-variant-product-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin: 0 !important;
+}
+.q9-variant-product-title {
+    min-width: 0;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+.q9-variant-size-grid {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px !important;
+    width: max-content;
+    max-width: 100%;
+}
+.q9-variant-size-btn {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: auto !important;
+    min-width: 76px;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 5px 7px !important;
+    white-space: nowrap;
+    line-height: 1.15;
+}
+.q9-variant-stock-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    font-size: 10px;
+    line-height: 1.15;
+}
+.q9-variant-stock-row span { white-space: nowrap; }
+.q9-variant-stock-negative { color: #dc3545 !important; font-weight: 700; }
+.q9-orderline-qty-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-start: 8px;
+}
+.q9-orderline-qty-controls button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    line-height: 1;
+}
+.q9-orderline-qty-controls button:active { transform: scale(.96); }
+.q9-orderline-qty-value { min-width: 22px; text-align: center; font-weight: 700; }
+@media (max-width: 700px) {
+    .q9-variant-product-card { max-width: 100% !important; }
+    .q9-variant-product-title { max-width: 180px; }
+    .q9-variant-size-grid { width: 100%; }
+}
+
+/* Keep quantity controls visually attached to the order line. */
+.q9-orderline-wrapper { position: relative; }
+.q9-orderline-qty-controls {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 3px 0 5px auto !important;
+    padding: 2px 5px;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+    background: #f8fafc;
+    width: fit-content;
+}

@@ -2064,6 +2064,14 @@
                            onClick="(ev, duration) => this.clickLine(ev, line)"
                            onLongPress="(ev, duration) => this.onOrderlineLongPress(ev, line)"/>
 
+                <div class="q9-orderline-qty-controls">
+                    <button type="button" title="Decrease quantity"
+                            t-on-click.stop="() => line.setQuantity(line.qty - 1)">−</button>
+                    <span class="q9-orderline-qty-value" t-out="line.qty"/>
+                    <button type="button" title="Increase quantity"
+                            t-on-click.stop="() => line.setQuantity(line.qty + 1)">+</button>
+                </div>
+
                 <div t-if="line.q9_discount_amount > 0"
                      class="q9-orderline-discount-amount">
 
