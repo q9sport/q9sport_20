@@ -3585,3 +3585,73 @@
         min-height: 78px !important;
     }
 }
+
+/* =========================================================
+   Q9SPORT CATEGORY BOARD — spacious layout correction
+   Do not force 3 columns into a narrow POS product pane.
+   Each category gets at least 440px; the board uses at most 3 columns.
+   ========================================================= */
+.pos .q9-variant-catalogue {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)) !important;
+    gap: 18px !important;
+    width: 100% !important;
+    max-width: 1500px !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+    padding: 8px !important;
+    align-items: start !important;
+    justify-content: center !important;
+}
+.pos .q9-variant-catalogue > .q9-variant-product-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 16px !important;
+    gap: 14px !important;
+    border-radius: 14px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-head {
+    min-height: 82px !important;
+    gap: 14px !important;
+    padding-bottom: 12px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-image {
+    flex: 0 0 76px !important;
+    width: 76px !important;
+    height: 76px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-title {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn {
+    min-height: 94px !important;
+    padding: 9px 5px !important;
+    border-radius: 10px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn > .fw-bold {
+    font-size: 14px !important;
+    margin-bottom: 7px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-stock-row {
+    gap: 4px !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+}
+@media (max-width: 900px) {
+    .pos .q9-variant-catalogue {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        max-width: 100% !important;
+    }
+}
+@media (max-width: 560px) {
+    .pos .q9-variant-catalogue {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
