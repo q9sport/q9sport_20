@@ -9,7 +9,7 @@
                     <img t-if="this.pos.config.show_product_images"
                          t-att-src="this.getProductImage(group.image)"
                          class="q9-variant-product-image rounded"
-                         style="width:42px;height:42px;object-fit:contain"/>
+                         style="width:68px;height:68px;object-fit:contain"/>
                     <div class="min-w-0 flex-grow-1">
                         <div class="fw-bold q9-variant-product-title" t-out="group.name"/>
                         <small class="text-muted">Select size</small>
