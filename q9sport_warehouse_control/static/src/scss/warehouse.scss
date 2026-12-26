@@ -16,7 +16,10 @@
 /* Incoming transfers: plain Odoo-style table, one independent approval per transfer. */
 .q9-wh-transfer-table-wrap {
     width: 100%;
-    overflow-x: auto;
+    max-height: 58vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     border: 1px solid #d8dee8;
     border-radius: 10px;
     background: #fff;
@@ -74,7 +77,7 @@
 }
 
 
-/* Large inventory: natural page flow + server-side pagination. The Odoo page scrolls. */
+/* Inventory and transfer panels keep their own scrollbars; the full Odoo page remains scrollable. */
 .q9-wh-inventory-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #dce5f0;border-radius:9px;background:#f8fafc}
 .q9-wh-search-box{display:flex;align-items:center;gap:8px;flex:1 1 340px;min-width:220px;padding:0 10px;border:1px solid #d6dfeb;border-radius:7px;background:#fff;color:#6c7d92}
 .q9-wh-search-box input{height:36px;padding:6px 2px;border:0;background:transparent;box-shadow:none;color:#263d5b;font-size:12px}
@@ -83,7 +86,10 @@
 .q9-wh-search-button,.q9-wh-clear-button{height:37px;padding:7px 13px;border:1px solid #2563eb;border-radius:7px;background:#2563eb;color:#fff;font-size:11px;font-weight:700}
 .q9-wh-clear-button{border-color:#d6dfeb;background:#fff;color:#52647a}
 .q9-wh-result-count{margin-left:auto;color:#71839b;font-size:11px;white-space:nowrap}
-.q9-wh-inventory-scroll{height:auto;max-height:none;min-height:0;overflow:visible;padding:2px 1px 12px}
+.q9-wh-inventory-scroll{height:auto;max-height:68vh;min-height:180px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 12px 1px;scrollbar-gutter:stable}
+.q9-wh-inventory-scroll::-webkit-scrollbar,.q9-wh-transfer-table-wrap::-webkit-scrollbar{width:9px;height:9px}
+.q9-wh-inventory-scroll::-webkit-scrollbar-thumb,.q9-wh-transfer-table-wrap::-webkit-scrollbar-thumb{border-radius:8px;background:#c4d2e3}
+.q9-wh-inventory-scroll::-webkit-scrollbar-track,.q9-wh-transfer-table-wrap::-webkit-scrollbar-track{background:#f1f5fa;border-radius:8px}
 .q9-wh-inventory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 3px 0;border-top:1px solid #e8eef5;color:#71839b;font-size:11px}
 .q9-wh-inventory-pagination b{color:#263d5b}
 @media(max-width:600px){.q9-wh-result-count{width:100%;margin-left:0}.q9-wh-search-box{flex-basis:100%}.q9-wh-filter{flex:1 1 100%}.q9-wh-inventory-pagination{align-items:flex-start;flex-direction:column}}
