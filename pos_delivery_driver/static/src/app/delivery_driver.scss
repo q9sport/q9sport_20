@@ -3399,3 +3399,50 @@
     .pos .q9-variant-catalogue { grid-template-columns: minmax(0, 1fr) !important; }
     .pos .q9-variant-catalogue .q9-variant-size-btn { min-height: 70px !important; }
 }
+
+/* Q9SPORT FINAL CARD SPACING FIX — preserve roomy cards and prevent overlap. */
+.pos .q9-variant-catalogue {
+    display: grid !important;
+    /* 1 card on narrow panes, 2 on normal panes, 3 only when there is real room. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)) !important;
+    align-items: start !important;
+    align-content: start !important;
+    justify-content: start !important;
+    gap: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 4px !important;
+}
+.pos .q9-variant-catalogue > .q9-variant-product-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 13px !important;
+    gap: 11px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+.pos .q9-variant-catalogue > .q9-variant-card-wide { grid-column: 1 / -1 !important; }
+.pos .q9-variant-catalogue .q9-variant-product-head { min-height: 94px !important; gap: 12px !important; }
+.pos .q9-variant-catalogue .q9-variant-product-image {
+    flex: 0 0 88px !important; width: 88px !important; height: 88px !important;
+}
+.pos .q9-variant-catalogue .q9-variant-product-title { font-size: 15px !important; line-height: 1.35 !important; }
+.pos .q9-variant-catalogue .q9-variant-size-grid {
+    display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 7px !important; width: 100% !important; min-width: 0 !important;
+}
+.pos .q9-variant-catalogue .q9-variant-size-btn {
+    box-sizing: border-box !important; width: 100% !important; min-width: 0 !important;
+    min-height: 84px !important; padding: 8px 4px !important;
+    white-space: normal !important; overflow: visible !important;
+}
+.pos .q9-variant-catalogue .q9-variant-stock-row { gap: 4px !important; font-size: 10px !important; line-height: 1.25 !important; }
+.pos .q9-variant-catalogue .q9-variant-stock-row span { white-space: nowrap !important; }
+@media (max-width: 700px) {
+    .pos .q9-variant-catalogue { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+    .pos .q9-variant-catalogue .q9-variant-size-btn { min-height: 76px !important; }
+}
