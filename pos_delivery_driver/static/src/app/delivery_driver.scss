@@ -3006,7 +3006,7 @@
 .products-widget:has(.q9-variant-product-card) {
     display: grid !important;
     /* Fit as many full-width group cards as the available POS pane allows. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
     align-items: start !important;
     align-content: start !important;
     gap: 14px !important;
@@ -3083,7 +3083,7 @@
     line-height: 1.2 !important;
 }
 .q9-variant-stock-row span { white-space: nowrap !important; }
-@media (max-width: 760px) {
+@media (max-width: 680px) {
     .product-list:has(.q9-variant-product-card),
     .product-grid:has(.q9-variant-product-card),
     .products-widget:has(.q9-variant-product-card) {
